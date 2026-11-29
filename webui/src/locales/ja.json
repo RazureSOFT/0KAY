@@ -194,6 +194,20 @@
     "tabsLabel": "コンソール表示",
     "totalTrace": "このトレースの合計"
   },
+  "contextMenu": {
+    "back": "戻る",
+    "copy": "コピー",
+    "copyImage": "画像のアドレスをコピー",
+    "copyLink": "リンクのアドレスをコピー",
+    "cut": "切り取り",
+    "forward": "進む",
+    "openImage": "画像を新しいタブで開く",
+    "openLink": "リンクを新しいタブで開く",
+    "paste": "貼り付け",
+    "reload": "再読み込み",
+    "saveImage": "画像を名前を付けて保存…",
+    "selectAll": "すべて選択"
+  },
   "emotion": {
     "arousal": "覚醒度",
     "connection": "親密さ",
@@ -613,6 +627,8 @@
     "modelsFallback": "API 利用不可 — デフォルトリストを使用",
     "modelsFetched": "プロバイダー API からモデルを取得しました",
     "modelsRequired": "モデルを1つ以上追加してください",
+    "copyUrl": "URL をコピー",
+    "copied": "コピーしました",
     "noModelsYet": "モデルがありません — 取得するか手動で追加してください",
     "addModel": "追加",
     "addModelPlaceholder": "モデル名を入力（例: gpt-4o-mini）",
@@ -735,6 +751,10 @@
       "empty": "プラグインはまだありません。",
       "emptyHint": "0kay-pm ext add <ディレクトリ> でインストールするか、manifest.json を含むフォルダをプラグインディレクトリに置いてください。",
       "remove": "削除",
+      "unload": "今回だけ停止",
+      "unloadHint": "実行中の agent から外すだけで、ディレクトリと許可リストはそのまま残ります。再起動すると戻ります。恒久的に無効にするには左のスイッチを使ってください。",
+      "unloaded": "{name} を今回の実行から外しました（ディスク上のプラグインは残っています）。",
+      "unloadedTools": "{name} を今回の実行から外し、次のツールを削除しました: {tools}。",
       "removed": "{name} を削除しました。",
       "enabled": "{name} を有効にしました。",
       "disabled": "{name} を無効にしました。",
@@ -770,7 +790,15 @@
       "origin": "出典:",
       "hits": "{n} 回一致",
       "hitOnce": "1 回一致"
-    }
+    },
+    "windowLabel": "コンテキストウィンドウ",
+    "windowColumnHint": "agent が解決します。ここでの設定値、プロバイダーの報告、モデルカタログの順に参照し、agent が圧縮しきい値の計算に使うのと同じ数値です。",
+    "windowConfigured": "設定値",
+    "windowProvider": "プロバイダー報告",
+    "windowInferred": "カタログ由来",
+    "windowDefault": "既定値",
+    "windowUnknown": "不明",
+    "windowUnknownSource": "出所不明"
   },
   "status": {
     "activeTasks": "実行中タスク",
@@ -832,6 +860,7 @@
     "subtitle": "モデル別・日別のトークン使用量、リクエスト、セッション。",
     "title": "使用量",
     "tokens": "トークン",
+    "cacheHit": "キャッシュ命中",
     "tokensPerRequest": "tokens / リクエスト",
     "totalTokens": "合計トークン"
   },

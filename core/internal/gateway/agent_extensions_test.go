@@ -217,6 +217,89 @@ func TestExtensionsInstallAcceptsAZipWithOneTopLevelFolder(t *testing.T) {
 	}
 }
 
+func TestExtensionsUnloadAsksTheAgentAndLeavesTheAllowListAlone(t *testing.T) {
+	g, dir := extensionGateway(t)
+	writeTestPlugin(t, dir, "apartment", `{"name":"apartment"}`)
+	// The allow-list is proof of what must NOT change: unloading is a runtime
+	// action, so a restart has to bring the plugin back.
+	if err := g.writeEnabledExtensions([]string{"apartment"}); err != nil {
+		t.Fatal(err)
+	}
+	// No agent is connected in this fixture, so the forwarded call fails — and
+	// that failure must surface rather than be reported as a successful unload.
+	payload := []byte(`{"name":"apartment"}`)
+	rec := httptest.NewRecorder()
+	g.handleExtensionsUnload(rec, httptest.NewRequest(http.MethodPost, "/api/agent/extensions/unload", bytes.NewReader(payload)))
+	if rec.Code != http.StatusBadGateway {
+		t.Fatalf("unload with no agent = %d, want 502 (nothing was written to disk, so there is no later moment the change applies): %s", rec.Code, rec.Body.String())
+	}
+	if !g.enabledExtensions()["apartment"] {
+		t.Fatal("a failed unload rewrote the allow-list; unloading must never persist")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "apartment")); err != nil {
+		t.Fatalf("the plugin directory was touched by an unload: %v", err)
+	}
+}
+
+func TestExtensionsUnloadRefusesANameThatIsNotInstalled(t *testing.T) {
+	g, _ := extensionGateway(t)
+	payload := []byte(`{"name":"ghost"}`)
+	rec := httptest.NewRecorder()
+	g.handleExtensionsUnload(rec, httptest.NewRequest(http.MethodPost, "/api/agent/extensions/unload", bytes.NewReader(payload)))
+	// 404 rather than 502: the caller got the name wrong, and saying "the agent
+	// could not unload it" sends them to debug the wrong process.
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, want 404: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestExtensionsUnloadRejectsATraversalName(t *testing.T) {
+	g, _ := extensionGateway(t)
+	payload := []byte(`{"name":"../etc"}`)
+	rec := httptest.NewRecorder()
+	g.handleExtensionsUnload(rec, httptest.NewRequest(http.MethodPost, "/api/agent/extensions/unload", bytes.NewReader(payload)))
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("status = %d, want 400: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestReloadArgsSendsTheAllowListAsAString(t *testing.T) {
+	// The agent treats a *string* `enabled` as a re-enable request that clears
+	// its runtime exclusions, and ignores any other type. `{enabled:true}` was
+	// exactly that bug: the reload ran, the exclusions survived, and the plugin
+	// stayed dark until a restart.
+	g, dir := extensionGateway(t)
+	writeTestPlugin(t, dir, "two", `{"name":"two"}`)
+	writeTestPlugin(t, dir, "one", `{"name":"one"}`)
+	if err := g.writeEnabledExtensions([]string{"two", "one"}); err != nil {
+		t.Fatal(err)
+	}
+	var payload struct {
+		Enabled any `json:"enabled"`
+	}
+	if err := json.Unmarshal([]byte(g.reloadArgs()), &payload); err != nil {
+		t.Fatalf("reloadArgs is not JSON: %v (%s)", err, g.reloadArgs())
+	}
+	text, ok := payload.Enabled.(string)
+	if !ok {
+		t.Fatalf("enabled is %T, want a string — the agent only reads a string", payload.Enabled)
+	}
+	// Sorted, so two identical requests produce identical bytes.
+	if text != "one,two" {
+		t.Fatalf("enabled = %q, want %q", text, "one,two")
+	}
+}
+
+func TestReloadArgsUsesAnEmptyStringForTheAllOnCase(t *testing.T) {
+	// An empty allow-list means "everything installed is on". Sending `[]` or
+	// omitting the field both read as "no opinion", which would leave a previous
+	// unload in force; the empty string is the shape the agent defined.
+	g, _ := extensionGateway(t)
+	if got := g.reloadArgs(); got != `{"enabled":""}` {
+		t.Fatalf("reloadArgs = %s, want the empty-string form", got)
+	}
+}
+
 func TestExtensionsInstallRefusesANameThatIsNotAFilename(t *testing.T) {
 	g, _ := extensionGateway(t)
 	source := t.TempDir()

@@ -59,6 +59,46 @@ async function toggle(row: ExtensionRow): Promise<void> {
   await act(row, row.enabled ? 'disable' : 'enable')
 }
 
+/**
+ * Stop a plugin for this run without touching the install.
+ *
+ * Three actions that are easy to confuse, so the panel names all of them:
+ *
+ *  - the checkbox **persists** a decision (`enabled.json`) and survives a
+ *    restart;
+ *  - **unload** drops the plugin from the running agent only — its prompt and
+ *    its tools stop being used, the directory stays, and a restart brings it
+ *    back. That is the action that would otherwise require restarting the agent
+ *    process to see whether an edit to a plugin's prompt did anything;
+ *  - **remove** deletes the directory, which is the only irreversible one.
+ *
+ * The row keeps saying "enabled" after an unload, on purpose: it is still
+ * enabled, it just is not loaded. The notice carries the distinction.
+ */
+async function unload(row: ExtensionRow): Promise<void> {
+  busy.value = row.name
+  notice.value = ''
+  error.value = ''
+  try {
+    const response = await fetch('/api/agent/extensions/unload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: row.name }),
+      signal: AbortSignal.timeout(20000),
+    })
+    const body = await response.json().catch(() => ({}))
+    if (!response.ok) throw new Error(body?.message || body?.error || `${response.status} ${response.statusText}`)
+    const removed = Array.isArray(body?.agent?.report?.removedTools) ? body.agent.report.removedTools : []
+    notice.value = removed.length
+      ? t('settings.extensions.unloadedTools', { name: row.name, tools: removed.join(', ') })
+      : t('settings.extensions.unloaded', { name: row.name })
+  } catch (failure) {
+    error.value = failure instanceof Error ? failure.message : String(failure)
+  } finally {
+    busy.value = ''
+  }
+}
+
 async function act(row: ExtensionRow, action: 'enable' | 'disable' | 'remove'): Promise<void> {
   busy.value = row.name
   notice.value = ''
@@ -143,6 +183,15 @@ onMounted(load)
             </span>
           </label>
           <button
+            class="btn btn-text compact extension-unload"
+            type="button"
+            :disabled="busy === row.name || !row.enabled"
+            :title="t('settings.extensions.unloadHint')"
+            @click="unload(row)"
+          >
+            {{ t('settings.extensions.unload') }}
+          </button>
+          <button
             class="btn btn-text compact extension-remove"
             type="button"
             :disabled="busy === row.name"
@@ -178,23 +227,23 @@ onMounted(load)
 <style scoped>
 .extensions-panel { display: flex; flex-direction: column; gap: 10px; }
 .extensions-lead { margin: 0; }
-.extensions-error { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: color-mix(in srgb, var(--md-error, #ba1a1a) 12%, transparent); color: var(--md-error, #ba1a1a); }
-.extensions-notice { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+.extensions-error { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--md-error, #ba1a1a) 12%, transparent); color: var(--md-error, #ba1a1a); }
+.extensions-notice { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
 .extensions-empty { margin: 0; padding: 16px; border-radius: 12px; background: var(--md-surface-container-low); font-size: 13px; color: var(--md-on-surface-variant); }
 .extensions-empty small { color: var(--md-on-surface-variant); opacity: .8; }
 .extensions-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.extension { padding: 12px 14px; border-radius: 14px; background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); display: flex; flex-direction: column; gap: 6px; }
+.extension { padding: 12px 14px; border-radius: 16px; background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); display: flex; flex-direction: column; gap: 6px; }
 .extension.off { opacity: .68; }
 .extension.broken { border-style: dashed; }
 .extension-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .extension-head .toggle-label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
 .extension-name { display: inline-flex; align-items: baseline; gap: 8px; }
 .extension-version { font-family: var(--code-font, ui-monospace, monospace); font-size: 11px; color: var(--md-on-surface-variant); }
-.extension-remove { flex: none; }
+.extension-unload, .extension-remove { flex: none; }
 .extension-desc { margin: 0; font-size: 13px; color: var(--md-on-surface-variant); }
 .extension-problem { margin: 0; font-size: 13px; color: var(--md-error, #ba1a1a); }
 .extension-effects { display: flex; flex-wrap: wrap; gap: 6px; }
-.extension-chip { padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+.extension-chip { padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
 .extension-perms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11.5px; }
 .extension-perms-label { color: var(--md-on-surface-variant); }
 .extension-perms code { padding: 1px 6px; border-radius: 6px; font-size: 11px; background: color-mix(in srgb, var(--md-primary) 10%, transparent); color: var(--md-primary); }

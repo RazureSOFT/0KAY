@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -386,6 +387,66 @@ func (g *Gateway) handleExtensionsRemove(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, map[string]interface{}{"removed": name, "loaded": loaded})
 }
 
+// handleExtensionsUnload stops one running plugin without touching the others
+// or the files on disk.
+//
+// This is the third of three plugin actions, and the difference between them is
+// the whole point:
+//
+//   - `enable` writes the allow-list, which is a *file-level* decision made by
+//     the operator and persisted across restarts;
+//   - `remove` deletes the directory, which is a file-level action too;
+//   - this one changes nothing on disk. It asks the agent to drop a plugin from
+//     the run in progress, so the next task does not see its prompt or its
+//     tools, while the install stays exactly where it is. A restart undoes it.
+//
+// That distinction is why it cannot be expressed as `enable` with an entry
+// removed: an empty allow-list means "everything", so narrowing the list to
+// exclude one plugin turns all the others back on — the opposite of the
+// request. The agent keeps its own exclusion set for this and Core only asks.
+func (g *Gateway) handleExtensionsUnload(w http.ResponseWriter, r *http.Request) {
+	if !allowMethod(w, r, http.MethodPost) {
+		return
+	}
+	var body struct {
+		Name string `json:"name"`
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
+		writeErr(w, http.StatusBadRequest, "invalid_request", "invalid JSON body")
+		return
+	}
+	name := strings.TrimSpace(body.Name)
+	if !extensionNamePattern.MatchString(name) {
+		writeErr(w, http.StatusBadRequest, "invalid_request", "invalid name")
+		return
+	}
+	// The plugin has to exist as a directory before asking the agent to drop it,
+	// or a typo reports "not loaded" and reads as an agent fault rather than as
+	// a name the caller got wrong.
+	if info, err := os.Stat(filepath.Join(g.extensionDir(), name)); err != nil || !info.IsDir() {
+		writeErr(w, http.StatusNotFound, "not_found", "no such plugin")
+		return
+	}
+	unloaded := g.callAgentDirect(r.Context(), "extensions_unload", map[string]string{"name": name})
+	if !unloaded.ok {
+		// Unlike the reload path this one does fail the request: nothing was
+		// written to disk, so there is no later moment at which the change
+		// applies. Reporting success would leave the caller believing a plugin
+		// had stopped while it kept answering.
+		writeErr(w, http.StatusBadGateway, "unload_failed", unloaded.err)
+		return
+	}
+	// The allow-list is deliberately left alone. Unloading is a runtime action;
+	// recording it in `enabled.json` would make a restart come back with the
+	// plugin off, which is `disable`, not `unload`.
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"unloaded":   name,
+		"dir":        g.extensionDir(),
+		"agent":      map[string]interface{}{"ok": true, "report": json.RawMessage(unloaded.result)},
+		"extensions": g.extensionEntries(),
+	})
+}
+
 // listExtensionNames reads the directory names, which is what the allow-list is
 // keyed by after install.
 func (g *Gateway) listExtensionNames() []string {
@@ -403,6 +464,29 @@ func (g *Gateway) listExtensionNames() []string {
 	return names
 }
 
+// reloadArgs is the `extensions_reload` payload, as the agent parses it.
+//
+// The agent's own comment states the rule this encodes: an explicit `enabled`
+// is a *re-enable request* and clears the runtime exclusions a previous
+// `extensions_unload` installed; a reload without one is a plain refresh and
+// must not resurrect anything. So the field is a comma-separated allow-list of
+// the operator's decision, and an empty allow-list — which means "everything
+// installed is on" — is sent as the empty string rather than the array itself.
+//
+// It exists as a function because two callers need it and they must not drift:
+// `reloadAgentExtensions` (after an install or a toggle) and the per-plugin
+// reload hook in plugin_lifecycle.go. That second one used to send
+// `{"enabled":true}` — a boolean, which the agent ignores — so a manual reload
+// silently kept whatever had been unloaded, and the plugin stayed dark until
+// the process restarted.
+func (g *Gateway) reloadArgs() string {
+	raw, err := json.Marshal(map[string]string{"enabled": g.enabledList()})
+	if err != nil {
+		return "{}"
+	}
+	return string(raw)
+}
+
 // reloadAgentExtensions asks the running agent to re-read its plugin directory.
 // A failure is reported but does not fail the request: the file change already
 // happened, and the next agent restart picks it up.
@@ -411,23 +495,22 @@ func (g *Gateway) reloadAgentExtensions(ctx context.Context) map[string]interfac
 	if !listed.ok {
 		return map[string]interface{}{"ok": false, "error": listed.err}
 	}
-	// The enabled list lives in the agent's settings, which is what its loader
-	// reads. Send it explicitly so Core and the agent cannot disagree.
-	names := []string{}
-	for name := range g.enabledExtensions() {
-		names = append(names, name)
-	}
-	// An empty allow-list means "everything", which the agent encodes as an
-	// empty string rather than an empty set.
-	enabled := ""
-	if len(names) > 0 {
-		enabled = strings.Join(names, ",")
-	}
-	reloaded := g.callAgentDirect(ctx, "extensions_reload", map[string]string{"enabled": enabled})
+	reloaded := g.callAgentDirect(ctx, "extensions_reload", map[string]string{"enabled": g.enabledList()})
 	if !reloaded.ok {
 		return map[string]interface{}{"ok": false, "error": reloaded.err}
 	}
 	return map[string]interface{}{"ok": true, "report": json.RawMessage(reloaded.result)}
+}
+
+// enabledList is the allow-list as the agent receives it: comma separated, with
+// the empty string standing for "everything installed".
+func (g *Gateway) enabledList() string {
+	names := []string{}
+	for name := range g.enabledExtensions() {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return strings.Join(names, ",")
 }
 
 type directResult struct {

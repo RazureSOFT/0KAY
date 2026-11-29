@@ -194,6 +194,20 @@
     "tabsLabel": "主控台檢視",
     "totalTrace": "該鏈路總耗時"
   },
+  "contextMenu": {
+    "back": "後退",
+    "copy": "複製",
+    "copyImage": "複製圖片位址",
+    "copyLink": "複製連結位址",
+    "cut": "剪下",
+    "forward": "前進",
+    "openImage": "在新分頁開啟圖片",
+    "openLink": "在新分頁開啟連結",
+    "paste": "貼上",
+    "reload": "重新載入",
+    "saveImage": "圖片另存新檔…",
+    "selectAll": "全選"
+  },
   "emotion": {
     "arousal": "喚醒度",
     "connection": "親近感",
@@ -613,6 +627,8 @@
     "modelsFallback": "未取得 API，使用預設清單",
     "modelsFetched": "已從供應商 API 取得模型",
     "modelsRequired": "請至少新增一個模型",
+    "copyUrl": "複製位址",
+    "copied": "已複製",
     "noModelsYet": "暫無模型，請先取得或手動新增",
     "addModel": "新增",
     "addModelPlaceholder": "輸入模型名稱，例如 gpt-4o-mini",
@@ -735,6 +751,10 @@
       "empty": "還沒有安裝外掛。",
       "emptyHint": "用 0kay-pm ext add <目錄> 安裝，或把一個含 manifest.json 的資料夾放進外掛目錄。",
       "remove": "刪除",
+      "unload": "本次執行停用",
+      "unloadHint": "只從正在執行的 agent 移除：不刪目錄、不改白名單，重新啟動後恢復。想永久關掉請用左側開關。",
+      "unloaded": "已從目前執行中停用 {name}，磁碟上的外掛仍在。",
+      "unloadedTools": "已從目前執行中停用 {name}，移除了這些工具：{tools}。",
       "removed": "已刪除 {name}。",
       "enabled": "已啟用 {name}。",
       "disabled": "已停用 {name}。",
@@ -770,7 +790,15 @@
       "origin": "來自：",
       "hits": "命中 {n} 次",
       "hitOnce": "命中 1 次"
-    }
+    },
+    "windowLabel": "上下文視窗",
+    "windowColumnHint": "由 agent 解析：先看這裡的設定值，再看供應商上報，最後查模型目錄。這就是 agent 實際用來計算壓縮閾值的那一個數。",
+    "windowConfigured": "設定值",
+    "windowProvider": "供應商上報",
+    "windowInferred": "來自目錄",
+    "windowDefault": "預設值",
+    "windowUnknown": "未知",
+    "windowUnknownSource": "來源未知"
   },
   "status": {
     "activeTasks": "活躍任務",
@@ -832,6 +860,7 @@
     "subtitle": "依模型與日期統計的 token 用量、請求與工作階段。",
     "title": "用量",
     "tokens": "tokens",
+    "cacheHit": "快取命中",
     "tokensPerRequest": "tokens / 請求",
     "totalTokens": "總 Token"
   },

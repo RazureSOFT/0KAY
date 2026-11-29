@@ -194,6 +194,20 @@
     "tabsLabel": "控制台视图",
     "totalTrace": "该链路总耗时"
   },
+  "contextMenu": {
+    "back": "后退",
+    "copy": "复制",
+    "copyImage": "复制图片地址",
+    "copyLink": "复制链接地址",
+    "cut": "剪切",
+    "forward": "前进",
+    "openImage": "在新标签页打开图片",
+    "openLink": "在新标签页打开链接",
+    "paste": "粘贴",
+    "reload": "重新加载",
+    "saveImage": "图片另存为…",
+    "selectAll": "全选"
+  },
   "emotion": {
     "arousal": "唤醒度",
     "connection": "亲近感",
@@ -613,6 +627,8 @@
     "modelsFallback": "未拿到 API，使用默认列表",
     "modelsFetched": "已从供应商 API 获取模型",
     "modelsRequired": "请至少添加一个模型",
+    "copyUrl": "复制地址",
+    "copied": "已复制",
     "noModelsYet": "暂无模型，请先获取或手动添加",
     "addModel": "添加",
     "addModelPlaceholder": "输入模型名，例如 gpt-4o-mini",
@@ -735,6 +751,10 @@
       "empty": "还没有安装插件。",
       "emptyHint": "用 0kay-pm ext add <目录> 安装，或把一个含 manifest.json 的文件夹放进插件目录。",
       "remove": "删除",
+      "unload": "本次运行停用",
+      "unloadHint": "只从正在运行的 agent 里移除：不删目录、不改白名单，重启后恢复。想永久关掉请用左侧开关。",
+      "unloaded": "已从当前运行中停用 {name}，磁盘上的插件仍在。",
+      "unloadedTools": "已从当前运行中停用 {name}，移除了这些工具：{tools}。",
       "removed": "已删除 {name}。",
       "enabled": "已启用 {name}。",
       "disabled": "已停用 {name}。",
@@ -770,7 +790,15 @@
       "origin": "来自：",
       "hits": "命中 {n} 次",
       "hitOnce": "命中 1 次"
-    }
+    },
+    "windowLabel": "上下文窗口",
+    "windowColumnHint": "由 agent 解析：先看这里的配置值，再看供应商上报，最后查模型目录。这就是 agent 实际用来计算压缩阈值的那一个数。",
+    "windowConfigured": "配置值",
+    "windowProvider": "供应商上报",
+    "windowInferred": "来自目录",
+    "windowDefault": "默认值",
+    "windowUnknown": "未知",
+    "windowUnknownSource": "来源未知"
   },
   "status": {
     "activeTasks": "活跃任务",
@@ -832,6 +860,7 @@
     "subtitle": "按模型与日期统计的 token 用量、请求与会话。",
     "title": "用量",
     "tokens": "tokens",
+    "cacheHit": "缓存命中",
     "tokensPerRequest": "tokens / 请求",
     "totalTokens": "总 Token"
   },

@@ -169,6 +169,18 @@
   <string name="console.tab.traces">Traces</string>
   <string name="console.tabsLabel">Console view</string>
   <string name="console.totalTrace">Total for this trace</string>
+  <string name="contextMenu.back">Back</string>
+  <string name="contextMenu.copy">Copy</string>
+  <string name="contextMenu.copyImage">Copy image address</string>
+  <string name="contextMenu.copyLink">Copy link address</string>
+  <string name="contextMenu.cut">Cut</string>
+  <string name="contextMenu.forward">Forward</string>
+  <string name="contextMenu.openImage">Open image in new tab</string>
+  <string name="contextMenu.openLink">Open link in new tab</string>
+  <string name="contextMenu.paste">Paste</string>
+  <string name="contextMenu.reload">Reload</string>
+  <string name="contextMenu.saveImage">Save image as…</string>
+  <string name="contextMenu.selectAll">Select all</string>
   <string name="emotion.arousal">Arousal</string>
   <string name="emotion.connection">Connection</string>
   <string name="emotion.drowsy">Drowsy</string>
@@ -515,6 +527,8 @@
   <string name="settings.modelsFallback">API unavailable — using default list</string>
   <string name="settings.modelsFetched">Models fetched from provider API</string>
   <string name="settings.modelsRequired">Add at least one model</string>
+  <string name="settings.copyUrl">copy URL</string>
+  <string name="settings.copied">Copied</string>
   <string name="settings.noModelsYet">No models yet — fetch or add manually</string>
   <string name="settings.addModel">Add</string>
   <string name="settings.addModelPlaceholder">Type a model name, e.g. gpt-4o-mini</string>
@@ -666,6 +680,7 @@
   <string name="usage.subtitle">Token usage, requests and sessions by model and date.</string>
   <string name="usage.title">Usage</string>
   <string name="usage.tokens">tokens</string>
+  <string name="usage.cacheHit">cache hit</string>
   <string name="usage.tokensPerRequest">tokens / request</string>
   <string name="usage.totalTokens">Total tokens</string>
   <string name="wizard.apiConfig">API Configuration</string>
@@ -833,6 +848,10 @@
   <string name="settings.extensions.empty">No plugins installed.</string>
   <string name="settings.extensions.emptyHint">Install one with 0kay-pm ext add &lt;directory&gt;, or drop a folder with a manifest.json into the plugin directory.</string>
   <string name="settings.extensions.remove">Remove</string>
+  <string name="settings.extensions.unload">Unload</string>
+  <string name="settings.extensions.unloadHint">Drops the plugin from the running agent only — the directory and the allow-list stay, and a restart brings it back. Use the switch to turn it off for good.</string>
+  <string name="settings.extensions.unloaded">Unloaded {name} from this run; the plugin is still on disk.</string>
+  <string name="settings.extensions.unloadedTools">Unloaded {name} from this run and removed these tools: {tools}.</string>
   <string name="settings.extensions.removed">Removed {name}.</string>
   <string name="settings.extensions.enabled">Enabled {name}.</string>
   <string name="settings.extensions.disabled">Disabled {name}.</string>
@@ -866,4 +885,12 @@
   <string name="settings.extensions.count">{on} of {total} enabled.</string>
   <string name="settings.extensions.allOn">No allow-list is set, so everything installed is on.</string>
   <string name="settings.extensions.dir">Plugin directory: {dir}</string>
+  <string name="settings.windowLabel">Context window</string>
+  <string name="settings.windowColumnHint">Resolved by the agent: the operator setting first, then the provider, then the model catalogue. This is the same number the agent budgets against.</string>
+  <string name="settings.windowConfigured">set here</string>
+  <string name="settings.windowProvider">from provider</string>
+  <string name="settings.windowInferred">from catalogue</string>
+  <string name="settings.windowDefault">fallback</string>
+  <string name="settings.windowUnknown">unknown</string>
+  <string name="settings.windowUnknownSource">unknown source</string>
 </resources>

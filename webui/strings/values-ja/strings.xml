@@ -169,6 +169,18 @@
   <string name="console.tab.traces">トレース</string>
   <string name="console.tabsLabel">コンソール表示</string>
   <string name="console.totalTrace">このトレースの合計</string>
+  <string name="contextMenu.back">戻る</string>
+  <string name="contextMenu.copy">コピー</string>
+  <string name="contextMenu.copyImage">画像のアドレスをコピー</string>
+  <string name="contextMenu.copyLink">リンクのアドレスをコピー</string>
+  <string name="contextMenu.cut">切り取り</string>
+  <string name="contextMenu.forward">進む</string>
+  <string name="contextMenu.openImage">画像を新しいタブで開く</string>
+  <string name="contextMenu.openLink">リンクを新しいタブで開く</string>
+  <string name="contextMenu.paste">貼り付け</string>
+  <string name="contextMenu.reload">再読み込み</string>
+  <string name="contextMenu.saveImage">画像を名前を付けて保存…</string>
+  <string name="contextMenu.selectAll">すべて選択</string>
   <string name="emotion.arousal">覚醒度</string>
   <string name="emotion.connection">親密さ</string>
   <string name="emotion.drowsy">眠い</string>
@@ -515,6 +527,8 @@
   <string name="settings.modelsFallback">API 利用不可 — デフォルトリストを使用</string>
   <string name="settings.modelsFetched">プロバイダー API からモデルを取得しました</string>
   <string name="settings.modelsRequired">モデルを1つ以上追加してください</string>
+  <string name="settings.copyUrl">URL をコピー</string>
+  <string name="settings.copied">コピーしました</string>
   <string name="settings.noModelsYet">モデルがありません — 取得するか手動で追加してください</string>
   <string name="settings.addModel">追加</string>
   <string name="settings.addModelPlaceholder">モデル名を入力（例: gpt-4o-mini）</string>
@@ -666,6 +680,7 @@
   <string name="usage.subtitle">モデル別・日別のトークン使用量、リクエスト、セッション。</string>
   <string name="usage.title">使用量</string>
   <string name="usage.tokens">トークン</string>
+  <string name="usage.cacheHit">キャッシュ命中</string>
   <string name="usage.tokensPerRequest">tokens / リクエスト</string>
   <string name="usage.totalTokens">合計トークン</string>
   <string name="wizard.apiConfig">API 設定</string>
@@ -833,6 +848,10 @@
   <string name="settings.extensions.empty">プラグインはまだありません。</string>
   <string name="settings.extensions.emptyHint">0kay-pm ext add &lt;ディレクトリ&gt; でインストールするか、manifest.json を含むフォルダをプラグインディレクトリに置いてください。</string>
   <string name="settings.extensions.remove">削除</string>
+  <string name="settings.extensions.unload">今回だけ停止</string>
+  <string name="settings.extensions.unloadHint">実行中の agent から外すだけで、ディレクトリと許可リストはそのまま残ります。再起動すると戻ります。恒久的に無効にするには左のスイッチを使ってください。</string>
+  <string name="settings.extensions.unloaded">{name} を今回の実行から外しました（ディスク上のプラグインは残っています）。</string>
+  <string name="settings.extensions.unloadedTools">{name} を今回の実行から外し、次のツールを削除しました: {tools}。</string>
   <string name="settings.extensions.removed">{name} を削除しました。</string>
   <string name="settings.extensions.enabled">{name} を有効にしました。</string>
   <string name="settings.extensions.disabled">{name} を無効にしました。</string>
@@ -866,4 +885,12 @@
   <string name="settings.extensions.count">{total} 件中 {on} 件が有効。</string>
   <string name="settings.extensions.allOn">許可リストが未設定なので、インストール済みはすべて有効です。</string>
   <string name="settings.extensions.dir">プラグインディレクトリ: {dir}</string>
+  <string name="settings.windowLabel">コンテキストウィンドウ</string>
+  <string name="settings.windowColumnHint">agent が解決します。ここでの設定値、プロバイダーの報告、モデルカタログの順に参照し、agent が圧縮しきい値の計算に使うのと同じ数値です。</string>
+  <string name="settings.windowConfigured">設定値</string>
+  <string name="settings.windowProvider">プロバイダー報告</string>
+  <string name="settings.windowInferred">カタログ由来</string>
+  <string name="settings.windowDefault">既定値</string>
+  <string name="settings.windowUnknown">不明</string>
+  <string name="settings.windowUnknownSource">出所不明</string>
 </resources>

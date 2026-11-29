@@ -99,9 +99,15 @@ func (g *Gateway) handlePluginReload(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
+	// The argument is a comma-separated allow-list, not a boolean, and the
+	// distinction is not cosmetic: the agent reads `enabled` as "this is a
+	// re-enable request", and a bare `true` is not a string, so it is ignored —
+	// the reload happens but the runtime exclusions that the previous unload
+	// installed stay in force. Sending the operator's actual allow-list is also
+	// the only way the agent and `enabled.json` cannot disagree.
 	resp, err := g.coreSvc.RunDirect(ctx, &corev1.RunDirectRequest{
 		Tool: "extensions_reload",
-		Args: "{\"enabled\":true}",
+		Args: g.reloadArgs(),
 	})
 	if err != nil {
 		upstreamError(w, err.Error())

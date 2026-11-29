@@ -194,6 +194,20 @@
     "tabsLabel": "Console view",
     "totalTrace": "Total for this trace"
   },
+  "contextMenu": {
+    "back": "Back",
+    "copy": "Copy",
+    "copyImage": "Copy image address",
+    "copyLink": "Copy link address",
+    "cut": "Cut",
+    "forward": "Forward",
+    "openImage": "Open image in new tab",
+    "openLink": "Open link in new tab",
+    "paste": "Paste",
+    "reload": "Reload",
+    "saveImage": "Save image as…",
+    "selectAll": "Select all"
+  },
   "emotion": {
     "arousal": "Arousal",
     "connection": "Connection",
@@ -613,6 +627,8 @@
     "modelsFallback": "API unavailable — using default list",
     "modelsFetched": "Models fetched from provider API",
     "modelsRequired": "Add at least one model",
+    "copyUrl": "copy URL",
+    "copied": "Copied",
     "noModelsYet": "No models yet — fetch or add manually",
     "addModel": "Add",
     "addModelPlaceholder": "Type a model name, e.g. gpt-4o-mini",
@@ -735,6 +751,10 @@
       "empty": "No plugins installed.",
       "emptyHint": "Install one with 0kay-pm ext add <directory>, or drop a folder with a manifest.json into the plugin directory.",
       "remove": "Remove",
+      "unload": "Unload",
+      "unloadHint": "Drops the plugin from the running agent only — the directory and the allow-list stay, and a restart brings it back. Use the switch to turn it off for good.",
+      "unloaded": "Unloaded {name} from this run; the plugin is still on disk.",
+      "unloadedTools": "Unloaded {name} from this run and removed these tools: {tools}.",
       "removed": "Removed {name}.",
       "enabled": "Enabled {name}.",
       "disabled": "Disabled {name}.",
@@ -770,7 +790,15 @@
       "origin": "From:",
       "hits": "Matched {n} times",
       "hitOnce": "Matched once"
-    }
+    },
+    "windowLabel": "Context window",
+    "windowColumnHint": "Resolved by the agent: the operator setting first, then the provider, then the model catalogue. This is the same number the agent budgets against.",
+    "windowConfigured": "set here",
+    "windowProvider": "from provider",
+    "windowInferred": "from catalogue",
+    "windowDefault": "fallback",
+    "windowUnknown": "unknown",
+    "windowUnknownSource": "unknown source"
   },
   "status": {
     "activeTasks": "Active Tasks",
@@ -832,6 +860,7 @@
     "subtitle": "Token usage, requests and sessions by model and date.",
     "title": "Usage",
     "tokens": "tokens",
+    "cacheHit": "cache hit",
     "tokensPerRequest": "tokens / request",
     "totalTokens": "Total tokens"
   },

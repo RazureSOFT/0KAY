@@ -360,6 +360,7 @@ func (g *Gateway) Handler() http.Handler {
 	mux.HandleFunc("POST /api/agent/extensions/enable", g.handleExtensionsEnable)
 	mux.HandleFunc("POST /api/agent/extensions/install", g.handleExtensionsInstall)
 	mux.HandleFunc("POST /api/agent/extensions/remove", g.handleExtensionsRemove)
+	mux.HandleFunc("POST /api/agent/extensions/unload", g.handleExtensionsUnload)
 	mux.HandleFunc("/api/agent/library", g.handleAgentLibrary)
 	mux.HandleFunc("GET /api/agent/computeruse/stream", g.handleAgentComputerUseStream)
 	mux.HandleFunc("/api/agent/git", g.handleAgentGit)
@@ -367,6 +368,7 @@ func (g *Gateway) Handler() http.Handler {
 	mux.HandleFunc("GET /api/agent/architecture/diff", g.handleAgentArchitectureSaved)
 	mux.HandleFunc("/api/agent/compact", g.handleAgentCompact)
 	mux.HandleFunc("GET /api/agent/context", g.handleAgentContext)
+	mux.HandleFunc("GET /api/agent/context/windows", g.handleAgentModelWindows)
 	mux.HandleFunc("GET /api/agent/context/search", g.handleAgentContextSearch)
 	mux.HandleFunc("/api/skills", g.handleSkills)
 	mux.HandleFunc("/api/skills/{name...}", g.handleSkills)
@@ -374,6 +376,8 @@ func (g *Gateway) Handler() http.Handler {
 	// GET lists the queue, POST appends, DELETE drops one entry by id.
 	mux.HandleFunc("/api/tasks/{task_id}/steer", g.handleTaskSteer)
 	mux.HandleFunc("/api/tasks/{task_id}/cancel", g.handleTaskCancelPath)
+	// A person's correction to the intent ledger the agent wrote on that turn.
+	mux.HandleFunc("POST /api/tasks/{task_id}/intent", g.handleTaskIntent)
 	mux.HandleFunc("/api/chat", g.handleChat)
 	mux.HandleFunc("POST /api/tts", g.handleTTS)
 	mux.HandleFunc("/api/asr", g.handleASR)
@@ -408,6 +412,7 @@ func (g *Gateway) Handler() http.Handler {
 	mux.HandleFunc("/api/search", g.handleSearch)
 	mux.HandleFunc("/api/search/papers", g.handlePapersSearch)
 	mux.HandleFunc("/api/search/apidocs", g.handleApiDocsSearch)
+	mux.HandleFunc("/api/search/packages", g.handlePackagesSearch)
 	mux.HandleFunc("/api/stdio-provider/{id}/{path...}", g.handleStdioProvider)
 	mux.Handle("/live2d/models/", http.StripPrefix("/live2d/models/", http.FileServer(http.Dir(live2DRoot()))))
 	mux.HandleFunc("/api/tasks", g.handleTasks)
