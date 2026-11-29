@@ -293,6 +293,6 @@ watch(() => props.path, () => { void load() })
 .hint.bad { color: var(--md-error); }
 .hint.inline { margin: 0; }
 .ghost { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: 8px; padding: 2px 8px; font-size: 11px; cursor: pointer; color: var(--md-on-surface-variant); }
-.primary { border: 0; border-radius: 8px; padding: 4px 12px; background: var(--md-primary); color: var(--md-on-primary); font-weight: 600; font-size: 11.5px; cursor: pointer; }
+.primary { border: 0; border-radius: 8px; padding: 4px 12px; background: var(--md-primary); color: var(--md-on-primary); font-weight: 500; font-size: 11.5px; cursor: pointer; }
 .primary:disabled { opacity: .45; cursor: not-allowed; }
 </style>

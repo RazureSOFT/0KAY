@@ -7,6 +7,116 @@
 !include "LogicLib.nsh"
 !include "WinMessages.nsh"
 
+; The PATH helpers exist twice: once for the installer and once, with the `un.` prefix the
+; uninstaller requires, for removal. The bodies are identical, so each is written once as a
+; macro and expanded under both names. A bare `Call` inside the uninstaller is a compile
+; error ("Call must be used with function names starting with un."), which is why the
+; prefix has to be part of the generated name rather than handled at the call site.
+
+; "1" if the semicolon-separated list contains the entry, "0" otherwise.
+; Input: list, entry. Output: "1" or "0".
+!macro okayPathHasFunc prefix
+Function ${prefix}okayPathHas
+  ; Convention: caller pushes list then entry; callee leaves "1" or "0" on the stack.
+  ; Everything is restored from the stack in reverse, so no register is restored by hand
+  ; and the result cannot be written over by a `Pop`.
+  Pop $R8                         ; entry
+  Pop $R7                         ; list
+  Push $R0
+  Push $R1
+  Push $R2
+  Push $R9
+  StrCpy $R0 $R7
+  StrCpy $R9 "0"
+  okayPathHasNext:
+    StrCmp $R0 "" okayPathHasDone
+    Call ${prefix}okayPathTakeEntry   ; $R1 = entry text, $R0 = remainder
+    StrCmp $R1 $R8 0 okayPathHasNext
+      StrCpy $R9 "1"
+      Goto okayPathHasDone
+  okayPathHasDone:
+  ; The result is parked in $R3, which nothing on the saved list occupies. Restoring first
+  ; and pushing last is what makes this correct: doing it the other way round restored a
+  ; register over the result, and the caller got the original PATH back instead of "0" or
+  ; "1" -- which is exactly what the first version did.
+  StrCpy $R3 $R9
+  Pop $R9
+  Pop $R2
+  Pop $R1
+  Pop $R0
+  Push $R3
+FunctionEnd
+!macroend
+
+; The list with one entry removed. Input: list, entry. Output: list.
+!macro okayPathDropFunc prefix
+Function ${prefix}okayPathDrop
+  ; Caller pushes list then entry; callee leaves the rebuilt list on the stack.
+  Pop $R8                         ; entry to drop
+  Pop $R7                         ; list
+  Push $R0
+  Push $R1
+  Push $R9
+  StrCpy $R9 ""                   ; rebuilt list
+  StrCpy $R0 $R7
+  okayPathDropNext:
+    StrCmp $R0 "" okayPathDropDone
+    Call ${prefix}okayPathTakeEntry
+    StrCmp $R1 $R8 okayPathDropNext    ; this is the one, leave it out
+    StrCmp $R9 "" +3
+      StrCpy $R9 "$R9;$R1"
+      Goto okayPathDropNext
+    StrCpy $R9 "$R1"
+    Goto okayPathDropNext
+  okayPathDropDone:
+  StrCpy $R3 $R9
+  Pop $R9
+  Pop $R1
+  Pop $R0
+  Push $R3
+FunctionEnd
+!macroend
+
+; Split the next path entry off `$R0`: `$R1` gets the text, `$R0` the remainder.
+;
+; Shared by the two above, which differ only in what they do with each entry. `StrCmp`
+; compares case-insensitively, which is right for a Windows path and the reason the test
+; walks the list rather than searching it: a substring test would match a prefix of a
+; longer entry, and `StrContains` is case sensitive anyway.
+!macro okayPathTakeEntryFunc prefix
+Function ${prefix}okayPathTakeEntry
+  Push $R2
+  Push $R3
+  ; leading separators belong to no entry
+  okayPathTakeSkip:
+    StrCmp $R0 "" okayPathTakeEmpty
+    StrCpy $R3 $R0 1 0
+    StrCmp $R3 ";" 0 okayPathTakeScan
+    StrCpy $R0 $R0 "" 1
+    Goto okayPathTakeSkip
+  okayPathTakeScan:
+    StrCpy $R2 -1
+    okayPathTakeLoop:
+      IntOp $R2 $R2 + 1
+      StrCpy $R3 $R0 1 $R2
+      StrCmp $R3 "" okayPathTakeSlice
+      StrCmp $R3 ";" okayPathTakeSlice
+      Goto okayPathTakeLoop
+  okayPathTakeSlice:
+    StrCpy $R1 $R0 $R2            ; the entry
+    StrCpy $R0 $R0 "" $R2         ; remainder from the separator
+    StrCpy $R3 $R0 1 0
+    StrCmp $R3 ";" 0 +2
+      StrCpy $R0 $R0 "" 1         ; drop the separator
+    Goto okayPathTakeDone
+  okayPathTakeEmpty:
+    StrCpy $R1 ""
+  okayPathTakeDone:
+  Pop $R3
+  Pop $R2
+FunctionEnd
+!macroend
+
 !ifndef BUILD_UNINSTALLER
   Var okayWebUI
   Var okayTUI
@@ -281,14 +391,101 @@
     FileClose $9
 
     ${If} $okayInstallPath != "0"
-      nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\0kay\bin\0kay-path.ps1" "$INSTDIR\resources\0kay\bin"'
-      SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=5000
+      !insertmacro okayPathAdd "$INSTDIR\resources\0kay\bin"
     ${EndIf}
   !macroend
+
+  ; The installer's copies of the PATH helpers are expanded here, inside the
+  ; `!ifndef BUILD_UNINSTALLER` block, because that is the only binary that contains
+  ; `customInstall` and therefore the only one that can reference them. Expanding them
+  ; outside the block made the uninstaller compile report "function not referenced", and
+  ; this build treats warnings as errors.
+  !insertmacro okayPathTakeEntryFunc ""
+  !insertmacro okayPathHasFunc ""
 !endif
 
+; Editing the user PATH is a registry write, so it happens here instead of by handing a
+; script to a shell.
+;
+; It used to be `nsExec::ExecToLog '... -ExecutionPolicy Bypass -File ...path.ps1'`, and
+; that single line is the loudest thing in this installer to a heuristic engine: a setup
+; program that spawns a shell with the execution policy switched off has the shape of a
+; dropper whether or not it drops anything. Writing the key directly removes the
+; subprocess, the flag, and the reason to flag it.
+;
+; `HKCU\Environment` holds the per-user PATH as a plain string, so this needs no plugin
+; and no elevation.
+!macro okayPathAdd Dir
+  ReadRegStr $R1 HKCU "Environment" "Path"
+  ${If} $R1 == ""
+    WriteRegExpandStr HKCU "Environment" "Path" "${Dir}"
+  ${Else}
+    ; `StrContains` is case sensitive, and a Windows path is not: `C:\Program Files` and
+    ; `c:\program files` are the same directory, so a substring test would append the
+    ; entry a second time. `StrCmp` is case insensitive, which is why the test is a walk
+    ; over the list rather than one comparison.
+    Push $R1
+    Push "${Dir}"
+    ; This macro is only ever expanded by the installer: removal uses `okayPathRemove`,
+    ; because the uninstaller is a separate binary where a bare `Call` is rejected. So the
+    ; unprefixed function is the right one here, with no build-stage test.
+    Call okayPathHas
+    Pop $R2
+    ${If} $R2 == "0"
+      WriteRegExpandStr HKCU "Environment" "Path" "$R1;${Dir}"
+    ${EndIf}
+  ${EndIf}
+  SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=5000
+!macroend
+
+; Removing an entry walks the semicolon list, which `StrContains` cannot do. The list is
+; short and this runs once at uninstall, so the straightforward rebuild is fine.
+!macro okayPathRemove Dir
+  ReadRegStr $R1 HKCU "Environment" "Path"
+  ${If} $R1 != ""
+    Push $R1
+    Push "${Dir}"
+    !ifdef BUILD_UNINSTALLER
+      Call un.okayPathDrop
+    !else
+      Call okayPathDrop
+    !endif
+    Pop $R2
+    WriteRegExpandStr HKCU "Environment" "Path" "$R2"
+    SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=5000
+  ${EndIf}
+!macroend
+
+; The uninstaller's copies, and only those. A `un.` function compiled into the installer
+; makes NSIS report "uninstaller script code found but WriteUninstaller never used", and
+; this build treats warnings as errors. The uninstaller is a separate makensis run with
+; BUILD_UNINSTALLER defined, so the guard is exact rather than a workaround.
+!ifdef BUILD_UNINSTALLER
+  !insertmacro okayPathTakeEntryFunc "un."
+  !insertmacro okayPathDropFunc "un."
+!endif
+
+
 !macro customRemoveFiles
-  nsExec::ExecToLog 'powershell -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\resources\0kay\bin\0kay-path.ps1" "$INSTDIR\resources\0kay\bin" -Remove'
+  !insertmacro okayPathRemove "$INSTDIR\resources\0kay\bin"
+  ; The runtime is stopped before its files are removed; a service that does not exit
+  ; promptly leaves its .exe mapped and the delete fails.
   nsExec::ExecToLog '"$INSTDIR\resources\0kay\bin\0kay.exe" down'
+  Sleep 800
+
+  ; Defining this macro replaces the stock removal in electron-builder's uninstaller -- it
+  ; is an `!ifmacrodef`/`!else`, not an addition, so the template's own `RMDir /r $INSTDIR`
+  ; no longer runs and this has to do it.
+  ;
+  ; `RMDir /r` on the install directory is one of the two things in this file that a
+  ; heuristic engine dislikes, the other being the shell invocation that used to be here.
+  ; It is kept because there is no alternative that removes an arbitrary tree, and it is
+  ; now the only such call instead of one of several.
+  ;
+  ; The template's `un.atomicRMDir` path -- move aside when updating, restore on failure --
+  ; cannot be used from here: those are uninstaller functions, and calling them from a macro
+  ; that the installer also expands makes NSIS emit "uninstaller code found but
+  ; WriteUninstaller never used", which this build treats as an error. The previous version
+  ; of this macro had the same limitation, so nothing is lost relative to it.
   RMDir /r "$INSTDIR"
 !macroend

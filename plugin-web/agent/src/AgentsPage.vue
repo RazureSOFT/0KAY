@@ -21,11 +21,23 @@ import { useCraftProject, type CraftDetail } from './composables/useCraftProject
 import { useComposer } from './composables/useComposer'
 import ThinkChain from './ThinkChain.vue'
 import IntentStrip from './IntentStrip.vue'
-import { agentTree, focusChain } from './agentTree'
+import SessionRowActions from './SessionRowActions.vue'
+import { grantFullAccess, revokeFullAccess } from './fullAccess'
+import ArtifactPreview from './ArtifactPreview.vue'
+import { windowMatch, formatTokens, type ContextUsage } from './contextWindow'
+import { agentTree, focusChain, laneColors, type LaneColor } from './agentTree'
 import { canSend, composerMode, composerPlaceholder, deliveredIds, queuedRows, type QueuedRow } from './composerMode'
 import { AppSelect, useConfirm, i18n } from '@0kay/host'
 import { locale, syncLocale } from './locale'
 import { installHintPositioning } from './hintPositioning'
+/* The global (un-scoped) sheet is imported rather than declared as a second, un-scoped
+   `<style src>` block. Vue emits `&src=true` for such a block and the style transform then
+   resolves `descriptor.styles[1]` through a process-local descriptor cache; when that entry
+   is not present the lookup falls back to a one-entry descriptor and the read throws
+   "Cannot read properties of undefined (reading 'scoped')". Importing the sheet keeps the
+   same cascade position (it still loads un-scoped and after the component styles) without
+   going through that path. */
+import './styles/agents-page-global.css'
 const t = (key: string, named?: Record<string, unknown>) => i18n.global.t(key, named ?? {})
 const { confirm } = useConfirm()
 
@@ -38,6 +50,18 @@ const selectedId = ref(localStorage.getItem('0kay.agent.selected') || '')
 // further down would make every one of those reads a TDZ error at module
 // evaluation. Only the behaviour lives in the composable.
 const draft = ref('')
+
+/**
+ * Drop a suggested prompt into the composer.
+ *
+ * It writes to `draft` (the textarea's model) instead of sending, so the suggestion is a
+ * starting point the user can edit — the demo behaves the same way. Guarded on `draft.value`
+ * so a click cannot silently replace something already typed.
+ */
+function useSuggestion(key: string) {
+  if (draft.value.trim()) return
+  draft.value = t(`agent.page.${key}`)
+}
 const attachments = ref<Array<{ name: string; url: string; mime: string; size: number }>>([])
 const uploading = ref(false)
 const attachError = ref('')
@@ -71,7 +95,6 @@ const sourceItems = computed(() => [
 ])
 const taskKind = ref<'plan' | 'agent' | 'work'>('agent')
 const agentSubKind = ref('general')
-const duetMode = ref<'on' | 'off'>('off')
 const agentMode = computed(() => (taskKind.value === 'agent' ? agentSubKind.value : taskKind.value))
 const kindChoices = computed(() => [
   { value: 'plan' as const, label: 'Plan', tag: t('agent.page.kindPlanTag'), desc: t('agent.page.kindPlanDesc') },
@@ -121,7 +144,87 @@ function savedIntensity(value:unknown):number {
 }
 const modelId = ref('MOCR')
 const permissionMode = ref('normal')
-const minimalMode = ref<'on'|'off'>('off')
+/**
+ * Full access, both halves of it.
+ *
+ * `permission_mode: 'full_access'` on the request is only a request. The agent stops
+ * asking only when the operator's own `always_allow_tools` says `*` as well — see
+ * `fullAccessGranted()` in agent/src/agent/agent.ts. Sending the field alone left the
+ * shield looking "on" while the first `write` still waited for an approval nobody was
+ * watching, which read as the agent hanging. So the switch grants the blanket too, and
+ * asks first: this is the one control on the page that can let a model delete files and
+ * rewrite settings without another prompt.
+ */
+const permBusy = ref(false)
+const permPending = ref(false)
+
+async function confirmFullAccess(scope: 'session' | 'task'): Promise<boolean> {
+  return confirm({
+    title: t('agent.page.permWarnTitle'),
+    message: scope === 'task'
+      ? t('agent.page.permWarnTaskMessage')
+      : t('agent.page.permWarnMessage'),
+    details: [
+      t('agent.page.permWarnDetailWrite'),
+      t('agent.page.permWarnDetailExec'),
+      t('agent.page.permWarnDetailNetwork'),
+      t('agent.page.permWarnDetailSticky'),
+    ].map((line) => line),
+    confirmLabel: t('agent.page.permWarnConfirm'),
+    cancelLabel: t('agent.page.permWarnCancel'),
+    danger: true,
+  })
+}
+
+/** Turn full access on (with the warning) or off again. */
+async function togglePermission() {
+  if (permBusy.value) return
+  if (permissionMode.value === 'full_access') {
+    // Going back to normal is not destructive, so it does not warn.
+    permissionMode.value = 'normal'
+    permBusy.value = true
+    try {
+      const result = await revokeFullAccess()
+      if (!result.ok) error.value = result.error || t('agent.page.permRevokeFailed')
+      permPending.value = false
+    } finally { permBusy.value = false }
+    return
+  }
+  const accepted = await confirmFullAccess('session')
+  if (!accepted) return
+  permBusy.value = true
+  try {
+    const result = await grantFullAccess()
+    if (!result.ok) { error.value = result.error || t('agent.page.permGrantFailed'); return }
+    permissionMode.value = 'full_access'
+    permPending.value = !!result.pending
+    // The agent re-reads its settings every 15s; say so rather than let a task started
+    // in that window look like the switch did nothing.
+    if (result.pending) notifyDone(t('agent.page.permPending'))
+  } finally { permBusy.value = false }
+}
+
+/**
+ * The task form's own permission choice.
+ *
+ * A task can be created with full access, and that mode sticks to the task. It is still
+ * the same blanket underneath — `fullAccessGranted()` is checked per task, but against
+ * the one operator setting — so it warns the same way and grants the same thing.
+ */
+async function chooseTaskPermission(mode: 'normal' | 'full_access') {
+  if (permBusy.value) return
+  if (mode === 'normal') { newTaskPermission.value = 'normal'; return }
+  if (newTaskPermission.value === 'full_access') return
+  const accepted = await confirmFullAccess('task')
+  if (!accepted) return
+  permBusy.value = true
+  try {
+    const result = await grantFullAccess()
+    if (!result.ok) { error.value = result.error || t('agent.page.permGrantFailed'); return }
+    newTaskPermission.value = 'full_access'
+    if (result.pending) notifyDone(t('agent.page.permPending'))
+  } finally { permBusy.value = false }
+}
 const folderName = ref('')
 async function createFolder(name = folderName.value) {
   if(!String(name).trim() || !executor.value || browserBusy.value)return
@@ -130,6 +233,19 @@ async function createFolder(name = folderName.value) {
   catch(e:any){browserError.value=e.message}finally{browserBusy.value=false}
 }
 const models = ref<Array<{ id: string; provider: string; provider_id?: string; provider_name?: string }>>([])
+/**
+ * The context window of each model, keyed provider-id + model.
+ *
+ * A model is chosen in this picker, so "how much can it hold" belongs next to the name. The
+ * catalogue the picker already loads does carry a `context_window` column, but nothing fills
+ * it in (243 of 243 entries here were zero), so the number has to come from the agent, which
+ * resolves it at run time. Same key format as the settings panel: the id is part of it
+ * because two providers can list the same model name at different sizes.
+ */
+const modelWindows = ref<Record<string, { window: number; source: string }>>({})
+function windowKey(providerId: string, model: string): string {
+  return `${providerId}\u0000${model}`
+}
 const hostOpen = ref(false)
 const browserOpen = ref(false)
 const browserBusy = ref(false)
@@ -144,9 +260,9 @@ let browserExecutor = ''
 let hostFetching = false
 const followLatest = ref(true)
 function rememberEditor(id = selectedId.value) {
-  try { localStorage.setItem(`0kay.agent.editor:${id}`, JSON.stringify({draft:draft.value,mode:agentMode.value,kind:taskKind.value,duet:duetMode.value,...options()})) } catch { }
+  try { localStorage.setItem(`0kay.agent.editor:${id}`, JSON.stringify({draft:draft.value,mode:agentMode.value,kind:taskKind.value,...options()})) } catch { }
 }
-function closeBrowser() { browseRequest++;browserOpen.value=false;browserBusy.value=false;workspacePick.value=false }
+function closeBrowser() { browseRequest++;browserOpen.value=false;browserBusy.value=false;workspacePick.value=false;settleBuildPick(null) }
 function onEscape(event: KeyboardEvent) {if(event.key==='Escape' && browserOpen.value) closeBrowser()}
 const skills = ref<Array<{ name: string; description: string; tags?: string[]; source?: string }>>([])
 let skillsLoaded = false
@@ -234,6 +350,11 @@ async function browse(path = '') {
 async function selectDirectory() {
   if (!executor.value || executor.value.plugin_id!==browserExecutor || browserBusy.value || browserError.value) return
   const chosen = directory.value.path
+  if (buildPick.value) {
+    browserOpen.value=false
+    settleBuildPick(chosen)
+    return
+  }
   if (workspacePick.value) {
     workspacePick.value=false;browserOpen.value=false
     const title = chosen.split(/[\\/]/).filter(Boolean).pop() || 'workspace'
@@ -262,7 +383,9 @@ async function compact() {
     const response=await fetch('/api/agent/compact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:target,model_id:modelId.value})})
     if(!response.ok) throw new Error(await response.text())
     await response.json();await store.fetchAgents()
-    compactNotice.value=t('agent.page.compacted');if(draft.value.trim()==='/compact') draft.value=''
+    // No completed-state notice: compaction is routine and the sentence is not actionable.
+    // The running state above already carried the feedback; clearing returns the space to the composer.
+    compactNotice.value='';if(draft.value.trim()==='/compact') draft.value=''
   } catch(e:any) {error.value=e.message;compactNotice.value=''}
   finally {busy.value=false;compacting.value=false}
 }
@@ -585,17 +708,24 @@ async function openFilePreview(path: string, opts: { confirmDiscard?: boolean; a
     } else {
       const res = await fetch(`/api/agent/file/raw?${treeQuery({ path })}`, { signal: AbortSignal.timeout(30000) })
       if (!res.ok) throw new Error(await res.text())
-      const data = await res.json()
+      // The endpoint streams the file itself, not `{path, size, base64}`. It has to: the same
+      // URL is used as an <img src>, and a browser will not render JSON as a picture. Decoding
+      // it here as JSON is what left every binary preview blank after that change.
+      const bytes = new Uint8Array(await res.arrayBuffer())
       if (request !== fileRequest) return
-      const bytes = base64ToBytes(data.base64 || '')
       fileBytes.value = bytes
-      fileByteLength.value = Number(data.size) || bytes.length
-      fileData.value = { path: data.path || path, content: '', totalLines: 0 }
+      fileByteLength.value = bytes.length
+      fileData.value = { path, content: '', totalLines: 0 }
       fileDraft.value = ''
     }
   } catch (e: any) {
     if (request !== fileRequest) return
-    fileError.value = e?.message || 'read failed'
+    // A file that was there when the panel opened and is gone now is a normal
+    // end state — a task cleans up its own plan, or the user deleted it. The raw
+    // `ENOENT: no such file or directory, stat '...'` reads as a crash, so say
+    // which file vanished and leave the path visible in the footer.
+    const raw = String(e?.message || 'read failed')
+    fileError.value = /ENOENT|no such file or directory/i.test(raw) ? t('agent.page.fileGone') : raw
     fileData.value = { path, content: '', totalLines: 0 }
     fileDraft.value = ''
   } finally { if (request === fileRequest) fileLoading.value = false }
@@ -909,6 +1039,15 @@ const usageHandlers = makeWindowHandlers(usagePos, usageSize, '0kay.agent.usage.
 const onUsageDown = usageHandlers.down
 const onUsageResizeDown = usageHandlers.rdown
 const usagePanelStyle = computed(() => ({ translate: `${usagePos.value.x}px ${usagePos.value.y}px`, width: `${usageSize.value.w}px`, height: `${usageSize.value.h}px` }))
+
+/** Same rail position as the usage panel; height follows the ledger, within a ceiling. */
+const intentPanelStyle = computed(() => ({
+  translate: `${usagePos.value.x}px ${usagePos.value.y}px`,
+  width: `${Math.max(320, usageSize.value.w)}px`,
+  height: 'auto',
+  maxHeight: 'min(70vh, 560px)',
+}))
+
 function toggleUsage() { usageOpen.value = !usageOpen.value; if (usageOpen.value) void fetchContextUsage() }
 
 // ---- the task detail (the task detail page) ------------------------------------
@@ -1532,13 +1671,11 @@ function loadOptions() {
     executorId.value = saved.executor_id || ''; workdir.value = saved.workdir || ''
     intensity.value = savedIntensity(saved.thinking_intensity); modelId.value = saved.model_id || 'MOCR'
     permissionMode.value=saved.permission_mode==='full_access'?'full_access':'normal'
-    minimalMode.value=saved.minimal_mode?'on':'off'
-    duetMode.value=(saved.duet_mode==='1'||saved.duet===true||saved.duet==='on')?'on':'off'
     draft.value=saved.draft || ''
     if (saved.kind === 'plan' || saved.kind === 'work' || saved.kind === 'agent') { taskKind.value = saved.kind; agentSubKind.value = saved.kind === 'agent' ? (saved.mode || 'general') : agentSubKind.value }
     else if (saved.mode === 'plan' || saved.mode === 'work') { taskKind.value = saved.mode }
     else { taskKind.value = 'agent'; agentSubKind.value = saved.mode || 'general' }
-  } catch { executorId.value='';workdir.value='';intensity.value=50;modelId.value='MOCR';draft.value='';taskKind.value='agent';agentSubKind.value='general';duetMode.value='off';minimalMode.value='off' }
+  } catch { executorId.value='';workdir.value='';intensity.value=50;modelId.value='MOCR';draft.value='';taskKind.value='agent';agentSubKind.value='general' }
 }
 // Applied at setup, not in onMounted: the refs' defaults (agent / 通用 Agent)
 // would otherwise paint for one frame before the saved values land — that was
@@ -1551,9 +1688,45 @@ function modelLabel(model: { id: string; provider: string; provider_id?: string;
     || model.provider_id || model.provider
   return `${name}/${model.id}`
 }
-const modelOptions = computed(() => models.value.map(model => ({ id: model.id, label: modelLabel(model) })))
+const modelOptions = computed(() => models.value.map(model => ({ id: model.id, label: modelLabel(model), window: windowFor(model) })))
 /** Same list, reshaped for AppSelect, which keys on `value`. */
 const modelSelectOptions = computed(() => modelOptions.value.map(option => ({ value: option.id, label: option.label })))
+
+/** Which models the picker shows a window for. Filled by `fetchModelWindows`. */
+function windowFor(model: { id: string; provider_id?: string; provider?: string }) {
+  return modelWindows.value[windowKey(model.provider_id || model.provider || '', model.id)] || null
+}
+
+/**
+ * Resolve the window for every model the picker lists, one provider at a time.
+ *
+ * Batched per provider on purpose: this endpoint's catalogue has 208 models on one
+ * provider, and asking per model would be 208 round trips to fill one dropdown. A failure
+ * is silent — the picker still lists the models, the number is simply absent.
+ */
+async function fetchModelWindows() {
+  const byProvider = new Map<string, string[]>()
+  for (const model of models.value) {
+    const providerId = model.provider_id || model.provider
+    if (!providerId || !model.id) continue
+    const list = byProvider.get(providerId) || []
+    list.push(model.id)
+    byProvider.set(providerId, list)
+  }
+  await Promise.all([...byProvider.entries()].map(async ([providerId, ids]) => {
+    try {
+      const response = await fetch(`/api/agent/context/windows?provider_id=${encodeURIComponent(providerId)}`)
+      if (!response.ok) return
+      const data = await response.json()
+      const next = { ...modelWindows.value }
+      for (const entry of data?.windows || []) {
+        if (!entry?.model) continue
+        next[windowKey(providerId, String(entry.model))] = { window: Number(entry.window) || 0, source: String(entry.source || '') }
+      }
+      modelWindows.value = next
+    } catch { }
+  }))
+}
 async function fetchModels() {
   try {
     const response = await fetch('/api/models')
@@ -1569,12 +1742,76 @@ async function fetchModels() {
       providerNames.value = names
     }
   } catch { }
+  void fetchModelWindows()
 }
-function options() { const level=intensity.value===0?'off':intensity.value<35?'low':intensity.value<62.5?'medium':intensity.value<87.5?'high':'max';return { executor_id: executorId.value, workdir: workdir.value.trim(), thinking_intensity: level, model_id: modelId.value, permission_mode:permissionMode.value, minimal_mode: minimalMode.value==='on', duet_mode: duetMode.value==='on'?'1':'0', language:locale.value } }
+function options() { const level=intensity.value===0?'off':intensity.value<35?'low':intensity.value<62.5?'medium':intensity.value<87.5?'high':'max';return { executor_id: executorId.value, workdir: workdir.value.trim(), thinking_intensity: level, model_id: modelId.value, permission_mode:permissionMode.value, language:locale.value } }
 const busy = ref(false)
 const error = ref('')
 const showArchived = ref(false)
 const subStack = ref<TaskRow[]>([])
+/** The agent chip list is folded away until asked for. */
+const chipsOpen = ref(false)
+
+/**
+ * A conversation-level intent panel.
+ *
+ * The ledger was rendered inside every turn that carried one, so a long session showed the
+ * same list over and over, each copy a snapshot of that moment. An intent list is not
+ * per-message state: it is the answer to "what did I ask for, and how far has it got", which is
+ * a property of the conversation. The panel shows the newest ledger in the session and lives in
+ * the side rail with the other session-level views.
+ */
+const intentOpen = ref(false)
+
+/** The newest turn in this session that recorded a ledger, with its parsed contents. */
+const currentIntent = computed(() => {
+  for (let i = visibleTurns.value.length - 1; i >= 0; i--) {
+    const turn = visibleTurns.value[i]
+    const parsed = turnIntents(turn)
+    if (parsed.intents.length || parsed.review) return { turn, ...parsed }
+  }
+  return null
+})
+
+/**
+ * Whether the ledger panel may be edited.
+ *
+ * The ledger belongs to a turn row, and only the executor that ran that turn can
+ * rewrite it. A turn from another executor, or a session whose agent is gone,
+ * therefore shows the list read-only rather than an edit button that would fail
+ * on save.
+ */
+const intentEditable = computed(() => !!(currentIntent.value && steerTarget.value
+  && currentIntent.value.turn.session_id === selectedId.value))
+const intentSaving = ref(false)
+const intentSaveError = ref('')
+
+/**
+ * Save a human's version of the ledger.
+ *
+ * The rows are sent as they are and the agent recomputes the rate from them —
+ * the same rule the model works under, so an edit cannot buy a completion
+ * percentage the rows do not support.
+ */
+async function saveIntents(rows: Array<{ id: string; description: string; status: string; method?: string; evidence?: string; source?: string }>, approach: string) {
+  const turn = currentIntent.value?.turn
+  if (!turn) return
+  intentSaving.value = true
+  intentSaveError.value = ''
+  try {
+    await store.saveIntents(turn.task_id, rows, approach, turn.session_id || '')
+  } catch (error: any) {
+    intentSaveError.value = error?.message || String(error)
+  } finally {
+    intentSaving.value = false
+  }
+}
+
+/** Which turn the panel is describing, so the reader knows how current it is. */
+const intentTurnLabel = computed(() => {
+  const turn = currentIntent.value?.turn
+  return turn?.started_at ? time(turn.started_at) : ''
+})
 const activeSub = computed<TaskRow | null>(() => subStack.value[subStack.value.length - 1] || null)
 const transcript = ref<HTMLElement | null>(null)
 const session = computed(() => store.sessions.find(item => item.session_id === selectedId.value))
@@ -1614,6 +1851,149 @@ const {
   t: (key, named) => t(key, named as Record<string, unknown>),
 })
 const workspacePick = ref(false)
+/**
+ * A Build that is waiting for a folder.
+ *
+ * Set while the picker is open for a build; `selectDirectory` resolves it with
+ * the chosen path and `closeBrowser` resolves it with null. One slot is enough:
+ * two builds cannot be waiting at once, because the button is disabled while a
+ * run is in flight.
+ */
+let buildPickResolve: ((path: string | null) => void) | null = null
+const buildPick = computed(() => buildPickResolve !== null)
+function settleBuildPick(path: string | null) {
+  const resolve = buildPickResolve
+  buildPickResolve = null
+  if (resolve) resolve(path)
+}
+/**
+ * Resolve the folder a build should write into.
+ *
+ * Default is `<home>/0kay-agent/<project>/`. The home directory comes from the
+ * executor's `workspace_browse` reply — the browser has no business guessing a
+ * home path, and a wrong guess would drop the build into the repo. That reply
+ * is fetched through the same call the dialog uses, so there is one source.
+ */
+function buildProjectName(project: string): string {
+  return String(project || '').trim().replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^-+|-+$/g, '') || 'project'
+}
+
+/** The suffix the plan tool writes; the Build button in the file panel keys off it. */
+const PLAN_SUFFIX = '.plan.md'
+/** Only the suffix counts — prose that merely discusses a plan is not a plan. */
+function isPlanFile(path: string | undefined): boolean {
+  return !!path && String(path).toLowerCase().endsWith(PLAN_SUFFIX)
+}
+/**
+ * The project a plan file belongs to, from its own name.
+ *
+ * `billing_20261128-1530.plan.md` is the `billing` project. The timestamp is
+ * stripped so two plans for one project propose the same workspace instead of
+ * two folders named after their timestamps.
+ */
+function planProjectFromFile(path: string | undefined): string {
+  if (!path) return ''
+  const base = String(path).split(/[\\/]+/).pop() || ''
+  return base.replace(new RegExp(`\\${PLAN_SUFFIX}$`, 'i'), '').replace(/_\d{8}-\d{4}$/, '')
+}
+/**
+ * Build from a `.plan.md` in the file manager.
+ *
+ * Same two steps as the card's button — ask where, then send — because the user
+ * asked for one behaviour, not two. The plan text is read from the file rather
+ * than from the task row, so a plan edited by hand builds what it now says.
+ */
+const planBuilding = ref(false)
+async function buildFromPlanFile() {
+  const path = fileData.value?.path
+  if (!isPlanFile(path) || planBuilding.value || busy.value || active.value) return
+  planBuilding.value = true
+  try {
+    // Prefer what the panel is showing: the user may have edited the plan here,
+    // and building the file on disk instead would execute the version they just
+    // corrected. A save is explicit, so only send what is actually on screen
+    // when it is clean — a dirty draft would build uncommitted text silently.
+    let text = String(fileText.value || '').trim()
+    if (!text || fileDirty.value) {
+      const response = await fetch(`/api/agent/file?${treeQuery({ path: path! })}`)
+      if (!response.ok) throw new Error(await response.text())
+      const data = await response.json()
+      text = String(data?.content || '').trim()
+    }
+    if (!text) throw new Error(t('agent.page.planFileEmpty'))
+    const chosen = await askBuildWorkspace(planProjectFromFile(path))
+    if (chosen === null) return
+    workdir.value = chosen
+    await send(`${t('agent.page.planBuildMessage')}\n\n${text}`, undefined, chosen)
+  } catch (e: any) {
+    error.value = e?.message || String(e)
+  } finally {
+    planBuilding.value = false
+  }
+}
+async function buildRootPath(): Promise<string> {
+  const known = String((directory.value as any)?.build_root || '')
+  if (known) return known
+  if (!executor.value) return ''
+  try {
+    const response = await fetch(`/api/agent/workspace?${new URLSearchParams({ executor_id: executor.value.plugin_id, path: executor.value?.host?.workdir || '' })}`)
+    if (!response.ok) return ''
+    const data = await response.json()
+    directory.value = data
+    return String((data as any)?.build_root || '')
+  } catch { return '' }
+}
+async function askBuildWorkspace(project: string): Promise<string | null> {
+  if (!executor.value) { error.value = t('agent.page.selectOnlineExecutor'); return null }
+  const root = await buildRootPath()
+  const name = buildProjectName(project)
+  // The build root does not exist until the first build makes it. Create it now
+  // rather than opening a picker on a missing folder: the reply from browse
+  // reports which segments are missing, and making them is what the default is
+  // supposed to do — asking the user to click "new folder" for a folder the
+  // system itself named is busywork.
+  if (root) await ensureBuildDir(root, name)
+  const start = root || executor.value?.host?.workdir || ''
+  return new Promise<string | null>((resolve) => {
+    buildPickResolve = resolve
+    void browse(start).then(() => {
+      if (root && name && !browserError.value) folderName.value = name
+    })
+  })
+}
+/**
+ * Create `root/name` if it is not there, one segment at a time.
+ *
+ * `workspace_mkdir` needs an existing parent, so this walks the missing
+ * segments in order. Failures fall through to the picker: a read-only home is
+ * a real answer, and the user can still choose somewhere else.
+ */
+async function ensureBuildDir(root: string, name: string) {
+  if (!executor.value) return
+  const id = executor.value.plugin_id
+  const segments = `${root}/${name}`.split(/[\\/]+/).filter(Boolean)
+  // Start from the shortest existing prefix so a missing `0kay-agent` and a
+  // missing project folder are both handled by the same loop.
+  let index = 0
+  if (/^[A-Za-z]:$/.test(segments[0] || '')) index = 1
+  let current = segments.slice(0, index).join('/')
+  if (!current) return
+  current += '/'
+  for (; index < segments.length; index += 1) {
+    const parentPath = current.replace(/\/$/, '')
+    current += segments[index]
+    try {
+      const response = await fetch(`/api/agent/workspace?executor_id=${encodeURIComponent(id)}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: parentPath, name: segments[index] }),
+      })
+      // Already exists is the success case for a default that is sometimes
+      // there; anything else is worth leaving to the picker.
+      if (!response.ok) return
+    } catch { return }
+    current += '/'
+  }
+}
 function workspaceQuery(): string { return executor.value?.plugin_id ? `executor_id=${encodeURIComponent(executor.value.plugin_id)}` : '' }
 async function fetchWorkspaces() {
   try {
@@ -1732,7 +2112,6 @@ async function moveSessionTo(item: TaskRow, workspaceId: string) {
   if (!item.session_id || !workspaceId) return
   try { await workspaceAction('move-session', { session: item.session_id, to: workspaceId }) } catch (e: any) { error.value = e.message }
 }
-function onMoveChange(item: TaskRow, event: Event) { const value = (event.target as HTMLSelectElement).value; if (value) void moveSessionTo(item, value) }
 const turns = computed(() => store.tasks.filter(item => item.kind === 'agent' && item.session_id === selectedId.value)
   .sort((a,b) => (a.started_at || '').localeCompare(b.started_at || '') || a.task_id.localeCompare(b.task_id)))
 const turnsLoading = computed(() => !!selectedId.value && store.turnsPending[selectedId.value] === true && !turns.value.length)
@@ -1877,7 +2256,9 @@ function notifyDone(title: string) {
  * The plan a planning run submitted, if this session has one. It stays on the
  * task row, so reopening the session still offers the Build button.
  */
-const currentPlan = computed<{ title: string; markdown: string; steps: number; demo: string; diagram: string; openQuestions: string[] } | null>(() => {
+/** The folder the current build was told to use, until the send consumes it. */
+const pendingBuildDir = ref('')
+const currentPlan = computed<{ title: string; markdown: string; steps: number; demo: string; diagram: string; openQuestions: string[]; project: string } | null>(() => {
   const rows = store.tasks.filter(item => item.session_id === selectedId.value && item.plan)
   if (!rows.length) return null
   const raw = rows[rows.length - 1].plan || ''
@@ -1891,6 +2272,7 @@ const currentPlan = computed<{ title: string; markdown: string; steps: number; d
       demo: parsed.demo_html || '',
       diagram: typeof parsed.diagram === 'string' ? parsed.diagram : '',
       openQuestions: Array.isArray(parsed.open_questions) ? parsed.open_questions.map(String) : [],
+      project: typeof parsed.project === 'string' ? parsed.project : '',
     }
   } catch { return null }
 })
@@ -1900,7 +2282,18 @@ const { planOpen, planSteps, rejectedSteps, isRejected, toggleStep, buildPlan } 
   // The composable only asks whether a run is in flight; passing the task row
   // itself made the parameter type narrower than any truthy value.
   active: computed(() => Boolean(active.value)),
-  send,
+  send: async (text: string) => {
+    // Keep the picked folder on the session so the tree and the next turn agree
+    // with what the build used. A cancelled pick never reaches here.
+    const target = pendingBuildDir.value
+    if (target) { workdir.value = target; pendingBuildDir.value = '' }
+    await send(text, undefined, target || undefined)
+  },
+  askWorkspace: async (project: string) => {
+    const chosen = await askBuildWorkspace(project)
+    pendingBuildDir.value = chosen || ''
+    return chosen
+  },
   t: (key, named) => t(key, named as Record<string, unknown>),
 })
 /**
@@ -1997,17 +2390,25 @@ watch([todos, todoDone], () => {
   todoOpen.value = !(todos.value.length > 0 && todoDone.value === todos.value.length)
 })
 
-const contextUsage = ref<{ tokens?: number; window?: number; breakdown?: Record<string, number> } | null>(null)
+const contextUsage = ref<ContextUsage | null>(null)
 async function fetchContextUsage() {
   if (!selectedId.value) { contextUsage.value = null; return }
   try {
-    const response = await fetch(`/api/agent/context?session_id=${encodeURIComponent(selectedId.value)}&model_id=${encodeURIComponent(modelId.value)}`)
+    // 'MOCR' is the sentinel for "let the router pick the model" — it is not a model name, and
+    // asking for its window matched nothing and returned the fallback, so the meter read 128k
+    // no matter which model actually ran. Omitting the parameter lets the agent answer with the
+    // model it is really using.
+    const requested = modelId.value && modelId.value !== 'MOCR' ? modelId.value : ''
+    const query = `session_id=${encodeURIComponent(selectedId.value)}`
+      + (requested ? `&model_id=${encodeURIComponent(requested)}` : '')
+    const response = await fetch(`/api/agent/context?${query}`)
     if (response.ok) contextUsage.value = await response.json()
   } catch { }
 }
 let ctxTimer: ReturnType<typeof setTimeout> | null = null
 function scheduleContextUsage() { if (ctxTimer) clearTimeout(ctxTimer); ctxTimer = setTimeout(() => void fetchContextUsage(), 800) }
-const fmtK = (value?: number) => `${Math.round(((value || 0) / 1000) * 10) / 10}K`
+/** Compact token count; the rule lives with the window match that also prints it. */
+const fmtK = formatTokens
 const ctxRows = computed(() => {
   const breakdown = contextUsage.value?.breakdown || {}
   const k = (value: unknown) => fmtK(Number(value) || 0)
@@ -2019,6 +2420,16 @@ const ctxRows = computed(() => {
     { key: 'skills', label: t('agent.page.contextSkills'), value: k(breakdown.skills) },
   ]
 })
+/**
+ * Where the window number came from.
+ *
+ * The meter divides by a window it did not measure, and that number can come from four
+ * places: a value typed in the provider catalogue, one the provider reported, a guess from
+ * the model's name, or the global fallback. Showing only the quotient hid that — 128K for
+ * a 1M model looked like a measurement rather than a default. The row names the model it
+ * was matched against and which of the four it was.
+ */
+const ctxMatch = computed(() => windowMatch(contextUsage.value, (key) => t(`agent.page.${key}`)))
 const contextSummary = computed(() => {
   const done = store.tasks.filter(item => item.kind === 'compact' && item.session_id === selectedId.value && item.state === 'done' && (item.result || '').trim())
   return done.length ? done.reduce((latest, item) => (item.started_at || '') >= (latest.started_at || '') ? item : latest) : null
@@ -2039,6 +2450,36 @@ const contextRingColor = computed(() => {
 })
 const stateName = (value: string) => ({ pending: t('agent.page.statePending'), running: t('agent.page.stateRunning'), done: t('agent.page.stateDone'), failed: t('agent.page.stateFailed'), cancelled: t('agent.page.stateCancelled') })[value] || value
 const time = (value?: string) => value ? new Date(value).toLocaleString() : ''
+
+/**
+ * Short stamp for the session list.
+ *
+ * `time()` renders a full `toLocaleString`, which in this locale is
+ * "2026/11/22 13:25:50" — 19 characters spent on a column that only has room for about
+ * five. The demo's list shows `16:04` for today, `昨天` for yesterday and a weekday name
+ * before that, which is what a 44px row can actually carry.
+ *
+ * Kept separate from `time()` rather than replacing it: the message bubbles and the
+ * context-summary header show an exact timestamp on purpose, and shortening those would
+ * lose information the reader wants.
+ */
+function shortTime(value?: string) {
+  if (!value) return ''
+  const at = new Date(value)
+  if (Number.isNaN(at.getTime())) return ''
+  const now = new Date()
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const ts = at.getTime()
+  const day = 86_400_000
+  if (ts >= startOfToday) {
+    return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`
+  }
+  if (ts >= startOfToday - day) return t('agent.page.yesterday')
+  if (ts >= startOfToday - day * 6) {
+    return t(`agent.page.weekday.${at.getDay()}`)
+  }
+  return `${at.getMonth() + 1}/${at.getDate()}`
+}
 
 const turnFinished = (turn: TaskRow) => ['done', 'failed', 'cancelled'].includes(turn.state)
 
@@ -2163,13 +2604,24 @@ async function sendSteer(text?: string): Promise<void> {
   }
 }
 
-/** Withdraw one queued instruction, while it is still waiting. */
+/**
+ * Withdraw one queued instruction, while it is still waiting.
+ *
+ * Losing the race is not a failure: if the drain picked the entry up between the click and
+ * the request, the text was applied, which is what the user wanted from the message even
+ * though the undo did not happen. That case says so in the notice instead of showing the
+ * server's conflict payload, which used to land in the composer as a JSON blob.
+ */
 async function withdrawSteer(id: string): Promise<void> {
   const target = steerTarget.value
   if (!target || !id) return
   try {
     const reply = await store.unsteerTask(target.task_id, id)
     steerEntries.value = Array.isArray(reply.pending) ? reply.pending : []
+    if (reply.removed === false) {
+      steerNotice.value = t('agent.page.steerAlreadyApplied')
+      window.setTimeout(() => { steerNotice.value = '' }, 4000)
+    }
   } catch (error: any) {
     steerNotice.value = error?.message || String(error)
   }
@@ -2220,6 +2672,16 @@ async function openPath(path: string) {
   }
   await openFilePreview(path, { confirmDiscard: true })
 }
+/**
+ * Raw URL for one artifact, for the inline preview.
+ *
+ * `/api/agent/file/raw` streams the bytes, which is what an <img>, the sandboxed frame and the
+ * inlined SVG all need. It carries the executor so a session running on another machine reads
+ * from that machine rather than from whatever this browser can reach.
+ */
+function artifactRawUrl(path: string): string {
+  return `/api/agent/file/raw?${treeQuery({ path })}`
+}
 function modelInfo(step: TaskRow) {
   let actual = '', requested = '', reason = ''
   try {
@@ -2261,11 +2723,50 @@ function focusMain() { subStack.value = [] }
  * nothing is lost — but a strip of eight chips each showing a paragraph is not a
  * navigation control, it is a wall of text.
  */
+/**
+ * What to call a sub-agent chip.
+ *
+ * A tool step has its tool name in `prompt`, but a bare agent or compact task can have an empty
+ * one. Falling back to `shortLabel` would print "subagent" over a top-level task, so the kind
+ * and the id tail stand in — the same identity the step cards use.
+ */
 function shortLabel(prompt: string): string {
   const clean = String(prompt || '').replace(/\s+/g, ' ').trim()
   if (!clean) return t('agent.page.subagent')
   return clean.length > 26 ? clean.slice(0, 26) + '…' : clean
 }
+/**
+ * Which lane a step belongs to, for the colour chip beside it.
+ *
+ * When one conversation mixes several agents, the reader has to be able to tell at a glance
+ * who produced a line. A stable colour per agent is what makes that readable without labels
+ * on every row: the main agent is the neutral one, and each sub-agent takes the next colour in
+ * a fixed rotation, keyed by task id so a given worker keeps its colour across re-renders.
+ */
+const lanes = computed(() => laneColors(agentTreeRows.value.map((node) => node.row)))
+
+/**
+ * The lane a step is shown in.
+ *
+ * Inside a worker's own transcript the steps are that worker's reasoning and tool calls, so
+ * their own `kind` is `think` or `tool` — not `subagent`. The lane therefore comes from *whose*
+ * transcript is open, not from the step: `owner` is the sub-agent the view belongs to, and its
+ * task id is what the colour map is keyed by. Passing the container explicitly keeps the
+ * main conversation (no owner) unmarked.
+ */
+function lane(owner: TaskRow | null): { name: string; color: LaneColor } | null {
+  if (!owner || owner.kind !== 'subagent') return null
+  return { name: shortLabel(owner.prompt || ''), color: lanes.value.get(owner.task_id) || 'sky' }
+}
+
+/**
+ * How many distinct agents a set of steps mixes. The chip is only worth drawing when there is
+ * more than one — on a single-agent conversation it would be noise on every row.
+ */
+function mixesAgents(steps: TaskRow[]): boolean {
+  return new Set(steps.map((step) => step.kind === 'subagent' ? step.task_id : 'main')).size > 1
+}
+
 function closeSub() { subStack.value = subStack.value.slice(0, -1) }
 function clearSubs() { subStack.value = [] }
 function subFinal(step: TaskRow | null): string {
@@ -2464,7 +2965,7 @@ watch(
   () => { if (!active.value && !busy.value && queuedMessages.value.length) void flushQueue() },
 )
 
-async function send(override?: string, overrideAttachments?: Array<{ name: string; url: string; mime: string; size: number }>) {
+async function send(override?: string, overrideAttachments?: Array<{ name: string; url: string; mime: string; size: number }>, overrideWorkdir?: string) {
   const text = override ?? draft.value
   if (override === undefined && text.trim()==='/compact') {await compact();return}
   const outgoing = overrideAttachments ?? attachments.value
@@ -2492,11 +2993,15 @@ async function send(override?: string, overrideAttachments?: Array<{ name: strin
   busy.value = true; error.value = ''
   try {
     const requestOptions: Record<string, any> = options()
+    // A build carries the folder the user just picked. It overrides the tab's
+    // workdir without changing it: the session keeps working where it was, and
+    // the build writes where it was told to.
+    if (overrideWorkdir) requestOptions.workdir = overrideWorkdir
     const message = text.trim() || t('agent.page.attachedFilesFallback')
     const modeForTask=agentMode.value
     if (!session.value) {
       const id=await store.createSession(message.slice(0,60))
-      localStorage.setItem(`0kay.agent.editor:${id}`,JSON.stringify({...requestOptions,draft:message,mode:modeForTask,kind:taskKind.value,duet:duetMode.value}))
+      localStorage.setItem(`0kay.agent.editor:${id}`,JSON.stringify({...requestOptions,draft:message,mode:modeForTask,kind:taskKind.value}))
       selectedId.value=id;localStorage.setItem('0kay.agent.selected',id)
     }
     const target = selectedId.value
@@ -2693,15 +3198,18 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
       />
       <div class="sidebar-toggles">
         <label class="muted"><input v-model="showArchived" type="checkbox" /> {{ t('agent.page.showArchived') }}</label>
-        <ButtonGroup
-          :model-value="orderMode"
-          :items="orderModeItems"
-          variant="connected"
-          shape="round"
-          :label="t('agent.page.manual') + ' / ' + t('agent.page.recent')"
-          class="order-toggle"
-          @update:model-value="setOrderMode($event as 'manual' | 'recent')"
-        />
+        <!-- Sort order is a two-state preference, not a scope choice: as a segmented control it
+             carried the same visual weight as the two real scope controls above it. It is one
+             button now, with the current order in its accessible name. -->
+        <button
+          type="button"
+          class="order-btn md-state-layer"
+          :aria-label="t('agent.page.sortOrder') + ': ' + (orderMode === 'manual' ? t('agent.page.manual') : t('agent.page.recent'))"
+          :title="orderMode === 'manual' ? t('agent.page.manual') : t('agent.page.recent')"
+          @click="setOrderMode(orderMode === 'manual' ? 'recent' : 'manual')"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
       <div class="session-list">
         <section v-if="search.trim()" class="ws-group">
@@ -2709,15 +3217,17 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
           <div class="ws-sessions">
             <div v-for="item in searchResults" :key="item.task_id" class="session-row" :class="{selected:selectedId===item.session_id}">
               <button class="session-card" @click="choose(item.session_id!)">
-                <span class="origin">{{ isLife(item) ? 'LIFE → Agent' : t('agent.page.youAgent') }}<span v-if="sessionState(item)" class="session-state" :class="sessionState(item)" :title="sessionState(item) === 'running' ? t('agent.page.runRunning') : t('agent.page.runDone')" /></span>
+                <span v-if="sessionState(item)" class="session-state" :class="sessionState(item)" :title="sessionState(item) === 'running' ? t('agent.page.runRunning') : t('agent.page.runDone')" />
                 <strong>{{ item.prompt || t('agent.page.untitledSession') }}</strong>
-                <small>{{ snippetFor(item.session_id) || time(item.started_at) }}</small>
+                <small>{{ snippetFor(item.session_id) || shortTime(item.started_at) }}</small>
               </button>
-              <span class="row-actions">
-                <button type="button" :disabled="busy" :title="t('agent.page.forkSession')" :aria-label="t('agent.page.forkSession')" @click.stop="forkSession(item)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="2.4" stroke="currentColor" stroke-width="1.7"/><circle cx="6" cy="18" r="2.4" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="8" r="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M6 8.4v7.2M18 10.4c0 2.4-2 4.3-4.4 4.3H8.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-                <select :disabled="busy || !workspaces.length" :aria-label="t('agent.page.moveToWorkspace')" :title="t('agent.page.moveToWorkspace')" @click.stop @change="onMoveChange(item, $event)"><option value="">{{ t('agent.page.moveSelect') }}</option><option v-for="ws in workspaces" :key="ws.id" :value="ws.id">{{ ws.title }}</option></select>
-                <button type="button" class="danger" :disabled="busy" :title="t('agent.page.deleteSession')" :aria-label="t('agent.page.deleteSession')" @click.stop="deleteSessionRow(item)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M8 7l1 12h6l1-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              </span>
+              <SessionRowActions
+                :workspaces="workspaces"
+                :disabled="busy"
+                @fork="forkSession(item)"
+                @move="moveSessionTo(item, $event)"
+                @delete="deleteSessionRow(item)"
+              />
             </div>
             <p v-if="!searchResults.length" class="muted ws-empty">{{ t('agent.page.noMatches') }}</p>
           </div>
@@ -2738,14 +3248,17 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
             <div class="ws-sessions">
               <div v-for="item in visibleSessions(group)" :key="item.task_id" class="session-row" :class="{selected:selectedId===item.session_id}">
                 <button class="session-card" @click="choose(item.session_id!)">
-                  <span class="origin">{{ isLife(item) ? 'LIFE → Agent' : t('agent.page.youAgent') }}<span v-if="sessionState(item)" class="session-state" :class="sessionState(item)" :title="sessionState(item) === 'running' ? t('agent.page.runRunning') : t('agent.page.runDone')" /></span>
-                  <strong>{{ item.prompt || t('agent.page.untitledSession') }}</strong><small>{{ time(item.started_at) }}</small>
+                  <span v-if="sessionState(item)" class="session-state" :class="sessionState(item)" :title="sessionState(item) === 'running' ? t('agent.page.runRunning') : t('agent.page.runDone')" />
+                  <strong>{{ item.prompt || t('agent.page.untitledSession') }}</strong><small>{{ shortTime(item.started_at) }}</small>
                   <span v-if="progressBySession[item.session_id!]" class="session-progress" :title="progressBySession[item.session_id!].note"><i :style="{ width: progressBySession[item.session_id!].percent + '%' }" /></span>
                 </button>
-                <span class="row-actions">
-                  <button type="button" :disabled="busy" :title="t('agent.page.forkSession')" :aria-label="t('agent.page.forkSession')" @click.stop="forkSession(item)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="2.4" stroke="currentColor" stroke-width="1.7"/><circle cx="6" cy="18" r="2.4" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="8" r="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M6 8.4v7.2M18 10.4c0 2.4-2 4.3-4.4 4.3H8.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-                  <select :disabled="busy || !workspaces.length" :aria-label="t('agent.page.moveToWorkspace')" :title="t('agent.page.moveToWorkspace')" @click.stop @change="onMoveChange(item, $event)"><option value="">{{ t('agent.page.moveSelect') }}</option><option v-for="ws in workspaces" :key="ws.id" :value="ws.id">{{ ws.title }}</option></select>
-                </span>
+                <SessionRowActions
+                  :workspaces="workspaces"
+                  :disabled="busy"
+                  @fork="forkSession(item)"
+                  @move="moveSessionTo(item, $event)"
+                  @delete="deleteSessionRow(item)"
+                />
               </div>
               <button v-if="group.sessions.length > 5" class="ws-more" @click="toggleExpanded(group.id)">{{ isExpanded(group.id) ? t('agent.page.showLess') : t('agent.page.showMore') + ` (${group.sessions.length - 5})` }}</button>
               <p v-if="!group.sessions.length" class="muted ws-empty">{{ t('agent.page.noSessions') }}</p>
@@ -2757,14 +3270,17 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
             <div class="ws-sessions">
               <div v-for="item in sessionGroups.ungrouped" :key="item.task_id" class="session-row" :class="{selected:selectedId===item.session_id}">
                 <button class="session-card" @click="choose(item.session_id!)">
-                  <span class="origin">{{ isLife(item) ? 'LIFE → Agent' : t('agent.page.youAgent') }}<span v-if="sessionState(item)" class="session-state" :class="sessionState(item)" :title="sessionState(item) === 'running' ? t('agent.page.runRunning') : t('agent.page.runDone')" /></span>
-                  <strong>{{ item.prompt || t('agent.page.untitledSession') }}</strong><small>{{ time(item.started_at) }}</small>
+                  <span v-if="sessionState(item)" class="session-state" :class="sessionState(item)" :title="sessionState(item) === 'running' ? t('agent.page.runRunning') : t('agent.page.runDone')" />
+                  <strong>{{ item.prompt || t('agent.page.untitledSession') }}</strong><small>{{ shortTime(item.started_at) }}</small>
                   <span v-if="progressBySession[item.session_id!]" class="session-progress" :title="progressBySession[item.session_id!].note"><i :style="{ width: progressBySession[item.session_id!].percent + '%' }" /></span>
                 </button>
-                <span class="row-actions">
-                  <button type="button" :disabled="busy" :title="t('agent.page.forkSession')" :aria-label="t('agent.page.forkSession')" @click.stop="forkSession(item)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="2.4" stroke="currentColor" stroke-width="1.7"/><circle cx="6" cy="18" r="2.4" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="8" r="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M6 8.4v7.2M18 10.4c0 2.4-2 4.3-4.4 4.3H8.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-                  <select :disabled="busy || !workspaces.length" :aria-label="t('agent.page.moveToWorkspace')" :title="t('agent.page.moveToWorkspace')" @click.stop @change="onMoveChange(item, $event)"><option value="">{{ t('agent.page.moveSelect') }}</option><option v-for="ws in workspaces" :key="ws.id" :value="ws.id">{{ ws.title }}</option></select>
-                </span>
+                <SessionRowActions
+                  :workspaces="workspaces"
+                  :disabled="busy"
+                  @fork="forkSession(item)"
+                  @move="moveSessionTo(item, $event)"
+                  @delete="deleteSessionRow(item)"
+                />
               </div>
             </div>
           </section>
@@ -2802,11 +3318,11 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
                running after the conversation moves on, so the choice has to
                belong to the task and survive a resume. -->
           <div class="task-perm" role="group" :aria-label="t('agent.page.taskPermission')">
-            <button type="button" class="task-perm-btn" :class="{ active: newTaskPermission === 'normal' }" :aria-pressed="newTaskPermission === 'normal'" @click="newTaskPermission = 'normal'">
+            <button type="button" class="task-perm-btn" :class="{ active: newTaskPermission === 'normal' }" :aria-pressed="newTaskPermission === 'normal'" @click="chooseTaskPermission('normal')">
               <b>{{ t('agent.page.taskPermNormal') }}</b>
               <i>{{ t('agent.page.taskPermNormalDesc') }}</i>
             </button>
-            <button type="button" class="task-perm-btn" :class="{ active: newTaskPermission === 'full_access', danger: true }" :aria-pressed="newTaskPermission === 'full_access'" @click="newTaskPermission = 'full_access'">
+            <button type="button" class="task-perm-btn" :class="{ active: newTaskPermission === 'full_access', danger: true }" :aria-pressed="newTaskPermission === 'full_access'" :disabled="permBusy" @click="chooseTaskPermission('full_access')">
               <b>{{ t('agent.page.taskPermFull') }}</b>
               <i>{{ t('agent.page.taskPermFullDesc') }}</i>
             </button>
@@ -3318,21 +3834,9 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
         <!-- Live sub-agents, one click from the conversation. A child that is still
              running is the thing a reader most wants to check, and it used to be
              reachable only by scrolling to the card that spawned it. -->
-        <nav v-if="agentSessions.length" class="agent-chips" :aria-label="t('agent.page.agentsInTurn')">
-          <span class="agent-chips-label">{{ t('agent.page.agentsCount', { n: agentSessions.length }) }}</span>
-          <button
-            v-for="node in agentSessions"
-            :key="node.row.task_id"
-            type="button"
-            class="agent-chip"
-            :class="node.row.state"
-            :title="node.row.prompt"
-            @click="focusAgent(node.row)"
-          >
-            <span class="agent-chip-dot" aria-hidden="true" />
-            <span class="agent-chip-text">{{ shortLabel(node.row.prompt || '') }}</span>
-          </button>
-        </nav>
+        <!-- Collapsed by default: a run with six workers filled the whole header with chips
+             and pushed the session title out of view. The count is the part a reader needs at a
+             glance; the names are what they open it for. -->
         <div class="conversation-actions">
           <span class="browser-status" :class="{on:browserStatus?.running,off:browserStatus&&!browserStatus.enabled}" :title="browserTooltip"><i aria-hidden="true" />{{ browserLabel }}</span>
           <span v-if="active" class="running">{{ t('agent.page.running') }}<template v-if="activeProgress"> · {{ activeProgress.percent }}%<template v-if="activeProgress.note"> — {{ activeProgress.note }}</template></template></span>
@@ -3342,6 +3846,38 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
           </div>
         </div>
       </header>
+          <nav v-if="agentSessions.length" class="agent-chips-row" :class="{ open: chipsOpen }" :aria-label="t('agent.page.agentsInTurn')">
+            <button
+              type="button"
+              class="agent-chips-label md-state-layer"
+              :aria-expanded="chipsOpen"
+              :title="chipsOpen ? t('agent.page.collapseAgents') : t('agent.page.expandAgents')"
+              @click="chipsOpen = !chipsOpen"
+            >
+              <span class="agent-chips-toggle" :class="{ open: chipsOpen }" aria-hidden="true">▸</span>
+              {{ t('agent.page.agentsCount', { n: agentSessions.length }) }}
+            </button>
+            <!-- One row per agent, indented by depth. A sub-agent can spawn sub-agents, and a
+                 flat run of chips made a grandchild look like a sibling; the indent is what says
+                 which agent handed the work to which. -->
+            <div v-if="chipsOpen" class="agent-chips-list">
+              <button
+                v-for="node in agentSessions"
+                :key="node.row.task_id"
+                type="button"
+                class="agent-chip"
+                :class="[node.row.state, lane(node.row) ? 'lane-' + lane(node.row)!.color : '', { nested: node.depth > 1 }]"
+                :style="{ marginLeft: (node.depth - 1) * 14 + 'px' }"
+                :title="node.row.prompt"
+                @click="focusAgent(node.row)"
+              >
+                <span class="agent-chip-dot" aria-hidden="true" />
+                <span class="agent-chip-text">{{ shortLabel(node.row.prompt || '') }}</span>
+                <span v-if="node.children" class="agent-chip-kids">{{ node.children }}</span>
+              </button>
+            </div>
+          </nav>
+
       <div v-if="!showingTask && (error || store.error)" class="error error-bar" role="alert"><span class="error-text">{{ error || store.error }}</span><button type="button" class="error-close" :aria-label="t('agent.page.close')" :title="t('agent.page.close')" @click="dismissError"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <div v-if="!showingTask" ref="transcript" class="transcript" @scroll.passive="onTranscriptScroll" @dragenter="onDragEnter" @dragover="onDragOver" @dragleave="onDragLeave" @drop="onDropFiles">
         <Transition name="view-swap" mode="out-in">
@@ -3367,21 +3903,21 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
               :title="node.row.prompt"
               @click="focusAgent(node.row)"
             >
-              <span :class="node.row.state" aria-hidden="true">●</span>
+              <span class="agent-switch-dot" :class="[node.row.state, 'lane-' + (lane(node.row)?.color || 'sky')]" aria-hidden="true">●</span>
               <span class="agent-switch-label" :style="{ paddingLeft: (node.depth - 1) * 12 + 'px' }">{{ shortLabel(node.row.prompt || '') }}</span>
             </button>
           </nav>
           <div class="sub-view-body">
-            <div class="bubble user"><div class="message-head"><b>{{ t('agent.page.parentAgent') }}</b><time>{{ time(activeSub.started_at) }}</time></div><div class="message-text">{{ activeSub.prompt }}</div></div>
+            <div class="bubble user sub-brief"><div class="message-head"><b>{{ t('agent.page.subagentBrief') }}</b><time>{{ time(activeSub.started_at) }}</time></div><div class="message-text">{{ activeSub.prompt }}</div></div>
             <template v-for="step in childSteps(activeSub)" :key="step.task_id">
-              <div v-if="step.kind === 'think' && (step.result || step.reasoning || step.state === 'running' || step.error)" class="agent-speech"><small v-if="modelAnnotation(step)" class="muted model-annotation" :class="{fallback: modelInfo(step).fellBack}" :title="modelReason(step)">{{ modelAnnotation(step) }}</small><ThinkChain v-if="step.reasoning" :reasoning="step.reasoning" :open="step.state === 'running' && !step.result" :running="step.state === 'running' && !step.result" :started-at="step.started_at" :label="t('agent.page.reasoning')" /><template v-if="step.result"><MarkdownContent :content="step.result" @open="openPath" /><span v-if="step.state === 'running'" class="running"> ▍</span></template><small v-else-if="step.state === 'running'" class="muted">{{ t('agent.page.subagentDrafting') }}</small><p v-if="step.error" class="error">{{ friendlyError(step.error) }}</p></div>
+              <div v-if="step.kind === 'think' && (step.result || step.reasoning || step.state === 'running' || step.error)" class="agent-speech" :class="lane(activeSub) ? 'lane-' + lane(activeSub)!.color : ''"><small v-if="modelAnnotation(step)" class="muted model-annotation" :class="{fallback: modelInfo(step).fellBack}" :title="modelReason(step)">{{ modelAnnotation(step) }}</small><ThinkChain v-if="step.reasoning" :reasoning="step.reasoning" :open="step.state === 'running' && !step.result" :running="step.state === 'running' && !step.result" :started-at="step.started_at" :label="t('agent.page.reasoning')" /><template v-if="step.result"><MarkdownContent :content="step.result" :file-url="artifactRawUrl" @open="openPath" /><span v-if="step.state === 'running'" class="running"> ▍</span></template><small v-else-if="step.state === 'running'" class="muted">{{ t('agent.page.subagentDrafting') }}</small><p v-if="step.error" class="error">{{ friendlyError(step.error) }}</p></div>
               <div v-else-if="step.kind === 'subagent'" class="subagent-card nested">
                 <button type="button" class="subagent-card-head" @click="openSub(step)"><span :class="step.state">●</span><strong>{{ t('agent.page.subagent') }}</strong><span class="subagent-prompt">{{ step.prompt }}</span><small>{{ stateName(step.state) }}</small><span class="subagent-chevron" aria-hidden="true">▸</span></button>
               </div>
               <ToolStepCard v-else-if="step.kind === 'tool'" :step="step" :executor-id="executor?.plugin_id" :format-error="friendlyError" @open="(path) => openFilePreview(path, { confirmDiscard: true })" />
               <details v-else-if="step.kind !== 'think'"><summary><span :class="step.state">●</span> {{ stepLabel(step) }} · {{ step.prompt }} <small>{{ stateName(step.state) }}</small></summary><pre>{{ step.result || step.error || (step.state === 'running' ? t('agent.page.executing') : t('agent.page.completedNoOutput')) }}</pre></details>
             </template>
-            <div v-if="subFinal(activeSub)" class="agent-speech"><MarkdownContent :content="subFinal(activeSub)" @open="openPath" /></div>
+            <div v-if="subFinal(activeSub)" class="agent-speech"><MarkdownContent :content="subFinal(activeSub)" :file-url="artifactRawUrl" @open="openPath" /></div>
             <p v-if="activeSub.error" class="error">{{ friendlyError(activeSub.error) }}</p>
             <p v-if="!childSteps(activeSub).length && !subFinal(activeSub) && !activeSub.error" class="muted">{{ activeSub.state === 'running' ? t('agent.page.subagentRunning') : t('agent.page.noChildSteps') }}</p>
           </div>
@@ -3393,10 +3929,10 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
           <div class="skeleton-row right"><span class="skeleton-bar user short" /></div>
           <div class="skeleton-row"><span class="skeleton-bar agent long" /></div>
         </div>
-        <div v-else-if="!turns.length && !contextSummary" class="welcome"><h2>{{ t('agent.page.welcomeTitle') }}</h2><p>{{ t('agent.page.welcomeBody') }}</p><p>{{ t('agent.page.welcomeLife') }}</p></div>
+        <div v-else-if="!turns.length && !contextSummary" class="welcome"><h2>{{ t('agent.page.welcomeTitle') }}</h2><p>{{ t('agent.page.welcomeBody') }}</p><p>{{ t('agent.page.welcomeLife') }}</p><div class="welcome-suggestions" role="list"><button v-for="(key, i) in ['sug1', 'sug2', 'sug3']" :key="key" type="button" role="listitem" class="welcome-suggestion md-state-layer" @click="useSuggestion(key)">{{ t(`agent.page.${key}`) }}</button></div></div>
         <article v-if="contextSummary" class="context-summary">
           <div class="context-summary-head"><strong>{{ t('agent.page.contextSummary') }}</strong><time>{{ time(contextSummary.started_at) }}</time></div>
-          <MarkdownContent :content="contextSummary.result || ''" @open="openPath" />
+          <MarkdownContent :content="contextSummary.result || ''" :file-url="artifactRawUrl" @open="openPath" />
         </article>
         <button v-if="store.hasOlderTurns(selectedId)" class="load-earlier" type="button" @click="store.olderSessionTurns(selectedId)">{{ t('agent.page.loadEarlier') }}</button>
         <article v-for="turn in visibleTurns" :key="turn.task_id" class="turn">
@@ -3440,13 +3976,6 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
             </button>
           </div>
           <div class="bubble agent"><div class="message-head"><b>Agent</b><span :class="turn.state">{{ stateName(turn.state) }}</span></div>
-            <IntentStrip
-              v-if="turnIntents(turn).intents.length || turnIntents(turn).review"
-              :intents="turnIntents(turn).intents"
-              :rate="turnIntents(turn).rate"
-              :approach="turnIntents(turn).approach"
-              :review="turnIntents(turn).review"
-            />
             <details v-if="workSteps(turn).length" class="turn-collapse" :open="!turnFinished(turn)">
               <summary>
                 <span class="turn-collapse-icon" :class="turn.state" aria-hidden="true">{{ turnStateIcon(turn.state) }}</span>
@@ -3455,7 +3984,7 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
                 <span class="turn-collapse-count">{{ workSteps(turn).length }} {{ t('agent.page.steps') }}</span>
               </summary>
             <div class="steps"><template v-for="step in workSteps(turn)" :key="step.task_id">
-              <div v-if="step.kind === 'think' && (step.result || step.reasoning || step.state === 'running' || step.error)" class="agent-speech"><small v-if="modelAnnotation(step)" class="muted model-annotation" :class="{fallback: modelInfo(step).fellBack}" :title="modelReason(step)">{{ modelAnnotation(step) }}</small><ThinkChain v-if="step.reasoning" :reasoning="step.reasoning" :open="step.state === 'running' && !step.result" :running="step.state === 'running' && !step.result" :started-at="step.started_at" :label="t('agent.page.reasoning')" /><template v-if="step.result"><MarkdownContent :content="step.result" @open="openPath" /><span v-if="step.state === 'running'" class="running"> ▍</span></template><small v-else-if="step.state === 'running'" class="muted">{{ t('agent.page.agentDrafting') }}</small><p v-if="step.error" class="error">{{ friendlyError(step.error) }}</p></div>
+              <div v-if="step.kind === 'think' && (step.result || step.reasoning || step.state === 'running' || step.error)" class="agent-speech"><small v-if="modelAnnotation(step)" class="muted model-annotation" :class="{fallback: modelInfo(step).fellBack}" :title="modelReason(step)">{{ modelAnnotation(step) }}</small><ThinkChain v-if="step.reasoning" :reasoning="step.reasoning" :open="step.state === 'running' && !step.result" :running="step.state === 'running' && !step.result" :started-at="step.started_at" :label="t('agent.page.reasoning')" /><template v-if="step.result"><MarkdownContent :content="step.result" :file-url="artifactRawUrl" @open="openPath" /><span v-if="step.state === 'running'" class="running"> ▍</span></template><small v-else-if="step.state === 'running'" class="muted">{{ t('agent.page.agentDrafting') }}</small><p v-if="step.error" class="error">{{ friendlyError(step.error) }}</p></div>
               <div v-else-if="step.kind === 'subagent'" class="subagent-card">
                 <button type="button" class="subagent-card-head" @click="openSub(step)">
                   <span :class="step.state">●</span>
@@ -3470,22 +3999,13 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
               <details v-else-if="step.kind !== 'think'"><summary><span :class="step.state">●</span> {{ stepLabel(step) }} · {{ step.prompt }} <small>{{ stateName(step.state) }}</small></summary><pre>{{ step.result || step.error || (step.state === 'running' ? t('agent.page.executing') : t('agent.page.completedNoOutput')) }}</pre></details>
             </template></div>
             </details>
-            <MarkdownContent v-if="turn.result" :content="turn.result" @open="openPath" />
-            <div v-if="turnArtifacts(turn).length" class="turn-artifacts">
-              <strong class="turn-artifacts-title">{{ t('agent.page.artifacts') }}</strong>
-              <button
-                v-for="item in turnArtifacts(turn)"
-                :key="item.path"
-                type="button"
-                class="artifact-chip"
-                :title="item.path"
-                @click="openPath(item.path)"
-              >
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-                <span class="artifact-name">{{ baseName(item.path) }}</span>
-                <small v-if="item.description" class="artifact-desc">{{ item.description }}</small>
-              </button>
-            </div>
+            <MarkdownContent v-if="turn.result" :content="turn.result" :file-url="artifactRawUrl" @open="openPath" />
+            <ArtifactPreview
+              v-if="turnArtifacts(turn).length"
+              :items="turnArtifacts(turn)"
+              :raw-url="artifactRawUrl"
+              :on-open="openPath"
+            />
             <div v-if="turn.error" class="error">{{ friendlyError(turn.error) }}</div>
             <p v-if="['running','pending'].includes(turn.state)" class="muted">{{ t('agent.page.agentProcessing') }}</p>
           </div>
@@ -3523,7 +4043,7 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
               </label>
             </li>
           </ul>
-          <MarkdownContent :content="currentPlan.markdown" />
+          <MarkdownContent :content="currentPlan.markdown" :file-url="artifactRawUrl" />
           <figure v-if="currentPlan.diagram" class="plan-diagram">
             <figcaption>{{ t('agent.page.planDiagram') }}</figcaption>
             <pre>{{ currentPlan.diagram }}</pre>
@@ -3615,7 +4135,7 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
         </div>
         <footer class="composer-footer">
           <div class="footer-status">
-            <div v-if="contextUsage" class="ctx-usage" tabindex="0" :aria-label="t('agent.page.contextUsage')"><svg class="ctx-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="ctx-track" cx="10" cy="10" r="8"/><circle v-if="contextRatio !== null" class="ctx-arc" cx="10" cy="10" r="8" :stroke="contextRingColor" :stroke-dasharray="`${(contextRatio * CTX_RING_CIRCUMFERENCE).toFixed(2)} ${CTX_RING_CIRCUMFERENCE.toFixed(2)}`"/></svg><span class="ctx-value">{{ fmtK(contextUsage.tokens) }}</span><div class="ctx-tip" role="tooltip"><strong>{{ t('agent.page.contextUsage') }}</strong><div class="ctx-used"><b>{{ fmtK(contextUsage.tokens) }}</b><span>{{ t('agent.page.tokensUsed') }}</span></div><div class="ctx-row" v-for="row in ctxRows" :key="row.key"><span>{{ row.label }}</span><span>{{ row.value }}</span></div></div></div>
+            <div v-if="contextUsage" class="ctx-usage" tabindex="0" :aria-label="t('agent.page.contextUsage')"><svg class="ctx-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="ctx-track" cx="10" cy="10" r="8"/><circle v-if="contextRatio !== null" class="ctx-arc" cx="10" cy="10" r="8" :stroke="contextRingColor" :stroke-dasharray="`${(contextRatio * CTX_RING_CIRCUMFERENCE).toFixed(2)} ${CTX_RING_CIRCUMFERENCE.toFixed(2)}`"/></svg><span class="ctx-value">{{ fmtK(contextUsage.tokens) }}</span><div class="ctx-tip" role="tooltip"><strong>{{ t('agent.page.contextUsage') }}</strong><div class="ctx-used"><b>{{ fmtK(contextUsage.tokens) }}</b><span>/ {{ fmtK(contextUsage.window) }}</span><i v-if="contextRatio !== null">{{ Math.round(contextRatio * 100) }}%</i></div><div class="ctx-row" v-for="row in ctxRows" :key="row.key"><span>{{ row.label }}</span><span>{{ row.value }}</span></div></div></div>
             <span class="connection-hint"><span v-if="active?.kind === 'compact'" class="tree-spin small" aria-hidden="true" /><i v-else :class="{online:store.onlineCount>0}" />{{ active?.kind === 'compact' ? t('agent.page.compacting') : store.onlineCount ? t('agent.page.executorOnline') : t('agent.page.executorOffline') }}</span>
           </div>
           <div class="footer-actions">
@@ -3635,24 +4155,11 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
               <span class="mode-hint md-type-label-small muted">{{ activeKindHint }}</span>
             </div>
             <span class="footer-sep" aria-hidden="true" />
-                        <button type="button" class="ct" :class="{ on: permissionMode === 'full_access' }" :disabled="!!active || busy" :aria-pressed="permissionMode === 'full_access'" :aria-label="t('agent.page.permissions')" @click="permissionMode = permissionMode === 'full_access' ? 'normal' : 'full_access'">
+                        <button type="button" class="ct" :class="{ on: permissionMode === 'full_access' }" :disabled="!!active || busy || permBusy" :aria-pressed="permissionMode === 'full_access'" :aria-label="t('agent.page.permissions')" @click="togglePermission">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.6-7 9.5-4.1-1.9-7-5.2-7-9.5V6l7-3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path v-if="permissionMode === 'full_access'" d="M9 12l2.2 2.2L15.5 10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span class="hint right"><b>{{ t('agent.page.permissions') }} · {{ permissionMode === 'full_access' ? t('agent.page.permFullAccess') : t('agent.page.permNormal') }}</b><i>{{ t('agent.page.tipPermission') }}</i></span>
             </button>
-            <button type="button" class="ct" :class="{ on: minimalMode === 'on' }" :disabled="!!active || busy" :aria-pressed="minimalMode === 'on'" :aria-label="t('agent.page.minimalMode')" @click="minimalMode = minimalMode === 'on' ? 'off' : 'on'">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
-              <span class="hint right"><b>{{ t('agent.page.minimalMode') }} · {{ minimalMode === 'on' ? t('agent.page.minimalOn') : t('agent.page.minimalOff') }}</b><i>{{ t('agent.page.minimalModeHint') }}</i></span>
-            </button>
-            <button type="button" class="ct" :class="{ on: duetMode === 'on' }" :disabled="!!active || busy" :aria-pressed="duetMode === 'on'" :aria-label="t('agent.page.duetMode')" @click="duetMode = duetMode === 'on' ? 'off' : 'on'">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8.5" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><circle cx="16" cy="14.5" r="2.6" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.6-2.4 2.6-3.8 5-3.8s4.4 1.4 5 3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-              <span class="hint right"><b>{{ t('agent.page.duetMode') }} · {{ duetMode === 'on' ? t('agent.page.duetOn') : t('agent.page.duetOff') }}</b><i>{{ t('agent.page.duetModeHint') }}</i></span>
-            </button>
             <ModelThinkingPicker compact :model-id="modelId" :intensity="intensity" :models="modelOptions" :disabled="!!active || busy" @update:model-id="modelId = $event" @update:intensity="intensity = $event" @open="fetchModels" />
-            <button type="button" class="ct" :disabled="!session || !!active || busy || session.state === 'archived'" :aria-label="t('agent.page.compactAction')" @click="compact">
-              <span v-if="compacting" class="tree-spin small" aria-hidden="true"></span>
-              <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4v5H4M15 20v-5h5M4 9l5 5M20 15l-5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span class="hint right"><b>{{ t('agent.page.compactAction') }}</b><i>{{ t('agent.page.tipCompact') }}</i></span>
-            </button>
             <button type="button" class="ct" :class="{ on: optionsOpen }" :aria-expanded="optionsOpen" :aria-label="t('agent.page.settings')" @click="optionsOpen = !optionsOpen">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" stroke="currentColor" stroke-width="1.6"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span class="hint right"><b>{{ t('agent.page.settings') }}</b><i>{{ t('agent.page.tipSettings') }}</i></span>
@@ -3677,33 +4184,39 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
       </section>
     </div>
     <aside class="dock" :class="{open:dockOpen}" :aria-label="t('agent.page.contextTools')">
-      <button type="button" class="dock-btn dock-toggle md-state-layer" :aria-expanded="dockOpen" @click="toggleDock">
+      <button type="button" class="dock-btn dock-toggle md-state-layer" :aria-expanded="dockOpen" @click="toggleDock" :aria-label="t(dockOpen ? 'agent.page.hideDock' : 'agent.page.showDock')">
         <svg v-if="!dockOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="4" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="14" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
         <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         <span class="hint left"><b>{{ t('agent.page.contextTools') }}</b><i>{{ t('agent.page.tipDock') }}</i></span>
       </button>
-      <button type="button" class="dock-btn md-state-layer" :class="{active:browserViewOpen}" :disabled="!browserStatus?.running" @click="toggleBrowserView">
+      <button type="button" class="dock-btn md-state-layer" :class="{active:browserViewOpen}" :disabled="!browserStatus?.running" @click="toggleBrowserView" :aria-label="t('agent.page.browserView')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="15" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3 8.5h18" stroke="currentColor" stroke-width="1.7"/><circle cx="6.2" cy="6.3" r=".7" fill="currentColor"/><circle cx="8.7" cy="6.3" r=".7" fill="currentColor"/></svg>
         <span class="dock-dot" :class="{on:browserStatus?.running}" />
         <span class="hint left"><b>{{ t('agent.page.browserView') }}</b><i>{{ t('agent.page.tipBrowser') }}</i></span>
       </button>
-      <button type="button" class="dock-btn md-state-layer" :class="{active:treeOpen}" @click="toggleTree">
+      <button type="button" class="dock-btn md-state-layer" :class="{active:treeOpen}" @click="toggleTree" :aria-label="t('agent.page.projectTree')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
         <span class="hint left"><b>{{ t('agent.page.projectTree') }}</b><i>{{ t('agent.page.tipTree') }}</i></span>
       </button>
-      <button type="button" class="dock-btn md-state-layer" :class="{active:gitOpen}" :disabled="!gitRoot" @click="gitOpen=!gitOpen">
+      <button type="button" class="dock-btn md-state-layer" :class="{active:gitOpen}" :disabled="!gitRoot" @click="gitOpen=!gitOpen" :aria-label="t('agent.page.gitTitle')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="2.4" stroke="currentColor" stroke-width="1.7"/><circle cx="6" cy="18" r="2.4" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="8" r="2.4" stroke="currentColor" stroke-width="1.7"/><path d="M6 8.4v7.2M18 10.4c0 3-2.4 3.6-6 3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span class="hint left"><b>{{ t('agent.page.gitTitle') }}</b><i>{{ t('agent.page.tipGit') }}</i></span>
       </button>
-      <button type="button" class="dock-btn md-state-layer" :class="{active:termOpen}" @click="toggleTerm">
+      <button type="button" class="dock-btn md-state-layer" :class="{active:termOpen}" @click="toggleTerm" :aria-label="t('agent.page.terminal')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 9l3 3-3 3M13 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="hint left"><b>{{ t('agent.page.terminal') }}</b><i>{{ t('agent.page.tipTerm') }}</i></span>
       </button>
-      <button type="button" class="dock-btn md-state-layer" :class="{active:usageOpen}" @click="toggleUsage">
+      <button type="button" class="dock-btn md-state-layer" :class="{active:usageOpen}" @click="toggleUsage" :aria-label="t('agent.page.contextUsage')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="hint left"><b>{{ t('agent.page.contextUsage') }}</b><i>{{ t('agent.page.tipUsage') }}</i></span>
       </button>
-      <button type="button" class="dock-btn md-state-layer" :class="{active:hostOpen}" @click="hostOpen=!hostOpen">
+      <!-- The intent ledger, promoted out of the transcript into the session rail: it describes
+           the whole conversation, not the message it happens to sit under. -->
+      <button type="button" class="dock-btn md-state-layer" :class="{active:intentOpen}" :disabled="!currentIntent" @click="intentOpen=!intentOpen" :aria-label="t('agent.page.intentTitle')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4.5 6.2l1 1 2-2M4.5 12.2l1 1 2-2M4.5 18.2l1 1 2-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span v-if="currentIntent" class="dock-dot" :class="{on: currentIntent.rate >= 100}" />
+      </button>
+      <button type="button" class="dock-btn md-state-layer" :class="{active:hostOpen}" @click="hostOpen=!hostOpen" :aria-label="t('agent.page.host')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span class="hint left"><b>{{ t('agent.page.host') }}</b><i>{{ t('agent.page.tipHost') }}</i></span>
       </button>
@@ -3777,6 +4290,34 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
     </Transition>
 
     <Transition name="browser-panel">
+    <section v-if="intentOpen" class="usage-panel intent-panel" :style="intentPanelStyle">
+      <div class="browser-toolbar" @pointerdown="onUsageDown">
+        <span class="browser-grab" aria-hidden="true">⠿</span>
+        <strong class="tree-title">{{ t('agent.page.intentTitle') }}</strong>
+        <button type="button" :title="t('agent.page.close')" @click="intentOpen=false">✕</button>
+      </div>
+      <div class="usage-body intent-body">
+        <!-- Reuses the strip's own rendering so the panel and the inline copy can never
+             disagree about what the ledger says. -->
+        <IntentStrip
+          v-if="currentIntent"
+          :intents="currentIntent.intents"
+          :rate="currentIntent.rate"
+          :approach="currentIntent.approach"
+          :review="currentIntent.review"
+          :can-edit="intentEditable"
+          :saving="intentSaving"
+          @save="saveIntents"
+        />
+        <p v-else class="tree-msg">{{ t('agent.page.intentEmpty') }}</p>
+        <p v-if="intentSaveError" class="intent-save-error">{{ intentSaveError }}</p>
+        <small v-if="intentTurnLabel" class="muted intent-stamp">{{ t('agent.page.intentUpdatedAt') }} {{ intentTurnLabel }}</small>
+      </div>
+      <span class="browser-resize" :title="t('agent.page.resize')" @pointerdown="onUsageResizeDown"></span>
+    </section>
+    </Transition>
+
+    <Transition name="browser-panel">
     <section v-if="usageOpen" class="usage-panel" :style="usagePanelStyle">
       <div class="browser-toolbar" @pointerdown="onUsageDown">
         <span class="browser-grab" aria-hidden="true">⠿</span>
@@ -3786,6 +4327,13 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
       </div>
       <div class="usage-body">
         <div class="usage-big"><b>{{ fmtK(contextUsage?.tokens || 0) }}</b><span>{{ t('agent.page.tokensUsed') }}</span></div>
+        <!-- The window the meter divides by, and how it was matched. Without this the
+             panel showed a denominator with no provenance. -->
+        <div v-if="ctxMatch" class="ctx-match panel" :class="{ fallback: ctxMatch.fallback }">
+          <span class="ctx-match-model" :title="ctxMatch.model">{{ ctxMatch.model }}</span>
+          <span class="ctx-match-window">{{ ctxMatch.window }}</span>
+          <span class="ctx-match-source">{{ ctxMatch.source }}</span>
+        </div>
         <div class="ctx-row" v-for="row in ctxRows" :key="row.key"><span>{{ row.label }}</span><span>{{ row.value }}</span></div>
         <p v-if="!ctxRows.length" class="tree-msg">{{ t('agent.page.noData') }}</p>
       </div>
@@ -3835,6 +4383,10 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
         <strong class="tree-title" :title="fileData?.path">{{ baseName(fileData?.path) || t('agent.page.file') }}</strong>
         <span v-if="fileFollowing" class="file-live" :title="t('agent.page.streaming')"><span class="file-live-dot" aria-hidden="true"></span>{{ t('agent.page.streaming') }}</span>
         <span v-if="fileDirty" class="file-dirty" :title="t('agent.page.unsaved')" aria-hidden="true"></span>
+        <button v-if="isPlanFile(fileData?.path)" type="button" class="file-build-plan" :disabled="planBuilding || !!active || busy" :title="t('agent.page.planBuildHint')" @click="buildFromPlanFile">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4l14 8-14 8V4z" fill="currentColor" opacity=".18"/><path d="M5 4l14 8-14 8V4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          {{ t('agent.page.planBuild') }}
+        </button>
         <button v-if="fileView === 'markdown'" type="button" :title="mdSource ? t('agent.page.renderedPreview') : t('agent.page.viewSource')" @click="mdSource = !mdSource"><svg v-if="mdSource" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg><svg v-else width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 6 3 12l5.5 6M15.5 6 21 12l-5.5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button v-if="fileEditable || fileDirty" type="button" :disabled="!fileDirty || fileSaving" :title="t('agent.page.saveShortcut')" @click="saveFile"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 3h11l3 3v15H5V3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 3v6h8M8 21v-7h8v7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
         <button type="button" :disabled="!fileData || fileLoading" :title="t('agent.page.reload')" @click="reloadFile"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -3883,4 +4435,3 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
 </template>
 
 <style scoped src="./styles/agents-page.css"></style>
-<style src="./styles/agents-page-global.css"></style>

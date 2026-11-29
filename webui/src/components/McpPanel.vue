@@ -322,7 +322,7 @@ onMounted(() => { void load(); void loadGithubProfile() })
   flex-wrap: wrap;
   margin-bottom: var(--space-lg);
 }
-.mcp-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; letter-spacing: -.02em; }
+.mcp-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; letter-spacing: -.02em; }
 .subtitle { margin: 8px 0 0; color: var(--md-on-surface-variant); font-size: 14px; line-height: 1.6; max-width: 60ch; }
 .mcp-actions { display: flex; gap: 10px; }
 
@@ -363,13 +363,13 @@ onMounted(() => { void load(); void loadGithubProfile() })
   border-color: var(--md-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 14%, transparent);
 }
-.mcp-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: var(--md-on-surface-variant); user-select: none; }
+.mcp-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--md-on-surface-variant); user-select: none; }
 .mcp-remove {
   margin-left: auto;
   border: 0;
   border-radius: 999px;
   padding: 10px 16px;
-  font-weight: 650;
+  font-weight: 500;
   cursor: pointer;
   background: var(--md-error-container);
   color: var(--md-on-error-container);
@@ -381,7 +381,7 @@ onMounted(() => { void load(); void loadGithubProfile() })
 .mail-col { display: flex; flex-direction: column; gap: 10px; }
 .mail-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .mail-label {
-  margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .09em;
+  margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .09em;
   text-transform: uppercase; color: var(--md-on-surface-variant);
 }
 

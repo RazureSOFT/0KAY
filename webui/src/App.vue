@@ -19,6 +19,7 @@ import SetupWizard from './components/SetupWizard.vue'
 import GlobalAgentInbox from './components/GlobalAgentInbox.vue'
 import ComputerUsePip from './components/ComputerUsePip.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
+import ContextMenu from './components/ContextMenu.vue'
 import AppSelect from './components/AppSelect.vue'
 import LifeApprovalDialog from './components/LifeApprovalDialog.vue'
 import MinecraftConsentDialog from './components/MinecraftConsentDialog.vue'
@@ -302,6 +303,13 @@ async function onSetupSubmit() {
 
 <template>
   <ToastHost />
+  <!-- Global, mounted once at the root: it installs the window-level listener that
+       replaces Chromium's menu, so it has to exist on every route — the wizard and
+       every page, including ones a plugin adds later.
+       Not on the pet route: that window already has its own right-click menu
+       (hide / click-through / close, built in the desktop shell), and this
+       listener is capture-phase, so both would open at once. -->
+  <ContextMenu v-if="!isPetRoute" />
   <Teleport to="body">
         <Transition name="auth">
     <div
@@ -447,6 +455,7 @@ async function onSetupSubmit() {
           class="icon-btn settings-btn"
           :class="{ active: route.name === 'settings' }"
           :title="t('nav.settings')"
+          :aria-label="t('nav.settings')"
           @click="router.push('/settings')"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -541,7 +550,7 @@ async function onSetupSubmit() {
   padding: 0 12px;
   border: none;
   color: var(--md-on-surface-variant);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 13px;
   cursor: pointer;
   display: inline-flex;
@@ -559,11 +568,11 @@ async function onSetupSubmit() {
 }
 #app .lang-select :deep(.app-select-trigger) {
   min-height: 44px;
-  border-radius: 18px;
+  border-radius: 20px;
   background-color: var(--md-surface-container-lowest);
   padding: 0 10px 0 14px;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
 }
 #app .lang-select :deep(.app-select-chevron) {
   width: 22px;
@@ -635,13 +644,18 @@ async function onSetupSubmit() {
 }
 
 @media (max-width: 720px) {
+  /* Two sources style the phone shell. theme.css owns the id-prefixed version of these rules
+     (`#app .app-body`, `#app .nav-rail`, `#app .nav-item`), which outranks a bare class, so
+     anything declared in both places is decided there and is not this block's to set.
+     `overflow-x: auto` was declared here and lost to theme.css's `overflow: hidden`: the rail
+     does not scroll sideways on a phone, and the note that said it did was wrong. What is left
+     here is what theme.css does not already say. */
   .app-body {
     flex-direction: column-reverse;
   }
   .nav-rail {
     flex-direction: row;
     justify-content: space-around;
-    overflow-x: auto;
   }
   .nav-item {
     flex: 1;
@@ -707,7 +721,7 @@ async function onSetupSubmit() {
 
 .auth-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--md-on-surface-variant);
 }
 
@@ -716,7 +730,7 @@ async function onSetupSubmit() {
 .auth-input {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container-low);
   color: inherit;
@@ -747,7 +761,7 @@ async function onSetupSubmit() {
   border: 0;
   border-radius: var(--radius-full);
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 

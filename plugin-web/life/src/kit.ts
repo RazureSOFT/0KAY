@@ -82,10 +82,10 @@ ${r} .hero{position:relative;border-radius:var(--r-xl);padding:28px 28px 22px;ma
 ${r} .hero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
   background:radial-gradient(circle,color-mix(in srgb,var(--md-primary) 34%,transparent),transparent 68%);pointer-events:none}
 ${r} .hero-main{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start;position:relative;z-index:1}
-${r} .hero-copy h1{font-size:clamp(26px,3.4vw,40px);font-weight:800}
+${r} .hero-copy h1{font-size:clamp(26px,3.4vw,40px);font-weight: 700}
 ${r} .sub{margin:8px 0 0;max-width:620px;font-size:14px;line-height:1.6;color:var(--md-on-surface-variant)}
 ${r} .hero-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-${r} .fab{height:52px;padding:0 22px;border:0;border-radius:18px;background:var(--md-primary);color:var(--md-on-primary,#fff);
+${r} .fab{height:52px;padding:0 22px;border:0;border-radius: 20px;background:var(--md-primary);color:var(--md-on-primary,#fff);
   font:700 14px/1 inherit;display:inline-flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--md-primary) 34%,transparent);
   transition:transform .28s var(--spring),box-shadow .28s}
 @media (hover: hover) and (pointer: fine){${r} .fab:hover:not(:disabled){transform:translateY(-2px) scale(1.02)}}
@@ -121,7 +121,7 @@ ${r} .panel{animation:fade .32s var(--spring)}
 ${r} .panel-replay{animation:fadeReplay .32s var(--spring)}
 @keyframes fadeReplay{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 ${r} .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:8px 0 18px}
-${r} .section-head h2{font-size:22px;font-weight:800}
+${r} .section-head h2{font-size:22px;font-weight: 700}
 ${r} .desc{margin:6px 0 0;font-size:13px;color:var(--md-on-surface-variant);max-width:720px;line-height:1.55}
 ${r} .head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
@@ -139,14 +139,14 @@ ${r} .link{border:0;background:transparent;color:var(--md-primary);font:700 12px
 
 /* Cards */
 ${r} .card{background:var(--md-surface-container-lowest);border:1px solid var(--md-outline-variant);border-radius:var(--r-lg);padding:20px;margin-bottom:16px}
-${r} .card > h3{font-size:16px;font-weight:750;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+${r} .card > h3{font-size:16px;font-weight: 700;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 ${r} .card.sub{padding:16px;margin-bottom:0}
 /* minmax(0, 1fr) rather than 1fr: a bare 1fr track has an auto minimum, so one
    child with a large min-content width (a long model id, a URL) blows the track
    past the container instead of shrinking. */
 ${r} .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 ${r} .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
-${r} .sub-label{margin:16px 0 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--md-on-surface-variant)}
+${r} .sub-label{margin:16px 0 8px;font-size:12px;font-weight: 700;letter-spacing:.08em;text-transform:uppercase;color:var(--md-on-surface-variant)}
 ${r} .hint{font-size:12px;color:var(--md-on-surface-variant);line-height:1.55;margin:6px 0}
 ${r} .meta{font-size:12px;color:var(--md-on-surface-variant);line-height:1.5;overflow-wrap:anywhere}
 ${r} .empty{padding:14px;text-align:center;font-size:13px;color:var(--md-on-surface-variant)}
@@ -160,9 +160,9 @@ ${r} .switches{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}
 ${r} .sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--md-on-surface-variant);cursor:pointer}
 ${r} .sw input{width:18px;height:18px;accent-color:var(--md-primary)}
 ${r} .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-${r} .settings-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--md-on-surface-variant)}
+${r} .settings-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight: 500;color:var(--md-on-surface-variant)}
 ${r} .settings-grid .field{height:40px}
-${r} .fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--md-on-surface-variant);min-width:180px}
+${r} .fld{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight: 500;color:var(--md-on-surface-variant);min-width:180px}
 
 /* Chips / status */
 ${r} .count-pill{margin-left:auto;flex:0 0 auto;background:var(--md-surface-container-high);color:var(--md-on-surface-variant);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}

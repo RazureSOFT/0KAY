@@ -15,6 +15,8 @@ export interface PlanCard {
   demo: string;
   diagram: string;
   openQuestions: string[];
+  /** Project the plan belongs to; the build workspace defaults to its name. */
+  project: string;
 }
 
 export interface PlanStep {
@@ -30,8 +32,17 @@ export function usePlanCard(options: {
   active: Ref<boolean>;
   send: (text: string) => Promise<void>;
   t: (key: string, named?: Record<string, unknown>) => string;
+  /**
+   * Ask where to build before building.
+   *
+   * The plan names a project but not a folder, and a build that silently starts
+   * in whatever directory the session happened to have is the kind of surprise
+   * you only notice after it has written files. Resolves to the chosen folder,
+   * or null when the user backed out.
+   */
+  askWorkspace?: (project: string) => Promise<string | null>;
 }) {
-  const { currentPlan, busy, active, send, t } = options;
+  const { currentPlan, busy, active, send, t, askWorkspace } = options;
   const planOpen = ref(true);
   const rejectedSteps = ref<number[]>([]);
 
@@ -60,6 +71,24 @@ export function usePlanCard(options: {
 
   async function buildPlan() {
     if (!currentPlan.value || busy.value || active.value) return;
+    // Ask first. Every Build entrance goes through here — the card here and the
+    // file manager's button both call it — so putting the question in one place
+    // is what keeps "Build always asks" true rather than remembered.
+    if (askWorkspace) {
+      const chosen = await askWorkspace(currentPlan.value.project || '');
+      if (chosen === null) return;
+      planOpen.value = false;
+      const vetoedByWorkspace = planSteps.value.filter((step) => isRejected(step.n));
+      const gapWs = String.fromCharCode(10, 10);
+      const noteWs = vetoedByWorkspace.length
+        ? gapWs + t('agent.page.planRejectedNote', {
+            steps: vetoedByWorkspace.map((step) => `${step.n}. ${step.text}`).join(String.fromCharCode(10)),
+          })
+        : '';
+      await send(`${t('agent.page.planBuildMessage')}${noteWs}`);
+      rejectedSteps.value = [];
+      return;
+    }
     planOpen.value = false;
     const vetoed = planSteps.value.filter((step) => isRejected(step.n));
     if (!vetoed.length) {

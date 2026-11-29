@@ -391,7 +391,7 @@ onUnmounted(() => {
   color:var(--md-on-surface);font-family:var(--font-family);
 }
 #app .mc h1,#app .mc h2{margin:0;letter-spacing:-.01em}
-#app .mc h2{font-size:15px;font-weight:750;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+#app .mc h2{font-size:15px;font-weight: 700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
 
 #app .mc .mc-head{
   display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
@@ -407,7 +407,7 @@ onUnmounted(() => {
   background:var(--md-primary);color:var(--md-on-primary);
   box-shadow:0 8px 20px color-mix(in srgb,var(--md-primary) 30%,transparent);
 }
-#app .mc .mc-copy h1{font-size:22px;font-weight:800}
+#app .mc .mc-copy h1{font-size:22px;font-weight: 700}
 #app .mc .mc-sub{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:13px;color:var(--md-on-surface-variant);flex-wrap:wrap}
 #app .mc .dot{
   width:9px;height:9px;border-radius:50%;background:var(--md-outline);flex-shrink:0;
@@ -457,7 +457,7 @@ onUnmounted(() => {
 
 #app .mc .connect input,
 #app .mc .connect select{
-  height:44px;padding:0 14px;border:1px solid transparent;border-radius:14px;
+  height:44px;padding:0 14px;border:1px solid transparent;border-radius: 16px;
   background:var(--md-surface-container-high);color:var(--md-on-surface);font:400 14px/1.4 inherit;outline:none;
   transition:background-color 180ms,border-color 180ms,box-shadow 200ms;
 }
@@ -477,7 +477,7 @@ onUnmounted(() => {
 #app .mc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:0}
 #app .mc .grid .card{margin-bottom:16px}
 #app .mc .connect-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-#app .mc .connect-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--md-on-surface-variant)}
+#app .mc .connect-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight: 700;letter-spacing:.06em;text-transform:uppercase;color:var(--md-on-surface-variant)}
 #app .mc .connect-grid label.wide{grid-column:1/-1}
 #app .mc .connect .actions{display:flex;justify-content:flex-end;margin-top:14px}
 
@@ -528,7 +528,7 @@ onUnmounted(() => {
   display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;
   background:var(--md-secondary-container);color:var(--md-on-secondary-container);flex-shrink:0;
 }
-#app .mc .chip.muted{background:var(--md-surface-container-high);color:var(--md-on-surface-variant);font-weight:600}
+#app .mc .chip.muted{background:var(--md-surface-container-high);color:var(--md-on-surface-variant);font-weight: 500}
 #app .mc .muted{color:var(--md-on-surface-variant)}
 #app .mc .err{color:var(--md-error);font-size:13px;background:var(--md-error-container);padding:11px 16px;border-radius:16px;margin-bottom:14px}
 #app .mc .err.action-err{border-left:4px solid var(--md-error);border-radius:10px 16px 16px 10px}
@@ -552,7 +552,7 @@ onUnmounted(() => {
 #app .mc .inv{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}
 #app .mc .inv.hotbar{margin-bottom:10px}
 #app .mc .cell{
-  aspect-ratio:1;border-radius:14px;background:var(--md-surface-container-high);
+  aspect-ratio:1;border-radius: 16px;background:var(--md-surface-container-high);
   border:1px solid color-mix(in srgb,var(--md-outline-variant) 45%,transparent);
   display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden;
   transition:transform 200ms var(--ease-spring,cubic-bezier(.22,1.3,.36,1)),background-color 180ms;
@@ -561,7 +561,7 @@ onUnmounted(() => {
   #app .mc .cell:hover{background:var(--md-surface-container-highest)}
 }
 #app .mc .cell .it{font-size:11px;line-height:1.1;text-align:center;word-break:break-word}
-#app .mc .cell .it b{display:block;font-size:11px;color:var(--md-primary);font-weight:800}
+#app .mc .cell .it b{display:block;font-size:11px;color:var(--md-primary);font-weight: 700}
 
 #app .mc .cell.flash{animation:mc-cell-flash 600ms ease-out}
 @keyframes mc-cell-flash{
@@ -573,7 +573,7 @@ onUnmounted(() => {
   #app .mc .mc-actions{width:100%}
   
   #app .mc .inv{grid-template-columns:repeat(9,minmax(30px,1fr));min-width:min(100%,306px)}
-  #app .mc .cell{border-radius:10px;padding:2px}
+  #app .mc .cell{border-radius: 12px;padding:2px}
   #app .mc .cell .it{font-size:9px}
   #app .mc .cell .it b{font-size:9px}
 }

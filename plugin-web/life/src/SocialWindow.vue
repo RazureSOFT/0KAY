@@ -263,17 +263,17 @@ onUnmounted(() => {
 .pad { padding: 14px; }
 
 .dock { position: fixed; right: 16px; top: 76px; z-index: var(--z-panel, 3000); display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 28px; background: var(--md-surface-container-low); box-shadow: var(--shadow-1); }
-.dock-btn { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 14px; background: transparent; color: var(--md-on-surface-variant); cursor: pointer; transition: background-color 160ms, color 160ms, transform 160ms var(--ease-emphasized-decel); }
+.dock-btn { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 16px; background: transparent; color: var(--md-on-surface-variant); cursor: pointer; transition: background-color 160ms, color 160ms, transform 160ms var(--ease-emphasized-decel); }
 .dock-btn:hover { background: var(--md-secondary-container); color: var(--md-on-surface); transform: translateY(-1px); }
 .dock-btn:active { transform: scale(.94); }
 .dock-btn.active { background: color-mix(in srgb, var(--md-primary) 18%, transparent); color: var(--md-primary); }
 .dock-btn:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
 
-.panel { position: fixed; left: 0; top: 0; z-index: var(--z-panel, 3000); display: flex; flex-direction: column; border: 1px solid var(--md-outline-variant); border-radius: 14px; overflow: hidden; background: var(--md-surface-container-low); box-shadow: var(--shadow-4); color: var(--md-on-surface); }
+.panel { position: fixed; left: 0; top: 0; z-index: var(--z-panel, 3000); display: flex; flex-direction: column; border: 1px solid var(--md-outline-variant); border-radius: 16px; overflow: hidden; background: var(--md-surface-container-low); box-shadow: var(--shadow-4); color: var(--md-on-surface); }
 .toolbar { display: flex; align-items: center; gap: 6px; padding: 7px 9px; background: var(--md-surface-container-high); color: var(--md-on-surface); cursor: grab; touch-action: none; user-select: none; flex: 0 0 auto; }
 .toolbar:active { cursor: grabbing; }
 .toolbar .grab { font-size: 13px; line-height: 1; color: var(--md-on-surface-variant); padding: 0 2px; cursor: grab; }
-.toolbar strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 650; }
+.toolbar strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; }
 .toolbar .count { flex: none; min-width: 20px; height: 20px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); font-size: 11.5px; font-weight: 700; }
 .toolbar button { width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; border: 0; border-radius: 8px; font-size: 13px; line-height: 1; color: var(--md-on-surface-variant); background: transparent; cursor: pointer; flex-shrink: 0; }
 
@@ -292,7 +292,7 @@ onUnmounted(() => {
 .me { color: var(--md-primary); font-weight: 700; }
 .row.selected .me { color: inherit; opacity: .85; }
 
-.avatar { position: relative; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; overflow: hidden; background: var(--md-primary); color: var(--md-on-primary, #fff); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.avatar { position: relative; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 50%; overflow: hidden; background: var(--md-primary); color: var(--md-on-primary, #fff); display: flex; align-items: center; justify-content: center; font-weight: 700; }
 .avatar.group { border-radius: 12px; }
 .avatar.sm { width: 26px; height: 26px; flex-basis: 26px; }
 .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

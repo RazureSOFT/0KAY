@@ -278,7 +278,7 @@ async function onRemovePin() {
 }
 .sec-pin-label {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--md-on-surface-variant);
 }
 
@@ -299,7 +299,7 @@ async function onRemovePin() {
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: 16px;
   cursor: pointer;
   transition: background-color 160ms;
 }
@@ -335,7 +335,7 @@ async function onRemovePin() {
 }
 .page-name {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--md-on-surface);
   white-space: nowrap;
   overflow: hidden;

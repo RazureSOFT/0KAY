@@ -73,39 +73,6 @@ function formatBytes(bytes: number): string {
 }
 const fileName = (value: string) => String(value || '').split(/[\\/]/).pop() || value
 
-const diagram = computed<{ path: string; title: string; kind: string } | null>(() => {
-  if (tool.value !== 'diagram') return null
-  const files: string[] = Array.isArray(inner.value?.files)
-    ? inner.value.files.map((file: any) => (typeof file === 'string' ? file : file?.path)).filter(Boolean)
-    : []
-  const html = files.find((file: string) => /\.html?$/i.test(file))
-  if (!html) return null
-  return { path: html, title: String(inner.value?.title || ''), kind: String(inner.value?.kind || '') }
-})
-const diagramHtml = ref('')
-const diagramFailed = ref(false)
-let diagramRequest = 0
-watch(diagram, async (value) => {
-  const request = ++diagramRequest
-  diagramHtml.value = ''
-  diagramFailed.value = false
-  if (!value) return
-  try {
-    const params = new URLSearchParams({ path: value.path })
-    if (props.executorId) params.set('executor_id', props.executorId)
-    const response = await fetch(`/api/agent/file/raw?${params.toString()}`, { signal: AbortSignal.timeout(20000) })
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const data = await response.json()
-    const binary = atob(String(data.base64 || ''))
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-    if (request !== diagramRequest) return
-    diagramHtml.value = new TextDecoder().decode(bytes)
-  } catch {
-    if (request === diagramRequest) diagramFailed.value = true
-  }
-}, { immediate: true })
-
 async function copyResult() {
   const text = props.step.result || ''
   if (!text) return
@@ -324,7 +291,9 @@ const sections = computed<Section[]>(() => {
     const size = Number(payload.value?.bytes) || 0
     return [{ label: '', text: t('agent.tool.truncated', { size: size ? formatBytes(size) : '—' }) }]
   }
-  if (['document', 'slides', 'research'].includes(name) && producedFiles.value.length) return []
+  // A tool whose output is files says everything in the action row; rendering a preview as well
+  // would repeat it, and the diagram preview laid claim to a fixed-height box for that.
+  if (['document', 'slides', 'research', 'diagram'].includes(name) && producedFiles.value.length) return []
   if (name === 'computeruse' && screenshot.value) return []
   if (name === 'bash' && d) {
     if (Array.isArray(d.results)) {
@@ -465,19 +434,6 @@ onUnmounted(() => { window.removeEventListener('keydown', onKeydown); if (copyTi
         <button type="button" class="tool-copy" :disabled="!step.result" @click="copyResult">{{ copied ? t('agent.tool.copied') : t('agent.tool.copy') }}</button>
       </div>
       <p v-if="step.state === 'running' && !sections.length && !diffFiles.length && !screenshot" class="muted">{{ t('agent.tool.running') }}</p>
-      <figure v-if="diagram" class="tool-diagram">
-        <div class="tool-diagram-head">
-          <span class="tool-diagram-kind">{{ diagram.kind }}</span>
-          <strong class="tool-diagram-title">{{ diagram.title || fileName(diagram.path) }}</strong>
-          <button type="button" class="tool-open" :title="diagram.path" @click="emit('open', diagram.path)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 3h7v7M21 3l-9 9M5 5h6M5 5v14h14v-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span class="tool-open-label">{{ t('agent.tool.open') }}</span>
-          </button>
-        </div>
-        <iframe v-if="diagramHtml" class="tool-diagram-frame" :srcdoc="diagramHtml" sandbox="allow-scripts" :title="diagram.title || diagram.path" loading="lazy" />
-        <p v-else-if="diagramFailed" class="muted">{{ t('agent.tool.diagramFailed') }}</p>
-        <p v-else class="muted">{{ t('agent.tool.diagramLoading') }}</p>
-      </figure>
       <figure v-if="screenshot" class="tool-shot">
         <img :src="screenshot.src" :alt="t('agent.tool.screenshot')" />
         <figcaption>{{ screenshot.width && screenshot.height ? `${screenshot.width}×${screenshot.height} · ` : '' }}{{ screenshot.path }}</figcaption>
@@ -522,7 +478,7 @@ onUnmounted(() => { window.removeEventListener('keydown', onKeydown); if (copyTi
           </div>
         </dl>
       </template>
-      <p v-if="!sections.length && !fields.length && !diffFiles.length && !screenshot && !diagram && step.state !== 'running' && !step.error" class="muted">{{ t('agent.tool.completedNoOutput') }}</p>
+      <p v-if="!sections.length && !fields.length && !diffFiles.length && !screenshot && step.state !== 'running' && !step.error" class="muted">{{ t('agent.tool.completedNoOutput') }}</p>
       <p v-if="step.error" class="tool-error">{{ formatError?.(step.error) || step.error }}</p>
       </div>
     </div>
@@ -563,16 +519,23 @@ onUnmounted(() => { window.removeEventListener('keydown', onKeydown); if (copyTi
 </template>
 
 <style scoped>
-.tool-card{--code-font:ui-monospace,'Cascadia Code','JetBrains Mono',Consolas,'SFMono-Regular',Menlo,monospace;border:1px solid var(--md-outline-variant);border-radius:10px;background:var(--md-surface-container);margin:4px 0;overflow:hidden}
-button.tool-card-head{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:none;border-radius:0;background:transparent;padding:5px 10px;cursor:pointer;font-size:12px;line-height:1.35}
-button.tool-card-head:hover{background:var(--md-secondary-container)}
-.tool-kind{flex-shrink:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--md-on-surface-variant)}
-.tool-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--code-font);font-size:12px;color:var(--md-on-surface)}
-.tool-stat{flex-shrink:0;font-size:11px;font-weight:600;color:var(--md-primary);border:1px solid var(--md-outline-variant);border-radius:999px;padding:0 7px}
-.tool-state{flex-shrink:0;font-size:11px;color:var(--md-on-surface-variant);opacity:.85}
-.tool-chevron{flex-shrink:0;color:var(--md-on-surface-variant);font-size:11px;transition:transform var(--duration-short) var(--ease-out)}
+.tool-card{--code-font:ui-monospace,'Cascadia Code','JetBrains Mono',Consolas,'SFMono-Regular',Menlo,monospace;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-medium);background:var(--md-surface-container-low);margin:5px 0;overflow:hidden;transition:border-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),background-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat)}
+/* A border tint, not a lift: a transcript holds dozens of these and they must not ripple
+   as the cursor crosses the list. */
+.tool-card:hover{border-color:var(--md-outline)}
+button.tool-card-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:none;border-radius:0;background:transparent;padding:8px 12px;min-height:44px;cursor:pointer;font:var(--md-type-label-small-font)}
+/* The state layer, not a full container fill. */
+button.tool-card-head:hover{background:color-mix(in srgb,var(--md-on-surface) 6%,transparent)}
+/* The demo renders `write` and `edit` as written. An all-caps monospace label at 11px
+   reads as a section header rather than the name of a step, so the transform is gone; the
+   role's 500 replaces the 700, which was never a real weight. */
+.tool-kind{flex-shrink:0;font-weight: 500;text-transform:none;letter-spacing:0;color:var(--md-on-surface)}
+/* Monospace, so no `font:` shorthand — it would reset the family. Role numbers only. */
+.tool-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--code-font);font-size:var(--md-type-label-medium-size);line-height:16px;font-weight:400;color:var(--md-on-surface)}
+.tool-stat{flex-shrink:0;font-size:var(--md-type-label-small-size);line-height:16px;font-weight: 500;color:var(--md-primary);border:1px solid color-mix(in srgb,var(--md-primary) 30%,transparent);border-radius:var(--md-shape-full);padding:0 7px;background:color-mix(in srgb,var(--md-primary) 10%,transparent)}
+.tool-state{flex-shrink:0;font-size:var(--md-type-label-small-size);line-height:16px;font-weight:500;color:var(--md-on-surface-variant);opacity:.85}
 .tool-card.expanded .tool-chevron{transform:rotate(90deg)}
-.tool-dot{font-size:9px}
+.tool-dot{font-size:var(--md-type-label-small-size)}
 .tool-dot.running,.tool-dot.pending{color:var(--md-warning)}
 .tool-dot.failed{color:var(--md-error)}
 .tool-dot.done{color:var(--md-success)}
@@ -584,52 +547,56 @@ button.tool-card-head:hover{background:var(--md-secondary-container)}
 
 .tool-card-body{padding:4px 12px 12px;border-top:1px solid var(--md-outline-variant);display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(-4px);transition:opacity var(--duration-medium) var(--ease-out),transform var(--duration-medium) var(--ease-out)}
 .tool-card-body.open{opacity:1;transform:none}
-.tool-section-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--md-on-surface-variant);margin-top:4px}
-.tool-card-body pre{margin:0;max-height:340px;overflow:auto;background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:8px;padding:8px 10px;font-family:var(--code-font);font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.tool-section-label{font-size:var(--md-type-label-medium-size);text-transform:uppercase;letter-spacing:.06em;color:var(--md-on-surface-variant);margin-top:4px}
+.tool-card-body pre{margin:0;max-height:340px;overflow:auto;background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-small);padding:8px 10px;font-family:var(--code-font);font-size:var(--md-type-label-medium-size);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .tool-shot{margin:0;display:flex;flex-direction:column;gap:6px}
-.tool-shot img{width:100%;border-radius:12px;border:1px solid var(--md-outline-variant);background:var(--md-surface-container-lowest);display:block}
-.tool-shot figcaption{font-family:var(--code-font);font-size:11.5px;color:var(--md-on-surface-variant);overflow-wrap:anywhere}
-.tool-section-text{margin:0;font-size:13px;overflow-wrap:anywhere}
-.tool-error{background:var(--md-error-container);color:var(--md-on-error-container);padding:8px 12px;border-radius:8px;margin:0;font-size:12px;overflow-wrap:anywhere}
-.muted{font-size:12px;color:var(--md-on-surface-variant);margin:0}
+.tool-shot img{width:100%;border-radius:var(--md-shape-medium);border:1px solid var(--md-outline-variant);background:var(--md-surface-container-lowest);display:block}
+.tool-shot figcaption{font-family:var(--code-font);font-size:var(--md-type-label-medium-size);color:var(--md-on-surface-variant);overflow-wrap:anywhere}
+.tool-section-text{margin:0;font-size:var(--md-type-label-medium-size);overflow-wrap:anywhere}
+.tool-error{background:var(--md-error-container);color:var(--md-on-error-container);padding:8px 12px;border-radius:var(--md-shape-small);margin:0;font-size:var(--md-type-label-medium-size);overflow-wrap:anywhere}
+.muted{font-size:var(--md-type-label-medium-size);color:var(--md-on-surface-variant);margin:0}
 .tool-dialog-backdrop{position:fixed;inset:0;background:color-mix(in srgb,var(--md-scrim,#000) 53%,transparent);z-index:var(--z-modal, 4000);display:grid;place-items:center;padding:20px}
-.tool-dialog{background:var(--md-surface);color:var(--md-on-surface);border:1px solid var(--md-outline-variant);border-radius:16px;padding:18px 20px;width:min(680px,100%);max-height:82vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.tool-dialog{background:var(--md-surface);color:var(--md-on-surface);border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-large);padding:18px 20px;width:min(680px,100%);max-height:82vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .tool-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.tool-dialog h4{margin:0;font-size:15px;overflow-wrap:anywhere;flex:1;min-width:0}
-#app .tool-dialog-close,.tool-dialog-close{flex-shrink:0;width:40px;height:40px;min-height:0;padding:0;border:none;border-radius:50%;background:transparent;color:var(--md-on-surface-variant);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition-fast),color var(--transition-fast)}
+.tool-dialog h4{margin:0;font-size:var(--md-type-body-medium-size);overflow-wrap:anywhere;flex:1;min-width:0}
+#app .tool-dialog-close,.tool-dialog-close{flex-shrink:0;width:40px;height:40px;min-height:0;padding:0;border:none;border-radius:var(--md-shape-full);background:transparent;color:var(--md-on-surface-variant);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition-fast),color var(--transition-fast)}
 #app .tool-dialog-close:hover,.tool-dialog-close:hover{background:color-mix(in srgb, var(--md-on-surface) 8%, transparent);box-shadow:none;filter:none;color:var(--md-on-surface)}
-#app .tool-dialog-close:active,.tool-dialog-close:active{background:color-mix(in srgb, var(--md-on-surface) 12%, transparent);border-radius:50%}
+#app .tool-dialog-close:active,.tool-dialog-close:active{background:color-mix(in srgb, var(--md-on-surface) 12%, transparent);border-radius:var(--md-shape-full)}
 .tool-search-results{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
-.tool-search-results a{color:var(--md-primary);font-size:14px;font-weight:500;text-decoration:none}
+.tool-search-results a{color:var(--md-primary);font-size:var(--md-type-body-medium-size);font-weight:500;text-decoration:none}
 .tool-search-results a:hover{text-decoration:underline}
-.tool-search-results p{margin:4px 0 0;font-size:13px;line-height:1.65;color:var(--md-on-surface)}
-.tool-search-results small{display:block;margin-top:2px;font-size:12px;color:var(--md-on-surface-variant);overflow-wrap:anywhere}
-.tool-search-source{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:999px;background:var(--md-surface-container);border:1px solid color-mix(in srgb,var(--md-outline-variant) 40%,transparent);font-size:11px;color:var(--md-on-surface-variant)}
+.tool-search-results p{margin:4px 0 0;font-size:var(--md-type-label-medium-size);line-height:1.65;color:var(--md-on-surface)}
+.tool-search-results small{display:block;margin-top:2px;font-size:var(--md-type-label-medium-size);color:var(--md-on-surface-variant);overflow-wrap:anywhere}
+.tool-search-source{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:var(--md-shape-full);background:var(--md-surface-container);border:1px solid color-mix(in srgb,var(--md-outline-variant) 40%,transparent);font-size:var(--md-type-label-small-size);color:var(--md-on-surface-variant)}
 .tool-body-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.tool-body-actions button{font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--md-outline-variant) 50%,transparent);background:var(--md-surface-container-low);color:var(--md-on-surface);cursor:pointer;overflow:hidden;transition:background-color 160ms}
+.tool-body-actions button{font:inherit;font-size:var(--md-type-label-medium-size);display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 10px;border-radius:var(--md-shape-full);border:1px solid color-mix(in srgb,var(--md-outline-variant) 50%,transparent);background:var(--md-surface-container-low);color:var(--md-on-surface);cursor:pointer;overflow:hidden;transition:background-color 160ms}
 
 .tool-open-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tool-body-actions button:hover{background:var(--md-secondary-container)}
 .tool-body-actions .tool-copy{margin-left:auto}
 .tool-body-actions button svg{flex:none;color:var(--md-primary)}
 
-.tool-card{border-radius:16px;border-color:color-mix(in srgb,var(--md-outline-variant) 40%,transparent);background:var(--md-surface-container);transition:box-shadow 220ms,background-color 200ms}
-.tool-card:hover{box-shadow:var(--shadow-1)}
-button.tool-card-head{padding:12px 15px;gap:10px;min-height:46px;border-radius:0}
-button.tool-card-head:hover{background:var(--md-secondary-container)}
-.tool-kind{font-weight:700;letter-spacing:.06em}
-.tool-stat{border-color:color-mix(in srgb,var(--md-primary) 30%,transparent);background:color-mix(in srgb,var(--md-primary) 10%,transparent)}
-.tool-chevron{width:22px;height:22px;display:inline-grid;place-items:center;border-radius:50%;background:var(--md-surface-container-high);transition:transform 300ms var(--ease-spring,cubic-bezier(.22,1.3,.36,1)),background-color 160ms}
+/* One definition per element, not two.
+ *
+ * This file used to declare `.tool-card`, `.tool-card-head`, `.tool-kind`,
+ * `.tool-stat` and `.tool-chevron` twice in the same scoped block — once with the
+ * older 10px/5px metrics, then again with 16px/12px. The second set silently
+ * overrode the first, so editing the first had no effect at all, and the two
+ * answers to "how tall is the header" lived side by side. The values below are the
+ * second set, which is what the app actually rendered; the duplicated earlier
+ * declarations are gone.
+ */
+.tool-chevron{width:22px;height:22px;display:inline-grid;place-items:center;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);transition:transform var(--md-spring-expressive-fast-spatial-dur, 366ms) var(--md-spring-bounce, ease-out),background-color 160ms}
 .tool-card-body{padding:8px 15px 15px;gap:8px;border-top-color:color-mix(in srgb,var(--md-outline-variant) 40%,transparent)}
-.tool-card-body pre{border-radius:14px;background:var(--md-surface-container-lowest);border-color:color-mix(in srgb,var(--md-outline-variant) 40%,transparent)}
+.tool-card-body pre{border-radius: var(--md-shape-large);background:var(--md-surface-container-lowest);border-color:color-mix(in srgb,var(--md-outline-variant) 40%,transparent)}
 .tool-section-label{font-weight:700}
 
 .diff-wrap{display:flex;flex-direction:column;gap:10px}
-.diff-file{border:1px solid color-mix(in srgb,var(--md-outline-variant) 40%,transparent);border-radius:14px;overflow:hidden;background:var(--md-surface-container-lowest)}
-.diff-file-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--md-surface-container);font-size:11.5px;font-weight:650}
+.diff-file{border:1px solid color-mix(in srgb,var(--md-outline-variant) 40%,transparent);border-radius: var(--md-shape-large);overflow:hidden;background:var(--md-surface-container-lowest)}
+.diff-file-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--md-surface-container);font-size:var(--md-type-label-medium-size);font-weight: 500}
 .diff-file-path{font-family:var(--code-font);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .diff-file-stat{flex:none;font-family:var(--code-font);color:var(--md-on-surface-variant)}
-.diff-body{max-height:360px;overflow:auto;font-family:var(--code-font);font-size:12px;line-height:1.55;padding:4px 0}
+.diff-body{max-height:360px;overflow:auto;font-family:var(--code-font);font-size:var(--md-type-label-medium-size);line-height:1.55;padding:4px 0}
 .diff-line{display:grid;grid-template-columns:40px 40px 18px 1fr;white-space:pre;min-width:max-content}
 .diff-no{text-align:right;padding:0 6px;color:var(--md-on-surface-variant);opacity:.6;user-select:none;font-variant-numeric:tabular-nums}
 .diff-sign{text-align:center;user-select:none;opacity:.9}
@@ -640,21 +607,18 @@ button.tool-card-head:hover{background:var(--md-secondary-container)}
 .diff-line.del .diff-sign{color:#cf222e;font-weight:700}
 .diff-line.hunk{background:var(--md-surface-container);color:var(--md-on-surface-variant)}
 .diff-line.meta{color:var(--md-on-surface-variant);opacity:.75}
-.tool-diagram{margin:10px 0 0;border:1px solid var(--md-outline-variant);border-radius:12px;overflow:hidden;background:var(--md-surface-container-lowest)}
-.tool-diagram-head{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--md-outline-variant)}
-.tool-diagram-kind{flex:none;padding:1px 7px;border-radius:999px;background:var(--md-secondary-container);color:var(--md-on-secondary-container);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
-.tool-diagram-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
-.tool-diagram-frame{display:block;width:100%;height:340px;border:0;background:#fff}
-.tool-diagram .tool-open{margin-left:auto}
-.tool-fields{display:grid;grid-template-columns:minmax(88px,auto) 1fr;gap:4px 12px;margin:8px 0 0;font-size:12.5px}
+/* The artifacts are listed, not drawn. Each row is the whole click target, and the name wraps
+   rather than truncating: two drawings from one tool often share a prefix, and clipped names
+   would make them indistinguishable. */
+.tool-fields{display:grid;grid-template-columns:minmax(88px,auto) 1fr;gap:4px 12px;margin:8px 0 0;font-size:var(--md-type-label-medium-size)}
 .tool-field{display:contents}
-.tool-fields dt{padding-top:3px;color:var(--md-on-surface-variant);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.tool-fields dt{padding-top:3px;color:var(--md-on-surface-variant);font-size:var(--md-type-label-small-size);font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .tool-fields dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .tool-field-text{line-height:1.55}
 .tool-fields pre{margin:0;max-height:260px}
 .tool-path-list,.tool-chips{display:flex;flex-wrap:wrap;gap:5px}
-.tool-chip{padding:1px 8px;border-radius:999px;background:var(--md-surface-container-high);font-size:11.5px;line-height:1.7}
-#app .workspace .tool-open.inline{min-height:0;padding:2px 8px;border-radius:7px;background:var(--md-surface-container-high);font-size:11.5px;font-weight:600;color:var(--md-primary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.tool-chip{padding:1px 8px;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);font-size:var(--md-type-label-medium-size);line-height:1.7}
+#app .workspace .tool-open.inline{min-height:0;padding:2px 8px;border-radius:var(--md-shape-xs);background:var(--md-surface-container-high);font-size:var(--md-type-label-medium-size);font-weight: 500;color:var(--md-primary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
 #app .workspace .tool-open.inline:hover{background:var(--md-secondary-container)}
 .tool-field-empty{color:var(--md-on-surface-variant)}
 </style>

@@ -537,7 +537,7 @@ watch(
 
 .empty-state h3 {
   font-size: var(--font-size-lg);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--neutral-gray-50);
   margin-bottom: var(--space-sm);
 }
@@ -774,10 +774,10 @@ watch(
   background: var(--md-success, #1a9e63);
   animation: call-pulse 1.4s ease-in-out infinite;
 }
-.call-text { flex: 1; min-width: 0; font-weight: 600; }
+.call-text { flex: 1; min-width: 0; font-weight: 500; }
 .call-end {
   border: 0; background: transparent; color: var(--md-on-surface-variant);
-  font-size: 12px; font-weight: 650; cursor: pointer; padding: 2px 6px; border-radius: 8px;
+  font-size: 12px; font-weight: 500; cursor: pointer; padding: 2px 6px; border-radius: 8px;
 }
 .call-end:hover { background: var(--md-surface-container-high); color: var(--md-on-surface); }
 @keyframes call-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
@@ -789,7 +789,7 @@ watch(
   gap: 8px;
   margin: 0 0 6px;
   padding: 5px 10px;
-  border-radius: var(--radius-md, 10px);
+  border-radius: 12px;
   background: color-mix(in srgb, var(--md-primary) 10%, transparent);
   color: var(--md-primary);
   font-size: 12px;

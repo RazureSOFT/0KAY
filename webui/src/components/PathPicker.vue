@@ -179,11 +179,11 @@ async function nativePick() {
 .pp-path { font-family: monospace; font-size: 13px; }
 .pp-list {
   display: flex; flex-direction: column; gap: 2px; min-height: 180px; max-height: 42vh; overflow: auto;
-  padding: 6px; border-radius: 14px; border: 1px solid var(--md-outline-variant);
+  padding: 6px; border-radius: 16px; border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container-lowest, var(--md-surface));
 }
 .pp-item {
-  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 0; border-radius: 10px;
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 0; border-radius: 12px;
   background: none; color: var(--md-on-surface); font-size: 13px; text-align: left; cursor: pointer;
 }
 .pp-item:hover, .pp-item:focus-visible { background: var(--md-surface-container-high); outline: none; }

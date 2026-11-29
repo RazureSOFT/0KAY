@@ -35,6 +35,8 @@ export interface SteerReply {
   pending?: SteerEntry[]
   id?: string
   removed?: boolean
+  /** True when the instruction was withdrawn; false when the drain had already applied it. */
+  applied?: boolean
   reason?: string
 }
 
@@ -410,6 +412,35 @@ function createStore() {
     await fetchAgents()
   }
 
+  /**
+   * Write a human's version of the intent ledger back onto a turn.
+   *
+   * The agent owns this list while it runs; a person gets to correct it because
+   * a wrong row would otherwise be counted against the turn forever. The reply
+   * is the ledger as the server now holds it, so the panel renders that rather
+   * than what this tab typed.
+   */
+  async function saveIntents(
+    task_id: string,
+    intents: Array<Record<string, unknown>>,
+    approach: string,
+    session_id = '',
+  ): Promise<{ intents?: TaskRow['intent']; completionRate?: number }> {
+    const response = await fetch(`/api/tasks/${encodeURIComponent(task_id)}/intent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task_id, session_id, intents, approach }),
+    })
+    const body = await response.text()
+    if (!response.ok) {
+      let message = body
+      try { message = JSON.parse(body).message || body } catch { }
+      throw new Error(message)
+    }
+    await pullTasks()
+    return body ? JSON.parse(body) : {}
+  }
+
   return Object.assign(s, {
     fetchAgents,
     connect,
@@ -422,6 +453,7 @@ function createStore() {
     steerTask,
     steerQueue,
     unsteerTask,
+    saveIntents,
     ensureSessionTurns,
     reloadTasks,
     olderSessionTurns,

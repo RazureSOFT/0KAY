@@ -157,7 +157,7 @@ onErrorCaptured((err) => {
 .failure-title {
   margin: 0;
   font-size: var(--font-size-lg);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--md-on-surface);
 }
 
@@ -192,7 +192,7 @@ onErrorCaptured((err) => {
   color: var(--md-on-surface);
   font: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
   transition: background var(--transition-fast);

@@ -17,6 +17,9 @@ interface UsageSnapshot {
   total_prompt_tokens?: number
   total_completion_tokens?: number
   total_tokens?: number
+  /** Core already aggregates these; the page simply never showed them. */
+  total_cached_tokens?: number
+  cache_hit_ratio?: number
   request_count?: number
   session_count?: number
   by_model?: Record<string, UsageBucket>
@@ -93,6 +96,22 @@ const gridLines = [0.25, 0.5, 0.75, 1]
 const total = computed(() => Number(usage.value?.total_tokens || 0))
 const promptTokens = computed(() => Number(usage.value?.total_prompt_tokens || 0))
 const completionTokens = computed(() => Number(usage.value?.total_completion_tokens || 0))
+/**
+ * Cache hit rate over the prompt tokens.
+ *
+ * The number that matters for cost: a prompt token served from the cache is billed at a
+ * fraction of a fresh one, so "1.2M prompt tokens" and "1.2M prompt tokens, 86% cached" are
+ * very different bills. Core aggregates this; the page had no row for it, so the figure was
+ * computed and thrown away.
+ */
+const cachedTokens = computed(() => Number(usage.value?.total_cached_tokens || 0))
+const cacheHitRatio = computed(() => {
+  const reported = Number(usage.value?.cache_hit_ratio)
+  if (Number.isFinite(reported) && reported > 0) return reported
+  const prompt = promptTokens.value
+  return prompt > 0 ? cachedTokens.value / prompt : 0
+})
+const cacheShare = computed(() => (cacheHitRatio.value * 100).toFixed(1))
 const promptShare = computed(() => (total.value ? Math.round((promptTokens.value / total.value) * 100) : 0))
 const completionShare = computed(() => (total.value ? 100 - promptShare.value : 0))
 const avgPerRequest = computed(() => {
@@ -182,8 +201,8 @@ onUnmounted(() => {
           </div>
         </div>
         <div class="compose" role="img" :aria-label="t('usage.composeAria', { prompt: promptShare, completion: completionShare })">
-          <span class="seg prompt" :style="{ width: `${promptShare}%` }"></span>
-          <span class="seg completion" :style="{ width: `${completionShare}%` }"></span>
+          <span class="share-fill prompt" :style="{ width: `${promptShare}%` }"></span>
+          <span class="share-fill completion" :style="{ width: `${completionShare}%` }"></span>
         </div>
         <div class="legend">
           <span class="lg"><i class="dot prompt"></i>{{ t('usage.promptTokens') }}<b>{{ n(promptTokens) }}</b><small>{{ promptShare }}%</small></span>
@@ -203,6 +222,14 @@ onUnmounted(() => {
         <article class="mini">
           <span class="mini-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
           <div><b>{{ n(avgPerRequest) }}</b><span>{{ t('usage.tokensPerRequest') }}</span></div>
+        </article>
+        <article class="mini cache-mini">
+          <span class="mini-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 7c0-2 4-3 8-3s8 1 8 3-4 3-8 3-8-1-8-3Zm0 0v10c0 2 4 3 8 3s8-1 8-3V7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <div>
+            <b>{{ cacheShare }}%</b>
+            <span>{{ t('usage.cacheHit') }}</span>
+            <i>{{ n(cachedTokens) }}</i>
+          </div>
         </article>
       </div>
     </section>
@@ -290,7 +317,7 @@ onUnmounted(() => {
 /* eyebrow/h1/subtitle text styles come from theme.css (.page-eyebrow / .page-hero). */
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-.banner { padding: 13px 18px; border-radius: 18px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
+.banner { padding: 13px 18px; border-radius: 20px; margin-bottom: 14px; font-size: 13px; font-weight: 500; }
 .banner.err { background: var(--md-error-container); color: var(--md-on-error-container); }
 .banner.ok { background: var(--md-success-container); color: var(--md-on-success-container); }
 
@@ -312,18 +339,22 @@ onUnmounted(() => {
 .donut-prompt { stroke: var(--md-primary); stroke-linecap: round; transition: stroke-dasharray var(--duration-long) var(--ease-spring); }
 .donut-completion { stroke: var(--md-tertiary); stroke-linecap: round; transition: stroke-dasharray var(--duration-long) var(--ease-spring), stroke-dashoffset var(--duration-long) var(--ease-spring); }
 .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
-.donut-center b { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
-.donut-center span { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+.donut-center b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.donut-center span { font-size: 12px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--md-on-surface-variant); }
 
 .total-card { display: flex; flex-direction: column; gap: 18px; }
 .total-head { display: flex; align-items: center; gap: 16px; }
 .stat-ic { width: 46px; height: 46px; flex-shrink: 0; border-radius: 18px 18px 18px 7px; display: grid; place-items: center; background: var(--md-primary-container); color: var(--md-on-primary-container); }
-.stat-label { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--md-on-surface-variant); }
-.big { display: block; font-size: clamp(30px, 3.4vw, 42px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.stat-label { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+.big { display: block; font-size: clamp(30px, 3.4vw, 42px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
 .compose { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: var(--md-surface-container-high); }
-.seg { height: 100%; transition: width var(--duration-long) var(--ease-spring); }
-.seg.prompt { background: linear-gradient(90deg, var(--md-primary), color-mix(in srgb, var(--md-primary) 70%, var(--md-tertiary))); }
-.seg.completion { background: linear-gradient(90deg, color-mix(in srgb, var(--md-tertiary) 80%, var(--md-primary)), var(--md-tertiary)); }
+/* Not `.seg`: that name is a segmented button in the global settings.css and its
+   `min-height: 42px` reached these fills through the cascade, so both were drawn 42px tall
+   inside an 18px bar with `overflow: hidden` and the bar appeared cut in half.
+   `display: block` is explicit because a span is inline, where width and height do not apply. */
+.share-fill { display: block; height: 100%; transition: width var(--duration-long) var(--ease-spring); }
+.share-fill.prompt { background: linear-gradient(90deg, var(--md-primary), color-mix(in srgb, var(--md-primary) 70%, var(--md-tertiary))); }
+.share-fill.completion { background: linear-gradient(90deg, color-mix(in srgb, var(--md-tertiary) 80%, var(--md-primary)), var(--md-tertiary)); }
 .legend { display: flex; gap: 20px; flex-wrap: wrap; }
 .lg { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--md-on-surface-variant); }
 .lg b { color: var(--md-on-surface); font-weight: 700; }
@@ -343,8 +374,11 @@ onUnmounted(() => {
   .mini:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
 }
 .mini-ic { width: 40px; height: 40px; flex-shrink: 0; border-radius: 16px 16px 16px 6px; display: grid; place-items: center; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-.mini b { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
-.mini span { font-size: 12px; color: var(--md-on-surface-variant); font-weight: 600; }
+.mini b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.mini span { font-size: 12px; color: var(--md-on-surface-variant); font-weight: 500; }
+/* The absolute count under the percentage. Without this it renders inline and reads as
+   "缓存命中858,496" — the label and a number welded together. */
+.mini i { display: block; margin-top: 2px; font-style: normal; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--md-on-surface-variant); opacity: .75; }
 
 .panel {
   background: var(--md-surface-container-lowest, #ffffff);
@@ -353,8 +387,8 @@ onUnmounted(() => {
   animation: up var(--duration-long) var(--ease-spring) both;
 }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-.panel-head h2 { font-size: 17px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
-.panel-note { font-size: 13px; color: var(--md-on-surface-variant); font-weight: 600; }
+.panel-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+.panel-note { font-size: 13px; color: var(--md-on-surface-variant); font-weight: 500; }
 
 .chart { display: flex; flex-direction: column; height: 264px; padding-left: 42px; }
 .bars { position: relative; flex: 1; display: flex; align-items: flex-end; gap: 6px; }
@@ -371,7 +405,7 @@ onUnmounted(() => {
 .axis { display: flex; gap: 6px; height: 22px; padding-top: 6px; }
 .axis span { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: var(--md-on-surface-variant); white-space: nowrap; }
 
-.model-table-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent); }
+.model-table-wrap { overflow-x: auto; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent); }
 .model-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .model-table th, .model-table td { padding: 10px 14px; text-align: left; white-space: nowrap; }
 .model-table thead th {

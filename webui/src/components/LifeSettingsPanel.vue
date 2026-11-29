@@ -176,7 +176,7 @@ onMounted(load)
   font: 800 12px/1 ui-monospace, monospace;
   letter-spacing: .16em;
 }
-.ls-hero h2 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; letter-spacing: -.02em; }
+.ls-hero h2 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; letter-spacing: -.02em; }
 .ls-sub { margin: 10px 0 0; font-size: 14px; line-height: 1.6; opacity: .82; max-width: 60ch; }
 
 #app .ls-save {
@@ -224,7 +224,7 @@ onMounted(load)
 .ls-grid > .ls-card:nth-child(5) { animation-delay: 240ms; }
 .ls-card-wide { grid-column: 1 / -1; }
 .ls-card-head { display: flex; align-items: center; gap: 12px; }
-.ls-card-head h3 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.ls-card-head h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
 .ls-ic {
   width: 38px; height: 38px;
   border-radius: 16px 16px 16px 6px;
@@ -239,11 +239,11 @@ onMounted(load)
 
 .ls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ls-note { margin: -4px 0 0; font-size: 12px; color: var(--md-on-surface-variant); }
-.ls-label { margin: 4px 0 -4px; font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+.ls-label { margin: 4px 0 -4px; font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--md-on-surface-variant); }
 .ls-empty { font-size: 13px; color: var(--md-on-surface-variant); padding: 8px 2px; }
 
 .ls-field { display: flex; flex-direction: column; gap: 6px; }
-.ls-field > span { font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+.ls-field > span { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--md-on-surface-variant); }
 #app .ls-field input {
   width: 100%; min-height: 52px; padding: 0 17px;
   border: 1px solid transparent; border-radius: 16px;
@@ -288,7 +288,7 @@ onMounted(load)
   display: grid; place-items: center;
   position: absolute; top: 50%; left: 5px; width: 18px; height: 18px;
   border-radius: 50%; background: var(--md-outline); color: transparent;
-  font-size: 12px; font-weight: 900; line-height: 1;
+  font-size: 12px; font-weight: 700; line-height: 1;
   transform: translateY(-50%) translateX(0) scale(1);
   transition: transform var(--duration-medium) var(--ease-spring-soft), background-color var(--duration-medium) var(--ease-out), color var(--duration-medium) var(--ease-out);
 }
@@ -320,7 +320,7 @@ onMounted(load)
   width: 20px; height: 20px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--md-primary); color: var(--md-on-primary);
-  font-size: 12px; font-weight: 900;
+  font-size: 12px; font-weight: 700;
 }
 
 #app .ls-model { border-radius: 20px; }
@@ -338,11 +338,11 @@ onMounted(load)
 .ls-state {
   margin: 18px 0 0;
   padding: 14px 18px;
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--md-secondary-container);
   color: var(--md-on-secondary-container);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
   animation: ls-rise 320ms var(--ls-spring) both;
 }
 

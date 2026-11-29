@@ -451,6 +451,10 @@ func finishGenerate(req *mocrv1.GenerateRequest, modelID string, lastErr error, 
 			PromptTokens:     promptTokens,
 			CompletionTokens: completionTokens,
 			TotalTokens:      promptTokens + completionTokens,
+			// The provider reported this and the field existed on FinishInfo all along; it was
+			// dropped here because the proto message had nowhere to put it. Without it the
+			// usage figures below cannot tell a cache hit from a full-price prompt.
+			CachedTokens: info.CachedTokens,
 		},
 	}
 	if modelID != req.ModelId {

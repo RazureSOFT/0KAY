@@ -56,7 +56,7 @@ const moduleUrl = computed(() => String(route.meta.module || patch.value?.module
   /* Same title scale as the other pages (theme.css .page-hero h1), slightly
      smaller ceiling for an embedded plugin panel. */
   font-size: clamp(20px, 2.2vw, 26px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0;
 }

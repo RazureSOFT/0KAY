@@ -136,7 +136,7 @@ func TestAProxyIntoABlockedRangeIsRefused(t *testing.T) {
 
 func TestAnOrdinaryProxyIsAccepted(t *testing.T) {
 	for _, raw := range []string{
-		"http://127.0.0.1:7890",   // a local relay: the ordinary case
+		"http://127.0.0.1:7890",    // a local relay: the ordinary case
 		"http://192.168.1.10:3128", // the operator's own LAN
 		"http://proxy.corp.example:8080",
 	} {
@@ -154,9 +154,9 @@ func TestAnOrdinaryProxyIsAccepted(t *testing.T) {
 func TestStrictEgressChecksTheDestinationNotTheProxy(t *testing.T) {
 	t.Setenv("HTTP_PROXY", "http://127.0.0.1:7890")
 	for _, target := range []string{
-		"http://127.0.0.1:8080/admin",     // loopback
-		"http://169.254.169.254/latest",   // link-local metadata
-		"http://10.0.0.5/internal",        // private range
+		"http://127.0.0.1:8080/admin",   // loopback
+		"http://169.254.169.254/latest", // link-local metadata
+		"http://10.0.0.5/internal",      // private range
 	} {
 		if err := CheckURL(target, true); err == nil {
 			t.Fatalf("%s must be refused in strict mode even with a proxy set", target)
@@ -166,5 +166,36 @@ func TestStrictEgressChecksTheDestinationNotTheProxy(t *testing.T) {
 		if err := checkProxy("127.0.0.1"); err != nil {
 			t.Fatalf("the proxy itself is fine: %v", err)
 		}
+	}
+}
+
+// A public name that resolves to loopback is how a machine with a local proxy override
+// (SteamTools/Watt Toolkit redirect github.com) is configured. Strict mode must not refuse it:
+// the destination is the operator's own machine, reached on a port they chose.
+//
+// The exemption is deliberately narrow. These cases pin the parts that must keep failing, so a
+// later "just allow loopback" change cannot slip in unnoticed.
+func TestLoopbackProxyExemptionIsNarrow(t *testing.T) {
+	if !looksLikeIP("127.0.0.1") {
+		t.Fatal("an address literal must be recognised as one")
+	}
+	if looksLikeIP("github.com") {
+		t.Fatal("a name must not be treated as an address literal")
+	}
+	loop := []net.IPAddr{{IP: net.ParseIP("127.0.0.1")}, {IP: net.ParseIP("::1")}}
+	if !allLoopback(loop) {
+		t.Fatal("all-loopback answer must be recognised")
+	}
+	// One public address in the answer is a rebinding attempt, not a proxy.
+	mixed := []net.IPAddr{{IP: net.ParseIP("127.0.0.1")}, {IP: net.ParseIP("140.82.121.4")}}
+	if allLoopback(mixed) {
+		t.Fatal("a mixed answer must not take the proxy path")
+	}
+	if allLoopback(nil) {
+		t.Fatal("an empty answer must not take the proxy path")
+	}
+	// A closed port means nothing is proxying, so the exemption does not apply.
+	if listeningOnLoopback("1") {
+		t.Fatal("a closed port must not look like a listener")
 	}
 }

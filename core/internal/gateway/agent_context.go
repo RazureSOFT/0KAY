@@ -313,13 +313,28 @@ func (g *Gateway) handleAgentContext(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tokens := g.sessionContextTokens(sessionID)
-	window := modelContextWindow(strings.TrimSpace(r.URL.Query().Get("model_id")))
+	// The model the UI is showing wins, so the meter describes that model rather than whichever
+	// one the agent happened to run last.
+	requestedModel := strings.TrimSpace(r.URL.Query().Get("model_id"))
+	window := modelContextWindow(requestedModel)
+	// Where the window came from. Core computes the fallback itself, so before the agent
+	// answers these describe Core's own table; the agent's answer overwrites them below.
+	windowSource := "default"
+	windowModel := requestedModel
 	breakdown := map[string]any{"window": window, "system": 0, "tools": 0, "skills": 0, "mcp": 0, "conversation": tokens, "used": tokens}
 	if agents := g.registry.GetAgents(true); len(agents) > 0 {
 		agent := agents[0]
 		if conn, err := g.dial(agent.Address); err == nil {
-			args, _ := json.Marshal(map[string]any{"conversation_tokens": tokens, "window": window, "session_id": sessionID})
-			ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+			// `window` is deliberately NOT sent. The agent resolves it from the operator
+			// setting, the provider and the public catalogue; passing Core's own guess here
+			// overrode that with a table that had gone stale, which is why the meter read 128k
+			// for models that publish 1M. Core still computes a fallback below for the case
+			// where the agent cannot be reached.
+			args, _ := json.Marshal(map[string]any{"conversation_tokens": tokens, "session_id": sessionID, "model_id": requestedModel})
+			// The agent may have to fetch the model catalogue on the first call, which is a cold
+			// network round trip. 5s cut that off and silently fell back to Core's own table,
+			// which read as "the window is 128k" rather than "the lookup timed out".
+			ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)
 			res, err := agentv1.NewAgentServiceClient(conn).RunDirect(pairing.CallbackContext(ctx, agent.Address), &agentv1.RunDirectRequest{Tool: "context_usage", Args: string(args)})
 			cancel()
 			if err == nil && res.Success {
@@ -334,17 +349,28 @@ func (g *Gateway) handleAgentContext(w http.ResponseWriter, r *http.Request) {
 					} else if value, ok := parsed["used"].(float64); ok {
 						tokens = int(value)
 					}
+					// The provenance of the number is the point of the panel, and leaving it
+					// inside `breakdown` meant the UI could not see it at all: it looked for
+					// top-level keys and got two nulls, so every window read as unexplained.
+					if value, ok := parsed["window_source"].(string); ok && value != "" {
+						windowSource = value
+					}
+					if value, ok := parsed["window_model"].(string); ok && value != "" {
+						windowModel = value
+					}
 				}
 			}
 		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"summary":   g.latestCompactSummary(sessionID),
-		"tokens":    tokens,
-		"window":    window,
-		"threshold": autoCompactTokens(),
-		"breakdown": breakdown,
-		"blocks":    g.compactBlocks(sessionID),
+		"summary":       g.latestCompactSummary(sessionID),
+		"tokens":        tokens,
+		"window":        window,
+		"window_source": windowSource,
+		"window_model":  windowModel,
+		"threshold":     autoCompactTokens(),
+		"breakdown":     breakdown,
+		"blocks":        g.compactBlocks(sessionID),
 	})
 }
 
@@ -353,18 +379,25 @@ type modelWindow struct {
 	window int
 }
 
+// Windows for the models this build knows. Kept as a last resort only: the agent resolves the
+// window properly (operator setting, then the provider, then the public catalogue, then this
+// kind of table) and its answer is what the meter shows. Core used to compute the number itself
+// and pass it down, which made this table authoritative — and it was stale by a generation
+// (deepseek at 128k, kimi at 256k, claude at 200k, all of which now ship 1M). Two tables that
+// disagree, with the wrong one winning, is worse than one table.
 var modelWindowTable = []modelWindow{
-	{"gpt-4.1", 1000000},
-	{"gpt-5", 400000},
-	{"o3", 200000},
-	{"o4", 200000},
-	{"claude", 200000},
-	{"gemini", 1000000},
-	{"kimi", 256000},
+	{"gpt-4.1", 1048576},
+	{"gpt-5", 1048576},
+	{"gpt-6", 1048576},
+	{"o3", 1048576},
+	{"o4", 1048576},
+	{"claude", 1000000},
+	{"gemini", 1048576},
+	{"kimi", 1000000},
 	{"grok", 131072},
-	{"qwen", 131072},
-	{"glm", 128000},
-	{"deepseek", 128000},
+	{"qwen", 1000000},
+	{"glm", 1048576},
+	{"deepseek", 1048576},
 	{"llama", 128000},
 	{"mistral", 128000},
 	{"muse-spark", 128000},
@@ -453,4 +486,111 @@ func foldIndexRunes(content, query string) int {
 		}
 	}
 	return -1
+}
+
+// modelContextWindowSource is modelContextWindow with the provenance kept.
+//
+// The settings list shows where each number came from, and a table hit and a fallback
+// that happen to be the same size otherwise read identically. This mirrors the agent's
+// four-way resolution as far as Core can: an operator override is `configured`, a table
+// hit is `inferred`, and the constant is `default`. Core cannot know what the provider
+// reported, which is why the agent's answer is preferred whenever it is reachable.
+func modelContextWindowSource(modelID string) (int, string) {
+	if value, err := strconv.Atoi(strings.TrimSpace(os.Getenv("AGENT_CONTEXT_WINDOW"))); err == nil && value > 0 {
+		return value, "configured"
+	}
+	id := strings.ToLower(strings.TrimSpace(modelID))
+	if id == "" {
+		return 128000, "default"
+	}
+	for _, entry := range modelWindowTable {
+		if strings.Contains(id, entry.match) {
+			return entry.window, "inferred"
+		}
+	}
+	return 128000, "default"
+}
+
+// handleAgentModelWindows resolves the context window for a batch of models.
+//
+// The provider panel lists models, and the number to put beside each one lives nowhere
+// useful: the provider store has a `context_window` field per entry that nothing fills in
+// (243 of 243 entries were zero on this machine). The value the agent actually budgets
+// against is resolved at run time, so the agent is asked — once for the whole list rather
+// than once per model.
+func (g *Gateway) handleAgentModelWindows(w http.ResponseWriter, r *http.Request) {
+	if !allowMethod(w, r, http.MethodGet) {
+		return
+	}
+	models := []string{}
+	seen := map[string]bool{}
+	add := func(raw string) {
+		for _, part := range strings.Split(raw, ",") {
+			model := strings.TrimSpace(part)
+			if model == "" || seen[model] {
+				continue
+			}
+			seen[model] = true
+			models = append(models, model)
+		}
+	}
+	add(r.URL.Query().Get("models"))
+	// The panel usually wants every model of one provider, and the store already holds
+	// that list; asking the caller to serialise 200 names into a query string would put
+	// them over the URL limit for no reason.
+	if providerID := strings.TrimSpace(r.URL.Query().Get("provider_id")); providerID != "" && g.providerStore != nil {
+		// Looked up across every kind on purpose: the panel lists providers by kind, and a
+		// TTS provider's models are worth the same answer. ByKind would only find one kind.
+		for _, provider := range g.providerStore.Snapshot().Providers {
+			if provider.ID != providerID {
+				continue
+			}
+			for _, model := range provider.Models {
+				add(model)
+			}
+		}
+	}
+	if len(models) == 0 {
+		writeJSON(w, http.StatusOK, map[string]any{"windows": []any{}, "resolved_by": "none"})
+		return
+	}
+
+	type window struct {
+		Model  string `json:"model"`
+		Window int    `json:"window"`
+		Source string `json:"source"`
+	}
+	resolved := make([]window, 0, len(models))
+	resolvedBy := "core"
+	if agents := g.registry.GetAgents(true); len(agents) > 0 {
+		agent := agents[0]
+		if conn, err := g.dial(agent.Address); err == nil {
+			args, _ := json.Marshal(map[string]any{"models": models})
+			// Same reasoning as the meter: a cold catalogue fetch is a network round trip
+			// and the panel is waiting. The agent bounds this itself and falls back to its
+			// name table, so the timeout only has to outlive that bound.
+			ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+			res, err := agentv1.NewAgentServiceClient(conn).RunDirect(
+				pairing.CallbackContext(ctx, agent.Address),
+				&agentv1.RunDirectRequest{Tool: "model_windows", Args: string(args)},
+			)
+			cancel()
+			if err == nil && res.Success {
+				var parsed struct {
+					Windows []window `json:"windows"`
+				}
+				if json.Unmarshal([]byte(res.Result), &parsed) == nil && len(parsed.Windows) > 0 {
+					resolved = parsed.Windows
+					resolvedBy = "agent"
+				}
+			}
+		}
+	}
+	if resolvedBy == "core" {
+		for _, model := range models {
+			size, source := modelContextWindowSource(model)
+			resolved = append(resolved, window{Model: model, Window: size, Source: source})
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"windows": resolved, "resolved_by": resolvedBy})
 }

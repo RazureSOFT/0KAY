@@ -2,8 +2,12 @@ package gateway
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -131,6 +135,42 @@ func (g *Gateway) agentRunDirectWithTimeout(w http.ResponseWriter, r *http.Reque
 	unavailable(w, "selected executor unavailable")
 }
 
+// callAgentTool runs one direct tool call and returns its raw result, without writing a
+// response. Separated from agentRunDirectWithTimeout because a caller that has to transform the
+// payload before sending it (decoding a file body, changing the content type) cannot hand the
+// tool result straight to the wire.
+func (g *Gateway) callAgentTool(r *http.Request, tool string, args map[string]any) (string, error) {
+	id, _ := args["executor_id"].(string)
+	delete(args, "executor_id")
+	raw, err := json.Marshal(args)
+	if err != nil {
+		return "", err
+	}
+	for _, agent := range g.registry.GetAgents(true) {
+		if id != "" && agent.PluginID != id {
+			continue
+		}
+		conn, err := g.dial(agent.Address)
+		if err != nil {
+			continue
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+		result, callErr := agentv1.NewAgentServiceClient(conn).RunDirect(
+			pairing.CallbackContext(ctx, agent.Address),
+			&agentv1.RunDirectRequest{Tool: tool, Args: string(raw)},
+		)
+		cancel()
+		if callErr != nil {
+			continue
+		}
+		if !result.Success {
+			return "", fmt.Errorf("%s", result.Error)
+		}
+		return result.Result, nil
+	}
+	return "", fmt.Errorf("selected executor unavailable")
+}
+
 func (g *Gateway) handleAgentFileConvert(w http.ResponseWriter, r *http.Request) {
 	g.agentRunDirectWithTimeout(w, r, "workspace_convert", map[string]string{
 		"path":   r.URL.Query().Get("path"),
@@ -154,8 +194,85 @@ func (g *Gateway) handleAgentFile(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// handleAgentFileRaw streams a file's bytes.
+//
+// It used to forward the `workspace_read_binary` tool result verbatim, which is
+// `{path, size, base64}` — JSON. That is fine for a caller that wants to decode it, and wrong
+// for the one use this endpoint actually has: an `<img src>` or a sandboxed iframe. A browser
+// given `application/json` will not render it, so an inline diagram or screenshot silently
+// failed to load while the harness reported 200.
 func (g *Gateway) handleAgentFileRaw(w http.ResponseWriter, r *http.Request) {
-	g.agentRunDirect(w, r, "workspace_read_binary", map[string]string{"path": r.URL.Query().Get("path")})
+	if !allowMethod(w, r, http.MethodGet) {
+		return
+	}
+	path := r.URL.Query().Get("path")
+	if strings.TrimSpace(path) == "" {
+		badRequest(w, "path is required")
+		return
+	}
+	payload, err := g.callAgentTool(r, "workspace_read_binary", map[string]any{
+		"path":        path,
+		"executor_id": r.URL.Query().Get("executor_id"),
+	})
+	if err != nil {
+		writeErr(w, http.StatusBadGateway, "read_failed", err.Error())
+		return
+	}
+	var result struct {
+		Base64 string `json:"base64"`
+		Size   int    `json:"size"`
+	}
+	if err := json.Unmarshal([]byte(payload), &result); err != nil || result.Base64 == "" {
+		writeErr(w, http.StatusBadGateway, "decode_failed", "executor returned no file body")
+		return
+	}
+	data, err := base64.StdEncoding.DecodeString(result.Base64)
+	if err != nil {
+		writeErr(w, http.StatusBadGateway, "decode_failed", "file body was not valid base64")
+		return
+	}
+	// Type by extension. `http.DetectContentType` is not used: for SVG it reports text/xml or
+	// text/plain, and a browser will not render either inside an <img>.
+	w.Header().Set("Content-Type", mediaTypeForPath(path))
+	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+	w.Header().Set("Cache-Control", "no-cache")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
+}
+
+// mediaTypeForPath maps a file extension to the type a browser needs to render it inline.
+func mediaTypeForPath(path string) string {
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".svg":
+		return "image/svg+xml"
+	case ".png":
+		return "image/png"
+	case ".jpg", ".jpeg":
+		return "image/jpeg"
+	case ".gif":
+		return "image/gif"
+	case ".webp":
+		return "image/webp"
+	case ".avif":
+		return "image/avif"
+	case ".bmp":
+		return "image/bmp"
+	case ".ico":
+		return "image/x-icon"
+	case ".html", ".htm":
+		return "text/html; charset=utf-8"
+	case ".css":
+		return "text/css; charset=utf-8"
+	case ".js", ".mjs":
+		return "text/javascript; charset=utf-8"
+	case ".json":
+		return "application/json"
+	case ".pdf":
+		return "application/pdf"
+	case ".txt", ".md", ".log":
+		return "text/plain; charset=utf-8"
+	}
+	return "application/octet-stream"
 }
 
 func (g *Gateway) runDirectPost(w http.ResponseWriter, r *http.Request, tool string, timeout time.Duration) {

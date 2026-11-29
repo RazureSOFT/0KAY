@@ -256,7 +256,7 @@ function nudge(event: KeyboardEvent) {
   background: transparent;
   color: var(--md-on-surface-variant);
   cursor: pointer;
-  font-size: 16px;
+  font-size: var(--md-type-body-large-size);
   line-height: 1;
   transition: background-color var(--md-spring-expressive-fast-effects-dur) var(--md-spring-flat);
 }

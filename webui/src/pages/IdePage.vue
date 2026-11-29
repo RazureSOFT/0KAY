@@ -562,13 +562,13 @@ onBeforeUnmount(() => {
 .code .ln { display: inline-block; width: 44px; margin-right: 12px; text-align: right; color: var(--md-on-surface-variant); opacity: .55; user-select: none; }
 
 .chat-log { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.turn { margin: 0; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; padding: 7px 10px; border-radius: 10px; }
+.turn { margin: 0; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; padding: 7px 10px; border-radius: 12px; }
 .turn.you { align-self: flex-end; background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
 .turn.her { align-self: flex-start; background: var(--md-surface-container); }
 
 /* The plan handoff: a card, not a chat bubble, because the next move is a
    decision (build it) rather than a reply. */
-.plan-card { margin: 0 12px 10px; border: 1px solid var(--md-outline-variant); border-left: 3px solid var(--md-primary); border-radius: 10px; background: var(--md-surface-container-lowest); display: flex; flex-direction: column; min-height: 0; }
+.plan-card { margin: 0 12px 10px; border: 1px solid var(--md-outline-variant); border-left: 3px solid var(--md-primary); border-radius: 12px; background: var(--md-surface-container-lowest); display: flex; flex-direction: column; min-height: 0; }
 .plan-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
 .plan-badge { flex: none; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--md-primary) 15%, transparent); color: var(--md-primary); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
 .plan-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
@@ -591,17 +591,17 @@ onBeforeUnmount(() => {
 .ref-drop:hover { color: var(--md-error); }
 /* Hover preview. Kept in the DOM and revealed with visibility so it does not
    take part in layout and cannot be hovered into by accident. */
-.ref-preview { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 20; visibility: hidden; opacity: 0; transition: opacity .12s ease; padding: 6px; border: 1px solid var(--md-outline-variant); border-radius: 10px; background: var(--md-surface); box-shadow: 0 8px 24px rgb(0 0 0 / 18%); }
+.ref-preview { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 20; visibility: hidden; opacity: 0; transition: opacity .12s ease; padding: 6px; border: 1px solid var(--md-outline-variant); border-radius: 12px; background: var(--md-surface); box-shadow: 0 8px 24px rgb(0 0 0 / 18%); }
 .ref-chip:hover .ref-preview, .ref-chip:focus-within .ref-preview { visibility: visible; opacity: 1; }
 .ref-preview img { display: block; max-width: 240px; max-height: 180px; border-radius: 6px; }
 .ref-preview-text { display: block; max-width: 260px; overflow-wrap: anywhere; font-size: 11.5px; color: var(--md-on-surface-variant); }
 
-.chat-form textarea { width: 100%; resize: vertical; border: 1px solid var(--md-outline-variant); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 12.5px; background: var(--md-surface-container-lowest); color: var(--md-on-surface); }
+.chat-form textarea { width: 100%; resize: vertical; border: 1px solid var(--md-outline-variant); border-radius: 12px; padding: 8px 10px; font: inherit; font-size: 12.5px; background: var(--md-surface-container-lowest); color: var(--md-on-surface); }
 .chat-actions { display: flex; align-items: center; gap: 8px; }
 .attach { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--md-outline-variant); border-radius: 8px; background: transparent; color: var(--md-on-surface-variant); cursor: pointer; }
 .attach:hover:not(:disabled) { color: var(--md-primary); border-color: var(--md-primary); }
 .attach:disabled { opacity: .45; cursor: not-allowed; }
-.primary { margin-left: auto; border: 0; border-radius: 9px; padding: 6px 14px; background: var(--md-primary); color: var(--md-on-primary); font-weight: 600; font-size: 12.5px; cursor: pointer; }
+.primary { margin-left: auto; border: 0; border-radius: 9px; padding: 6px 14px; background: var(--md-primary); color: var(--md-on-primary); font-weight: 500; font-size: 12.5px; cursor: pointer; }
 .primary:disabled { opacity: .45; cursor: not-allowed; }
 .ghost { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: 8px; padding: 3px 9px; font-size: 11.5px; cursor: pointer; color: var(--md-on-surface-variant); }
 .hint { margin: 8px 12px; color: var(--md-on-surface-variant); font-size: 12px; }

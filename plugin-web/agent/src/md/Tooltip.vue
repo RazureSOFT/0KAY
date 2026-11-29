@@ -235,7 +235,7 @@ const bubbleClasses = computed(() => ['md-tooltip', `md-tooltip--${props.placeme
 }
 
 .md-tooltip :deep(b) {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .md-tooltip :deep(i) {

@@ -118,47 +118,47 @@ function submitFolder() {
    the list read as a column of text fields. */
 .directory-backdrop{position:fixed;inset:0;z-index:var(--z-modal,6000);display:grid;place-items:center;padding:20px;background:#14111acc}
 .directory-dialog{display:flex;flex-direction:column;gap:14px;width:min(680px,100%);max-height:85vh;padding:22px;
-  border:1px solid var(--md-outline-variant);border-radius:20px;
+  border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-large-increased);
   background:var(--md-surface);color:var(--md-on-surface);box-shadow:var(--shadow-4)}
 .directory-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.directory-dialog h2{margin:0;font-size:16px;font-weight:650}
+.directory-dialog h2{margin:0;font-size:var(--md-type-body-large-size);font-weight: 500}
 
 /* Text action: no container, so it cannot be mistaken for a field. */
-.directory-dialog header button{flex:none;padding:4px 10px;border:0;border-radius:9px;background:transparent;
-  color:var(--md-primary);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.directory-dialog header button{flex:none;padding:4px 10px;border:0;border-radius:var(--md-shape-small);background:transparent;
+  color:var(--md-primary);font:inherit;font-size:var(--md-type-label-medium-size);font-weight: 500;cursor:pointer}
 .directory-dialog header button:hover{background:color-mix(in srgb,var(--md-primary) 10%,transparent)}
 
 .directory-roots{display:flex;flex-wrap:wrap;gap:8px}
-.directory-roots button{padding:6px 12px;border:1px solid var(--md-outline-variant);border-radius:999px;
-  background:transparent;color:var(--md-on-surface);font:inherit;font-size:12px;cursor:pointer}
+.directory-roots button{padding:6px 12px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-full);
+  background:transparent;color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size);cursor:pointer}
 .directory-roots button:hover:not(:disabled){border-color:var(--md-primary);color:var(--md-primary)}
 
-.directory-dialog code{padding:8px 10px;border-radius:10px;background:var(--md-surface-container-low);
-  font-family:var(--code-font);font-size:12px;overflow-wrap:anywhere}
+.directory-dialog code{padding:8px 10px;border-radius: var(--md-shape-medium);background:var(--md-surface-container-low);
+  font-family:var(--code-font);font-size:var(--md-type-label-medium-size);overflow-wrap:anywhere}
 
 .new-folder{display:flex;gap:8px}
-.new-folder input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--md-outline-variant);border-radius:10px;
-  background:var(--md-surface-container-lowest);color:var(--md-on-surface);font:inherit;font-size:13px}
-.new-folder button{flex:none;padding:8px 14px;border:0;border-radius:10px;
+.new-folder input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--md-outline-variant);border-radius: var(--md-shape-medium);
+  background:var(--md-surface-container-lowest);color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size)}
+.new-folder button{flex:none;padding:8px 14px;border:0;border-radius: var(--md-shape-medium);
   background:var(--md-secondary-container);color:var(--md-on-secondary-container);
-  font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  font:inherit;font-size:var(--md-type-label-medium-size);font-weight: 500;cursor:pointer}
 .new-folder button:disabled{opacity:.45;cursor:not-allowed}
 
-.directory-dialog .error{margin:0;color:var(--md-error,#ba1a1a);font-size:12.5px}
+.directory-dialog .error{margin:0;color:var(--md-error,#ba1a1a);font-size:var(--md-type-label-medium-size)}
 
 /* Rows keep a quiet container, which is what separates them from the path field. */
 .directory-list{display:flex;flex-direction:column;gap:6px;min-height:180px;max-height:360px;overflow:auto}
 .directory-list button{display:flex;align-items:center;gap:9px;justify-content:flex-start;
-  padding:8px 10px;border:0;border-radius:10px;
+  padding:8px 10px;border:0;border-radius: var(--md-shape-medium);
   background:var(--md-surface-container-low);color:var(--md-on-surface);
-  font:inherit;font-size:13px;text-align:left;cursor:pointer}
+  font:inherit;font-size:var(--md-type-label-medium-size);text-align:left;cursor:pointer}
 .directory-list button:hover:not(:disabled){background:var(--md-secondary-container)}
 .directory-list button svg{flex:none;color:var(--md-on-surface-variant)}
-.muted{margin:6px 2px;opacity:.7;font-size:12.5px}
+.muted{margin:6px 2px;opacity:.7;font-size:var(--md-type-label-medium-size)}
 
 .directory-dialog footer{display:flex;justify-content:flex-end}
-.directory-dialog footer button{padding:9px 18px;border:0;border-radius:999px;
+.directory-dialog footer button{padding:9px 18px;border:0;border-radius:var(--md-shape-full);
   background:var(--md-primary);color:var(--md-on-primary);
-  font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  font:inherit;font-size:var(--md-type-label-medium-size);font-weight: 500;cursor:pointer}
 .directory-dialog footer button:disabled{opacity:.45;cursor:not-allowed}
 </style>

@@ -71,19 +71,23 @@ const summary = computed(() => {
 <template>
   <details class="think-chain" :open="open">
     <summary><span class="think-label">{{ summary }}</span><span v-if="running" class="think-pulse" aria-hidden="true" /></summary>
-    <pre ref="pre">{{ reasoning }}</pre>
+    <pre ref="pre" :class="{ streaming: running }">{{ reasoning }}</pre>
   </details>
 </template>
 
 <style scoped>
-.think-chain{margin:2px 0 8px;border:0;border-radius:10px;background:var(--md-surface-container-low);overflow:hidden}
-.think-chain>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:3px 10px;font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--md-on-surface-variant);user-select:none;border-radius:999px;background:var(--md-surface-container)}
+.think-chain{margin:2px 0 8px;border:0;border-radius: var(--md-shape-medium);background:var(--md-surface-container-low);overflow:hidden}
+.think-chain>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:3px 10px;font-size:var(--md-type-label-small-size);font-weight: 500;letter-spacing:.03em;color:var(--md-on-surface-variant);user-select:none;border-radius:var(--md-shape-full);background:var(--md-surface-container)}
 .think-chain>summary::-webkit-details-marker{display:none}
 .think-chain>summary::before{content:'▸';display:inline-block;transition:transform .15s}
 .think-chain[open]>summary::before{transform:rotate(90deg)}
 .think-label{font-variant-numeric:tabular-nums}
-.think-pulse{width:6px;height:6px;border-radius:50%;background:var(--md-primary);animation:think-pulse 1.4s ease-in-out infinite}
+.think-pulse{width:6px;height:6px;border-radius:var(--md-shape-full);background:var(--md-primary);animation:think-pulse 1.4s ease-in-out infinite}
 @keyframes think-pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
-.think-chain>pre{margin:0;padding:6px 10px 8px;max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--code-font);font-size:11.5px;line-height:1.55;color:var(--md-on-surface-variant)}
+.think-chain>pre{margin:0;padding:6px 10px 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--code-font);font-size:var(--md-type-label-medium-size);line-height:1.55;color:var(--md-on-surface-variant)}
+/* A live run can produce a very long chain. While it streams it is bounded so the transcript
+   stays navigable; once it stops it is shown in full, because the reason a reader opens this
+   is to read what the model actually thought. */
+.think-chain>pre.streaming{max-height:40vh;overflow:auto}
 @media (prefers-reduced-motion:reduce){.think-pulse{animation:none}}
 </style>

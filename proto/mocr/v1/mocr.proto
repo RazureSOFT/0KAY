@@ -239,6 +239,12 @@ message TokenUsage {
 
   // total_tokens is the total token count.
   int32 total_tokens = 3;
+
+  // cached_tokens is the part of prompt_tokens served from the provider prompt cache.
+  // Reported separately because it is billed and quota'd differently, and because it is
+  // the only number that says whether the cacheable prefix is actually being reused: a
+  // long system prompt with cached_tokens at 0 means every turn pays full price for it.
+  int32 cached_tokens = 4;
 }
 
 // FinishReason explains why generation stopped.

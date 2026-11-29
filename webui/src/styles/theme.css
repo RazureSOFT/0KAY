@@ -122,6 +122,45 @@
   --md-type-label-medium-font: 500 12px/16px var(--font-family);
   --md-type-label-small-font: 500 11px/16px var(--font-family);
 
+  /* Emphasized roles — the M3 Expressive addition to the type scale.
+   *
+   * Expressive ships 30 styles: the 15 baseline roles above plus 15 emphasized counterparts.
+   * Size, line height and tracking are identical to the baseline; only the weight changes, and
+   * it changes to a fixed target rather than by a fixed step:
+   *
+   *   baseline Regular (400)  ->  emphasized Medium (500)   Display / Headline / TitleLarge / Body
+   *   baseline Medium  (500)  ->  emphasized Bold   (700)   Label / TitleMedium / TitleSmall
+   *
+   * That second row is why Bold is in the system at all: M3 defines three weights (400/500/700),
+   * not two. Emphasis is meant to be scarce — applied to a headline, a primary action or an
+   * unread item — which is what makes it read as emphasis. The roles below exist so that
+   * emphasis can be spent deliberately instead of every heading being made heavier by hand.
+   *
+   * Only the roles this interface uses are declared. Display and Headline are 32-57px editorial
+   * sizes and nothing here renders at those sizes; adding them would be tokens with no consumer.
+   */
+  --md-type-title-large-emphasized-font: 500 22px/28px var(--font-family);
+  --md-type-title-medium-emphasized-font: 700 16px/24px var(--font-family);
+  --md-type-title-small-emphasized-font: 700 14px/20px var(--font-family);
+  --md-type-body-large-emphasized-font: 500 16px/24px var(--font-family);
+  --md-type-body-medium-emphasized-font: 500 14px/20px var(--font-family);
+  --md-type-body-small-emphasized-font: 500 12px/16px var(--font-family);
+  --md-type-label-large-emphasized-font: 700 14px/20px var(--font-family);
+  --md-type-label-medium-emphasized-font: 700 12px/16px var(--font-family);
+  --md-type-label-small-emphasized-font: 700 11px/16px var(--font-family);
+
+  /* Tracking is a separate token in M3 and lives outside the `font` shorthand, so each
+     emphasized role needs its own. Same value as the baseline: emphasis changes weight only. */
+  --md-type-title-large-emphasized-tracking: 0px;
+  --md-type-title-medium-emphasized-tracking: 0.2px;
+  --md-type-title-small-emphasized-tracking: 0.1px;
+  --md-type-body-large-emphasized-tracking: 0.5px;
+  --md-type-body-medium-emphasized-tracking: 0.2px;
+  --md-type-body-small-emphasized-tracking: 0.4px;
+  --md-type-label-large-emphasized-tracking: 0.1px;
+  --md-type-label-medium-emphasized-tracking: 0.5px;
+  --md-type-label-small-emphasized-tracking: 0.5px;
+
   --md-type-title-large-tracking: 0px;
   --md-type-title-medium-tracking: 0.2px;
   --md-type-title-small-tracking: 0.1px;
@@ -461,7 +500,7 @@ textarea.input, .textarea { resize: vertical; min-height: 80px; }
   align-items: center;
   justify-content: center;
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 500;
 }
 .avatar-sm { width: 24px; height: 24px; font-size: var(--font-size-xs); }
 .avatar-lg { width: 48px; height: 48px; font-size: var(--font-size-md); }
@@ -657,8 +696,8 @@ body > :not(#app):not(script):not(style):not(link)
 #app button {
   position: relative;
   isolation: isolate;
-  border-radius: 18px;
-  font-weight: 600;
+  border-radius: 20px;
+  font-weight: 500;
   letter-spacing: 0.1px;
   /* Press must be snappy even in an expressive system: no long radius morph. */
   transition: background-color var(--transition-fast), color var(--transition-fast),
@@ -736,7 +775,7 @@ body > :not(#app):not(script):not(style):not(link)
 }
 
 #app :is(input:not([type="checkbox"]):not([type="range"]):not([type="file"]):not([type="color"]), select, textarea) {
-  border-radius: 14px;
+  border-radius: 16px;
   border-color: var(--md-outline-variant);
   background-color: var(--md-surface-container-low);
   transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -748,9 +787,9 @@ body > :not(#app):not(script):not(style):not(link)
 }
 #app input[type="checkbox"] { accent-color: var(--md-primary); }
 
-#app h1 { letter-spacing: -0.8px; font-weight: 750; line-height: 1.15; }
+#app h1 { letter-spacing: -0.8px; font-weight: 700; line-height: 1.15; }
 #app :is(.page-header h1, .page > header h1) { font-size: clamp(26px, 2.7vw, 38px); }
-#app h2 { letter-spacing: -0.35px; font-weight: 650; }
+#app h2 { letter-spacing: -0.35px; font-weight: 500; }
 #app :is(.subtitle, .page > header > div > span) { line-height: 1.6; }
 
 /* Floating app frame and expressive navigation rail.
@@ -789,9 +828,9 @@ body > :not(#app):not(script):not(style):not(link)
   -webkit-mask: url('/okay-logo-mono.svg') no-repeat center / contain;
   mask: url('/okay-logo-mono.svg') no-repeat center / contain;
 }
-#app .page-title { font-size: 17px; font-weight: 650; color: var(--md-on-surface); }
+#app .page-title { font-size: 17px; font-weight: 500; color: var(--md-on-surface); }
 #app .header-actions { gap: 10px; }
-#app .icon-btn { background: var(--md-surface-container-lowest); width: 44px; height: 44px; border-radius: 18px; }
+#app .icon-btn { background: var(--md-surface-container-lowest); width: 44px; height: 44px; border-radius: 20px; }
 /* The active state has to live here, not in App.vue: the `background` above is
    (1,1,0) and beat App.vue's scoped `.icon-btn.active` (0,3,0), so the settings
    button never painted its selected surface. */
@@ -826,7 +865,7 @@ body > :not(#app):not(script):not(style):not(link)
 /* border-radius pill per the expressive pass; background comes from the
    base ::before rule above (secondary-container). */
 #app .nav-item.active::before { opacity: 1; transform: translateX(-50%) scale(1); border-radius: 999px; }
-#app .nav-item.active { background: transparent; color: var(--md-on-secondary-container); font-weight: 750; }
+#app .nav-item.active { background: transparent; color: var(--md-on-secondary-container); font-weight: 700; }
 #app .nav-icon { height: 26px; align-items: center; transition: transform var(--duration-medium) var(--ease-spring); }
 #app .nav-item.active .nav-icon { transform: scale(1.12); }
 #app .nav-label { position: relative; z-index: 1; }
@@ -886,7 +925,7 @@ body > :not(#app):not(script):not(style):not(link)
 #app :is(.stat-card, .stats > article):nth-child(3n+1) { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 #app :is(.stat-card, .stats > article):nth-child(3n+2) { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 #app :is(.stat-card, .stats > article):nth-child(3n) { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
-#app :is(.chip, .status-chip, .stat-pill) { border-radius: 12px; font-weight: 650; }
+#app :is(.chip, .status-chip, .stat-pill) { border-radius: 12px; font-weight: 500; }
 #app :is(.empty-state, .empty-tasks, .welcome) { border-radius: 32px; }
 #app .empty-icon {
   border-radius: 30px 16px 30px 16px;
@@ -912,10 +951,10 @@ body > :not(#app):not(script):not(style):not(link)
 /* Agent workspace: nested tonal panes, sculpted selection, lifted composer. */
 #app .workspace { background: var(--md-surface); }
 #app .sessions { background: var(--md-surface-container-low); border-right: 0; padding: 20px 14px; gap: 16px; }
-#app .sessions > header button { background: var(--md-primary-container); color: var(--md-on-primary-container); border: 0; border-radius: 18px; }
-#app .session-item { border-radius: 18px; padding: 14px; background: transparent; transition: background-color var(--duration-medium) var(--ease-out), border-radius var(--duration-medium) var(--ease-out); }
+#app .sessions > header button { background: var(--md-primary-container); color: var(--md-on-primary-container); border: 0; border-radius: 20px; }
+#app .session-item { border-radius: 20px; padding: 14px; background: transparent; transition: background-color var(--duration-medium) var(--ease-out), border-radius var(--duration-medium) var(--ease-out); }
 #app .session-item.selected { background: var(--md-primary-container); color: var(--md-on-primary-container); border-radius: 18px 18px 18px 6px; }
-#app .session-item .origin { font-weight: 650; letter-spacing: 0.35px; }
+#app .session-item .origin { font-weight: 500; letter-spacing: 0.35px; }
 #app .filters { background: var(--md-surface-container-high); padding: 4px; border-radius: 20px; }
 #app .filters button { background: transparent; border: 0; min-height: 32px; border-radius: 16px; }
 #app .filters button.chosen { background: var(--md-surface-container-lowest); color: var(--md-primary); box-shadow: var(--shadow-1); }
@@ -954,7 +993,7 @@ body > :not(#app):not(script):not(style):not(link)
    buttons in the same footer (the agent plugin's circular send control) must
    not inherit the inline padding — see the note next to `#app button[type=submit]`
    above for why that padding zeroes an icon's content box. */
-#app .composer footer button[type="submit"]:not(.icon-only):not(.fly) { border-radius: 999px; min-height: 44px; padding-inline: 24px; font-weight: 650; }
+#app .composer footer button[type="submit"]:not(.icon-only):not(.fly) { border-radius: 999px; min-height: 44px; padding-inline: 24px; font-weight: 500; }
 #app .composer footer button[type="submit"]:active { transform: scale(0.96); }
 #app .execution-options .app-select-trigger { border-radius: 12px; background: var(--md-surface-container); border-color: transparent; }
 
@@ -1048,7 +1087,7 @@ body > :not(#app):not(script):not(style):not(link)
      component's own scoped rule loses to `#app :is(input, ...)`, so the
      exception lives here where it can win. */
   #app .pin-boxes { gap: 6px; }
-  #app .pin-box { padding: 0; font-size: 20px; border-radius: 10px; }
+  #app .pin-box { padding: 0; font-size: 20px; border-radius: 12px; }
   /* Icons only. The label is on the button's title and the icon set is
      distinct; a readable label at 38px per item is not possible. */
   #app .nav-label { display: none; }
@@ -1104,7 +1143,7 @@ body > :not(#app):not(script):not(style):not(link)
    One definition here; page headers that need it keep their layout rules
    locally and reuse these text styles. */
 .page-header h1,
-.page-hero h1 { font-size: clamp(26px, 3vw, 38px); font-weight: 800; letter-spacing: -.02em; margin: 0; }
+.page-hero h1 { font-size: clamp(26px, 3vw, 38px); font-weight: 700; letter-spacing: -.02em; margin: 0; }
 .page-header .subtitle,
 .page-hero .subtitle { color: var(--md-on-surface-variant); font-size: 15px; margin-top: 8px; line-height: 1.6; max-width: 70ch; }
 .page-eyebrow { margin: 0 0 8px; color: var(--md-primary); font: 800 12px/1 ui-monospace, monospace; letter-spacing: .18em; }
@@ -1128,5 +1167,5 @@ body > :not(#app):not(script):not(style):not(link)
 
 /* Which build is this? A release shows its tag quietly; a local build shows its
    commit in a muted colour so nobody mistakes it for a version someone shipped. */
-.build-badge{margin-left:8px;padding:2px 8px;border-radius:999px;font-family:var(--code-font,ui-monospace,monospace);font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--md-on-surface-variant);background:var(--md-surface-container-high);vertical-align:middle;white-space:nowrap}
+.build-badge{margin-left:8px;padding:2px 8px;border-radius:999px;font-family:var(--code-font,ui-monospace,monospace);font-size:11px;font-weight: 500;letter-spacing:.02em;color:var(--md-on-surface-variant);background:var(--md-surface-container-high);vertical-align:middle;white-space:nowrap}
 .build-badge.commit{color:var(--md-primary);background:color-mix(in srgb,var(--md-primary) 12%,transparent)}

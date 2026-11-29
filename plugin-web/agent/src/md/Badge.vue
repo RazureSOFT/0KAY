@@ -77,7 +77,7 @@ const showText = computed(() => props.size === 'large' && props.value !== undefi
   block-size: 16px;
   min-inline-size: 16px;
   padding-inline: 5px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .md-badge--error {

@@ -45,3 +45,14 @@ declare module '*?worker' {
 declare const __0KAY_VUE__: any
 declare const __0KAY_PINIA__: any
 declare const __0KAY_HOST__: any
+// Side-effect CSS imports.
+//
+// `AgentsPage.vue` imports its global (un-scoped) sheet from the script rather than
+// declaring it as a second `<style src>` block; an un-scoped block makes Vue emit
+// `&src=true` and resolve `descriptor.styles[1]` through a process-local cache, which
+// throws when that entry is absent. The import needs a declaration or `vue-tsc` reports
+// TS2882 for it.
+declare module '*.css' {
+  const css: string
+  export default css
+}

@@ -182,13 +182,13 @@ function remember(): void {
 .library-lead { margin: 0; }
 .library-workspace { display: flex; gap: 8px; align-items: center; }
 .library-workspace .input { flex: 1; min-width: 0; }
-.library-error { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: color-mix(in srgb, var(--md-error, #ba1a1a) 12%, transparent); color: var(--md-error, #ba1a1a); }
-.library-notice { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 13px; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+.library-error { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--md-error, #ba1a1a) 12%, transparent); color: var(--md-error, #ba1a1a); }
+.library-notice { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
 .library-empty { margin: 0; padding: 16px; border-radius: 12px; background: var(--md-surface-container-low); font-size: 13px; color: var(--md-on-surface-variant); }
 .library-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .library-rule { padding: 10px 12px; border-radius: 12px; background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); display: flex; flex-direction: column; gap: 5px; }
 .library-rule-head { display: flex; align-items: center; gap: 8px; }
-.library-source { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+.library-source { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
 .library-source.correction { background: color-mix(in srgb, var(--md-primary) 12%, transparent); color: var(--md-primary); }
 .library-hits { font-size: 11.5px; color: var(--md-on-surface-variant); }
 .library-rule-head .btn { margin-left: auto; }

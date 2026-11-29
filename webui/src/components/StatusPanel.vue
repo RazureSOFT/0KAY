@@ -176,7 +176,7 @@ const moodMood = computed(() => lifeStore.emotionMood)
 
 .panel-header h2 {
   font-size: var(--font-size-md);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--neutral-gray-70);
 }
 
@@ -210,7 +210,7 @@ const moodMood = computed(() => lifeStore.emotionMood)
 
 .section-title {
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--neutral-gray-50);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -231,7 +231,7 @@ const moodMood = computed(() => lifeStore.emotionMood)
 
 .mood-label {
   font-size: var(--font-size-md);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .emotion-bars {

@@ -111,8 +111,8 @@ function toggleMode(): void {
 .login-input:focus{outline:none;border-color:var(--md-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--md-primary) 14%,transparent)}
 .login-error{margin:0;font-size:12.5px;color:var(--md-error,#b3261e)}
 .login-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
-.login-primary{height:40px;padding:0 20px;border:0;border-radius:999px;background:var(--md-primary);color:var(--md-on-primary);font-weight:650}
+.login-primary{height:40px;padding:0 20px;border:0;border-radius:999px;background:var(--md-primary);color:var(--md-on-primary);font-weight: 500}
 .login-primary:disabled{opacity:.5}
-.login-secondary{height:40px;padding:0 14px;border:1px solid var(--md-outline-variant);border-radius:999px;background:transparent;color:var(--md-on-surface-variant);font-weight:600}
+.login-secondary{height:40px;padding:0 14px;border:1px solid var(--md-outline-variant);border-radius:999px;background:transparent;color:var(--md-on-surface-variant);font-weight: 500}
 .auth-mark{width:40px;height:40px;border-radius:12px;background:var(--md-primary)}
 </style>

@@ -133,17 +133,17 @@ const dateTimeStr = computed(() => {
   display: inline-flex; align-items: center; gap: 5px;
   height: 24px; padding: 0 10px; border-radius: 999px;
   background: var(--md-primary-container, #e8e0ff); color: var(--md-on-primary-container, #21005d);
-  font-size: 11.5px; font-weight: 650;
+  font-size: 11.5px; font-weight: 500;
 }
 .media-chip svg { flex: none; }
 .selfie { margin: 0 0 6px; }
 .selfie-img {
   display: block; max-width: 260px; max-height: 320px;
-  border-radius: 14px; border: 1px solid var(--md-outline-variant);
+  border-radius: 16px; border: 1px solid var(--md-outline-variant);
 }
 .selfie-pending {
   display: inline-flex; align-items: center; gap: 8px;
-  min-width: 200px; padding: 14px 16px; border-radius: 14px;
+  min-width: 200px; padding: 14px 16px; border-radius: 16px;
   border: 1px dashed var(--md-outline-variant);
   color: var(--md-on-surface-variant); font-size: 12px;
 }
@@ -261,7 +261,7 @@ const dateTimeStr = computed(() => {
   border-bottom-left-radius: var(--radius-sm);
   box-shadow: var(--shadow-2);
 }
-.think-panel{margin-top:6px;border:1px solid var(--md-outline-variant);border-radius:10px;background:var(--md-surface-container-low)}.think-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:transparent;padding:7px 10px;color:var(--md-on-surface-variant);font:600 12px/1.2 monospace;letter-spacing:.06em;cursor:pointer}.think-body{padding:0 10px 9px;color:var(--md-on-surface-variant);font-size:12px;line-height:1.45}.think-body p{margin:4px 0}.think-body b{color:var(--md-on-surface)}
+.think-panel{margin-top:6px;border:1px solid var(--md-outline-variant);border-radius: 12px;background:var(--md-surface-container-low)}.think-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:transparent;padding:7px 10px;color:var(--md-on-surface-variant);font:600 12px/1.2 monospace;letter-spacing:.06em;cursor:pointer}.think-body{padding:0 10px 9px;color:var(--md-on-surface-variant);font-size:12px;line-height:1.45}.think-body p{margin:4px 0}.think-body b{color:var(--md-on-surface)}
 .think-summary{margin:6px 0;color:var(--md-on-surface);line-height:1.55}
 .think-raw{margin:6px 0;white-space:pre-wrap;max-height:420px;overflow:auto;color:var(--md-on-surface);font:12px/1.5 monospace}
 

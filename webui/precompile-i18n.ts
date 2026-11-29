@@ -48,6 +48,14 @@ export function precompileI18nMessages() {
     load(id: string) {
       if (!id.startsWith(VIRTUAL_PREFIX)) return null
       const file = id.slice(VIRTUAL_PREFIX.length) + '.json'
+      // Declare the json file as a dependency of this virtual module.
+      //
+      // Without it the dev server has no reason to think `en.json` affects the
+      // module: the id never changes, so an edit leaves the old transform in the
+      // cache and the browser keeps rendering `contextMenu.copy` for a key that is
+      // plainly in the file. It only looked like a missing string, which sends the
+      // reader to the wrong place entirely. This is dev-only — a build starts cold.
+      this.addWatchFile(file)
       let messages: unknown
       try {
         messages = JSON.parse(readFileSync(file, 'utf8'))
@@ -116,6 +124,31 @@ export function precompileI18nMessages() {
       }
 
       return { code: `export default ${emit(compiled, 0)}\n`, map: null }
+    },
+
+    /**
+     * Re-load a locale module when its JSON changes.
+     *
+     * `addWatchFile` in `load` only watches the file — it does not invalidate the
+     * module. Inspecting that difference is the whole reason this hook exists: the
+     * virtual id is derived from the path and never changes, so Vite kept serving
+     * `transformResult` from before the edit. The symptom is a *new* string
+     * rendering as its own key while every pre-existing string works, which reads
+     * as "the key was not added" and sends you looking in the wrong file.
+     *
+     * Implemented as a full reload rather than HMR: the message table is read once
+     * at boot by `i18n.ts`, so swapping the module in place would update a table
+     * nothing is looking at.
+     */
+    handleHotUpdate(ctx) {
+      const file = path.resolve(ctx.file)
+      if (!file.endsWith('.json') || !file.includes(`${path.sep}locales${path.sep}`)) return
+      const id = VIRTUAL_PREFIX + file.replace(/\.json$/, '')
+      const modules = ctx.server.moduleGraph.getModulesByFile(id)
+      if (!modules || !modules.size) return
+      for (const mod of modules) ctx.server.moduleGraph.invalidateModule(mod)
+      ctx.server.ws.send({ type: 'full-reload' })
+      return []
     },
   }
 }

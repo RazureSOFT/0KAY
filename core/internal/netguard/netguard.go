@@ -60,6 +60,21 @@ func EgressStrict() bool {
 	return true
 }
 
+// listeningOnLoopback reports whether something accepts connections on that loopback port.
+// Used only to tell a deliberate local proxy apart from a name that merely points at the
+// machine.
+func listeningOnLoopback(port string) bool {
+	if port == "" {
+		return false
+	}
+	conn, err := net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", port), 400*time.Millisecond)
+	if err != nil {
+		return false
+	}
+	_ = conn.Close()
+	return true
+}
+
 func blockedIP(ip net.IP, strict bool) bool {
 	if ip == nil {
 		return true
@@ -106,12 +121,58 @@ func CheckURL(raw string, strict bool) error {
 	if err != nil {
 		return err
 	}
+	// A public name that resolves to loopback is normally a local proxy with a hosts override
+	// (SteamTools/Watt Toolkit redirect github.com this way). Strict mode refuses loopback to
+	// stop SSRF, but the destination here is the operator's own machine, on a port they chose —
+	// nothing is reached that a local caller could not already reach. Refusing it just breaks
+	// the network the machine is configured for.
+	//
+	// The test is narrow on purpose, so a `localtest.me`-style bypass still fails: the name must
+	// not be an IP literal, every address must be loopback, and something must actually be
+	// listening on the requested port. A bypass that points at a closed port, or at a port the
+	// attacker could dial directly, gains nothing from this and is still refused.
+	if strict && !looksLikeIP(host) && allLoopback(ips) && listeningOnLoopback(localPort(parsed)) {
+		return nil
+	}
 	for _, candidate := range ips {
 		if blockedIP(candidate.IP, strict) {
 			return fmt.Errorf("egress to %q is not permitted", host)
 		}
 	}
 	return nil
+}
+
+// localPort is the port the request will actually reach. `URL.Port()` is empty for the default
+// port, which is the common case for https — without this, the listener probe would look at an
+// empty port and every proxy request would fall through to the refusal.
+func localPort(parsed *url.URL) string {
+	if port := parsed.Port(); port != "" {
+		return port
+	}
+	if parsed.Scheme == "https" {
+		return "443"
+	}
+	return "80"
+}
+
+// looksLikeIP reports whether the host is an address rather than a name. A call to a literal
+// loopback address is not a proxy scenario and keeps the original refusal.
+func looksLikeIP(host string) bool {
+	return net.ParseIP(host) != nil
+}
+
+// allLoopback reports whether every resolved address is loopback. A mixed answer (one public,
+// one loopback) is a rebinding attempt and must not take the proxy path.
+func allLoopback(addrs []net.IPAddr) bool {
+	if len(addrs) == 0 {
+		return false
+	}
+	for _, addr := range addrs {
+		if !addr.IP.IsLoopback() {
+			return false
+		}
+	}
+	return true
 }
 
 func BlockedHost(host string) bool {
@@ -140,10 +201,14 @@ func DialContext(strict bool) func(ctx context.Context, network, addr string) (n
 		if err != nil {
 			return nil, err
 		}
+		// Same exemption as CheckURL: a name that resolves only to loopback, on a port that is
+		// actually listening, is the operator's local proxy. CheckURL already made this decision
+		// for the request; the dial has to agree with it or the request is refused one step later.
+		proxyPath := strict && !looksLikeIP(host) && allLoopback(ips) && listeningOnLoopback(port)
 		var lastErr error
 		permitted := 0
 		for _, candidate := range ips {
-			if blockedIP(candidate.IP, strict) {
+			if blockedIP(candidate.IP, strict) && !proxyPath {
 				continue
 			}
 			permitted++

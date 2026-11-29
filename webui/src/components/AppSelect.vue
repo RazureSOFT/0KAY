@@ -115,14 +115,14 @@ onUnmounted(()=>{document.removeEventListener('pointerdown',outside,true);window
 .app-select-menu.opens-up{transform-origin:bottom}
 .app-select-option{
  display:flex;justify-content:space-between;align-items:center;gap:12px;
- min-height:46px;padding:0 14px;border-radius:14px;cursor:pointer;
+ min-height:46px;padding:0 14px;border-radius: 16px;cursor:pointer;
  overflow-wrap:anywhere;line-height:1.4;color:var(--md-on-surface);
  transition:background-color var(--duration-short) var(--ease-out),border-radius var(--duration-medium) var(--ease-out),color var(--duration-short) var(--ease-out);
 }
 .app-select-option>span{min-width:0}
 .app-select-check{flex-shrink:0;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;color:var(--md-primary)}
 .app-select-option.highlighted{background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}
-.app-select-option.selected{background:var(--md-primary-container);color:var(--md-on-primary-container);font-weight:650}
+.app-select-option.selected{background:var(--md-primary-container);color:var(--md-on-primary-container);font-weight: 500}
 .app-select-option.selected .app-select-check{background:var(--md-primary);color:var(--md-on-primary)}
 .app-select-option.selected.highlighted{background:color-mix(in srgb,var(--md-primary-container) 88%,var(--md-primary) 12%)}
 .app-select-option.disabled{opacity:.4;cursor:not-allowed}

@@ -181,7 +181,10 @@ func (s *CoreServiceServer) ManageAgentSession(id, action string) error {
 	}
 	for _, task := range s.tasks {
 		if task.SessionID == id && (task.Kind == "agent" || task.Kind == "compact") && (task.State == "running" || task.State == "pending") {
-			return fmt.Errorf("stop the active task before changing this session")
+			// The condition is a real guard — deleting a session mid-task would orphan a running
+			// loop — but the old message named the blocker without saying what to do about it,
+			// and reached the composer as a bare JSON blob. Name the task and the next step.
+			return fmt.Errorf("this session still has a running task (%s); stop it first, then archive or delete", task.TaskID)
 		}
 	}
 	switch action {

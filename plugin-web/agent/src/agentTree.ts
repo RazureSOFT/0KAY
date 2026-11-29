@@ -92,3 +92,27 @@ export function focusChain<T extends AgentStepRow>(rows: T[], target: T): T[] {
   }
   return chain
 }
+
+/**
+ * Lane colours for the agents in one conversation.
+ *
+ * Six fixed hues, assigned in the order the sub-agents appear, so a worker keeps its colour
+ * across re-renders and a reader can follow one agent's steps down the transcript without
+ * labels on every row. Assignment is by first appearance rather than by id hash: two workers
+ * can never collide on the same hue while six or fewer exist, which is the case a transcript
+ * is readable in at all.
+ *
+ * The main agent is deliberately absent — it is the page's own voice and stays unmarked.
+ */
+export const LANE_COLORS = ['sky', 'violet', 'teal', 'pink', 'orange', 'green'] as const
+export type LaneColor = (typeof LANE_COLORS)[number]
+
+export function laneColors<T extends AgentStepRow>(rows: T[]): Map<string, LaneColor> {
+  const out = new Map<string, LaneColor>()
+  for (const row of rows) {
+    if ((row.kind || '') !== 'subagent') continue
+    if (out.has(row.task_id)) continue
+    out.set(row.task_id, LANE_COLORS[out.size % LANE_COLORS.length])
+  }
+  return out
+}

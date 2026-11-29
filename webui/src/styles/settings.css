@@ -31,7 +31,7 @@
 }
 .settings-page .page-header h1 {
   font-size: clamp(26px, 3vw, 38px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
@@ -48,7 +48,7 @@
   min-height: 52px;
   padding-inline: 30px;
   border-radius: 999px;
-  font-weight: 750;
+  font-weight: 700;
   font-size: 15px;
   box-shadow: 0 8px 22px color-mix(in srgb, var(--md-primary) 30%, transparent);
 }
@@ -146,7 +146,7 @@
 }
 #app .settings-page .nav-item.active {
   color: var(--md-on-primary-container);
-  font-weight: 800;
+  font-weight: 700;
 }
 #app .settings-page .nav-item.active .nav-indicator {
   opacity: 1;
@@ -183,7 +183,7 @@
 }
 .content-card h2 {
   font-size: clamp(20px, 2.1vw, 26px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.015em;
   margin-bottom: 8px;
 }
@@ -200,7 +200,7 @@
 .field label {
   display: block;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--md-on-surface-variant);
@@ -284,7 +284,7 @@
   display: block;
   margin-bottom: 6px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--md-on-surface-variant);
@@ -308,7 +308,7 @@
   border-radius: 22px;
   background: var(--md-surface-container-lowest);
   cursor: pointer;
-  font-weight: 650;
+  font-weight: 500;
   transition: background-color var(--duration-medium) var(--ease-out), border-color var(--duration-medium) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out), transform var(--duration-short) var(--ease-out);
 }
 #app .settings-page .toggle-label:hover {
@@ -346,7 +346,7 @@
   color: transparent;
   border-radius: 50%;
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   transform: translateY(-50%) translateX(0) scale(1);
   transition: transform var(--duration-medium) var(--ease-spring-soft), background-color var(--duration-medium) var(--ease-out), color var(--duration-medium) var(--ease-out);
@@ -394,7 +394,7 @@
   padding: 14px 16px;
   background: var(--md-error-container);
   color: var(--md-on-error-container, var(--md-on-error-container));
-  border-radius: 18px;
+  border-radius: 20px;
   font-size: 13px;
 }
 
@@ -452,13 +452,13 @@
 .provider-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .provider-logo {
   width: 40px; height: 40px; object-fit: contain; flex-shrink: 0;
-  background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant); border-radius: 14px; padding: 5px;
+  background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant); border-radius: 16px; padding: 5px;
 }
 .provider-logo-fallback {
   display: inline-flex; align-items: center; justify-content: center;
   width: 40px; height: 40px; font-size: 18px; flex-shrink: 0;
   background: var(--md-secondary-container); color: var(--md-on-secondary-container);
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .provider-identity-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .provider-title { font-size: 15px; font-weight: 700; color: var(--md-on-surface); }
@@ -473,7 +473,7 @@
 
 .model-chip-card {
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
-  border-radius: 18px;
+  border-radius: 20px;
   background: var(--md-surface-container-low);
   padding: 14px 16px;
 }
@@ -481,12 +481,12 @@
 .model-chip-card-title { font-size: 13px; font-weight: 700; color: var(--md-on-surface); }
 .model-chip-card-hint { font-size: 12px; color: var(--md-on-surface-variant); }
 .model-chip-card .model-toggle-list { margin-bottom: 0; }
-.model-toggle-default { color: var(--md-warning); font-size: 12px; font-weight: 600; }
+.model-toggle-default { color: var(--md-warning); font-size: 12px; font-weight: 500; }
 .fetch-note { margin-top: 4px; }
 
 .provider-row {
   display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
-  padding: 16px; border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent); border-radius: 18px;
+  padding: 16px; border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent); border-radius: 20px;
   background: var(--md-surface-container-lowest);
 }
 .provider-row.selected { border-color: var(--md-primary); background: var(--md-primary-container); }
@@ -505,7 +505,7 @@
 
 .model-list {
   max-height: 300px; overflow-y: auto;
-  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent); border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent); border-radius: 20px;
   background: var(--md-surface-container-lowest); margin-bottom: var(--space-lg);
 }
 .model-item {
@@ -528,7 +528,21 @@
   min-height: 42px; padding: 0 24px; border: none; border-radius: 999px;
   background: transparent; color: var(--md-on-surface-variant);
   font-weight: 700; cursor: pointer;
+  position: relative;
   transition: background-color var(--duration-medium) var(--ease-out), color var(--duration-medium) var(--ease-out), border-radius var(--duration-medium) var(--ease-out);
+}
+/*
+ * Material asks for a 48dp touch target, and these segments are 42dp tall. The visual box stays
+ * 42dp: a pseudo-element extends the hit area to 48 without changing what is drawn, which is the
+ * approach the spec describes (`Modifier.minimumInteractiveComponentSize` reserves space for the
+ * target without resizing the component). Padding the button to 48dp instead would make the
+ * segmented control look loose for no visual gain.
+ */
+.seg::after {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
+  min-height: 48px;
 }
 .seg:hover:not(.active) { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
 .seg.active { background: var(--md-primary); color: var(--md-on-primary); box-shadow: var(--shadow-1); }
@@ -561,7 +575,7 @@
   display: grid; place-items: center;
   position: absolute; top: 50%; left: 3px; width: 16px; height: 16px;
   background: var(--md-outline); color: transparent; border-radius: 50%;
-  font-size: 11px; font-weight: 900; line-height: 1;
+  font-size: 11px; font-weight: 700; line-height: 1;
   transform: translateY(-50%) translateX(0);
   transition: transform var(--duration-medium) var(--ease-spring-soft), background-color var(--duration-medium) var(--ease-out), color var(--duration-medium) var(--ease-out);
 }
@@ -650,7 +664,7 @@
   background: var(--md-secondary-container);
   color: var(--md-on-secondary-container);
 }
-#app .settings-page .provider-title { font-size: 16px; font-weight: 750; letter-spacing: -0.01em; }
+#app .settings-page .provider-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
 #app .settings-page .provider-url {
   display: inline-block;
   align-self: flex-start;
@@ -677,7 +691,7 @@
   padding: 0 16px;
   border-radius: 999px;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
 }
 #app .settings-page .provider-card-actions .btn-tonal {
   background: var(--md-secondary-container);
@@ -718,7 +732,7 @@
   border-top: 1px solid color-mix(in srgb, var(--md-outline-variant) 50%, transparent);
   box-shadow: var(--shadow-1);
 }
-#app .settings-page .provider-runtime h3 { font-size: 16px; font-weight: 750; margin-bottom: 6px; }
+#app .settings-page .provider-runtime h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
 
 /* Declarative plugin settings: responsive field grid + model pickers.
    `min(300px, 100%)` matters: with a bare 300px the track refuses to shrink
@@ -789,8 +803,8 @@
 
 /* Save result: success and failure were both a neutral grey line before;
    failure must look like one. */
-.msg-success { color: var(--md-success); font-weight: 600; }
-.msg-error { color: var(--md-error); font-weight: 650; }
+.msg-success { color: var(--md-success); font-weight: 500; }
+.msg-error { color: var(--md-error); font-weight: 500; }
 .tab-unknown { color: var(--md-on-surface-variant); }
 
 /* ---------- Compact button variants (declared once, for every settings panel) ----------

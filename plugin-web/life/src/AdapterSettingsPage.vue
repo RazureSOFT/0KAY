@@ -222,7 +222,7 @@ if (typeof document !== 'undefined' && !document.getElementById(STYLE_ID)) {
   el.id = STYLE_ID
   el.textContent = lifeKitCss('lsp') + `
 .lsp .adapter-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.lsp .adapter-row strong{font-size:15px;font-weight:750;overflow-wrap:anywhere}
+.lsp .adapter-row strong{font-size:15px;font-weight: 700;overflow-wrap:anywhere}
 .lsp .adapter-row .meta{flex:1 1 100%}
 .lsp .adapter-actions{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}
 .lsp .rule-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}

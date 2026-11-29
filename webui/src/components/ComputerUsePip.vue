@@ -263,7 +263,7 @@ onUnmounted(() => {
 .cu-title {
   flex: 1;
   font-size: 12.5px;
-  font-weight: 650;
+  font-weight: 500;
   letter-spacing: 0.2px;
   white-space: nowrap;
   overflow: hidden;

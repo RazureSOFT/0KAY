@@ -26,23 +26,42 @@ type Result struct {
 	Venue   string   `json:"venue,omitempty"`
 }
 
-var Engines = []string{"cnbing", "bing", "so360", "duckduckgo"}
+// Engines are the HTML scrapers, tried first: they answer an open-ended query best.
+//
+// The API sources after them are not a fallback — they run in the same pass. They cover the
+// ground a general engine is worst at: a technical discussion (hn), an answered programming
+// question (stackoverflow) and a proper noun with an encyclopedia entry (wikipedia). Every one
+// of them returns a documented JSON shape, so unlike the scrapers they do not silently go to
+// zero when a site changes its markup.
+var Engines = []string{"cnbing", "bing", "so360", "duckduckgo", "hn", "stackoverflow", "wikipedia"}
 
 const (
 	userAgent  = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 	maxResults = 50
 )
 
-var client = &http.Client{Timeout: 6 * time.Second}
+// A single engine must be able to finish inside the overall budget, or a slow one spends the
+// whole window and the caller gets an empty answer that looks like "the web has nothing".
+//
+// 4s, not 6s: the budget is 7s, and an engine that cannot finish a handshake in 4 is not going
+// to answer. Every source is additive, so cutting a slow one off early costs nothing — the
+// fast ones have already answered, and their rows are what the caller sees.
+var client = &http.Client{Timeout: 4 * time.Second}
 
-const overallBudget = 5 * time.Second
+// Longer than one engine's timeout, so an engine that answers at the limit still lands inside
+// the window instead of being cut off by the timer.
+const overallBudget = 7 * time.Second
 
 var (
 	breakerMu    sync.Mutex
 	breakerUntil = map[string]time.Time{}
 )
 
-const breakerCooldown = 90 * time.Second
+// Long enough to stop hammering an engine that is down, short enough that a user retrying a
+// search does not get a frozen engine back. At 90s the same query asked twice a minute apart
+// returned a different result set, which looked like an inconsistent search rather than a
+// breaker.
+const breakerCooldown = 30 * time.Second
 
 func engineSkipped(name string) bool {
 	breakerMu.Lock()
@@ -264,6 +283,12 @@ func runEngine(ctx context.Context, name, query string, limit int) ([]Result, er
 		return fetch360(ctx, query, limit)
 	case "bing":
 		return fetchBing(ctx, query, limit, false)
+	case "hn":
+		return fetchHackerNews(ctx, query, limit)
+	case "stackoverflow":
+		return fetchStackExchange(ctx, query, limit)
+	case "wikipedia":
+		return fetchWikipedia(ctx, query, limit)
 	default:
 		return fetchBing(ctx, query, limit, true)
 	}

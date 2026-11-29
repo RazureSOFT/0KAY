@@ -16,6 +16,14 @@ import { resolve } from 'node:path'
 const here = resolve(__dirname, '..')
 const page = readFileSync(resolve(here, 'src/AgentsPage.vue'), 'utf8')
   + readFileSync(resolve(here, 'src/composables/useTaskDetail.ts'), 'utf8')
+  // The model picker is mounted outside this file and carries its own labels; a key it
+  // asked for and nobody declared would render as the key itself in the dropdown.
+  + readFileSync(resolve(here, 'src/ModelThinkingPicker.vue'), 'utf8')
+  // Same for the session row's action menu: its labels moved out of the page when the
+  // native `<select>` was replaced, and a key declared only in the old markup's place
+  // would leave the menu rendering raw identifiers.
+  + readFileSync(resolve(here, 'src/SessionRowActions.vue'), 'utf8')
+
 const xml = readFileSync(resolve(here, 'strings/values/strings.xml'), 'utf8')
 
 const declared = new Set([...xml.matchAll(/name="([^"]+)"/g)].map((m) => m[1]))

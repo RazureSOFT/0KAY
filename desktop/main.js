@@ -339,6 +339,16 @@ function createMainWindow() {
     }
   };
   mainWindow.webContents.on('did-finish-load', injectTitlebar);
+  // Electron raises its own `context-menu` for a right-click, and it is a *main
+  // process* event: the page's `preventDefault()` does not reach it. Without this
+  // the app's own menu and Chromium's (Reload / Save page as… / Print… / Inspect)
+  // would both appear, stacked. Suppressing it here leaves the page's menu as the
+  // only one — which is the point of drawing our own.
+  //
+  // If the page has not mounted (a load failure, or before the bundle runs) there
+  // is then no menu at all. That is the intended trade: an app that shows browser
+  // chrome on failure has told the user something untrue about what it is.
+  mainWindow.webContents.on('context-menu', (event) => event.preventDefault());
   // The page can also be re-rendered or navigated inside the SPA; the bar is
   // fixed-position so it survives, but a full load recreates it.
   mainWindow.on('maximize', () => mainWindow?.webContents.send('0kay:maximized', true));

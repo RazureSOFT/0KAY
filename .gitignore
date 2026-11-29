@@ -171,6 +171,37 @@ life/life-review-report.md
 # The VSCodium-based editor is its own repo, like agent/ and 0kay-ide/.
 /0kay-code/
 
+# Marketing site build (51 MB of screenshots and assets). It is generated from
+# the page plan and published elsewhere, so it is not part of this tree.
+/site/
+
+# Audit and plan reports written for a single session.
+#
+# The pattern is deliberately *not* `*.md`: this repository tracks 47 real
+# documents under docs/, skills/ and the per-module READMEs, and a blanket glob
+# would make it impossible to add a new one — the failure looks like "the file is
+# in the tree but git says untracked forever". These are scoped to the root and
+# to docs/ instead, and match the ALL-CAPS-TOPIC-DATE shape the reports actually
+# use.
+/*-AUDIT*.md
+/*-PLAN*.md
+/*-EXPRESSIVE*.md
+/docs/*-AUDIT*.md
+/docs/*-PLAN*.md
+# Local dev server log from plugin-web/agent.
+/plugin-web/agent/.dev.log
+
+# Local-only buf generation config. The tracked `buf.gen.yaml` pulls its
+# generators from buf.build; this variant uses protoc-gen-* from PATH for
+# machines that cannot reach it. Environment-specific, not project config.
+/buf.gen.local.yaml
+
+# A manual probe that checks this machine's resolver and its listening ports, to
+# see the loopback-proxy exemption behave. It is not an assertion about the wider
+# internet, so it belongs on the machine it was written on: on CI it would either
+# fail or pass for reasons unrelated to the code.
+/core/internal/netguard/probe_live_test.go
+
 # Core mints its own device token on first start; it is a credential.
 /core/data/device-token
 

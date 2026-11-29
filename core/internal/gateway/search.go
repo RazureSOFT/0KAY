@@ -139,3 +139,7 @@ func (g *Gateway) handlePapersSearch(w http.ResponseWriter, r *http.Request) {
 func (g *Gateway) handleApiDocsSearch(w http.ResponseWriter, r *http.Request) {
 	g.handleSpecializedSearch(w, r, search.ApiDocs)
 }
+
+func (g *Gateway) handlePackagesSearch(w http.ResponseWriter, r *http.Request) {
+	g.handleSpecializedSearch(w, r, search.PackageSearch)
+}

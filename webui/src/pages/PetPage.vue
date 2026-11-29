@@ -339,7 +339,7 @@ onUnmounted(() => {
 .dialog {
   max-height: 42vh; overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: 6px;
-  padding: 10px 12px; border-radius: 14px;
+  padding: 10px 12px; border-radius: 16px;
   background: #0b1118d9; backdrop-filter: blur(12px);
   box-shadow: 0 10px 30px #0000004d, inset 0 1px 0 #ffffff14;
   color: #e8eef7;

@@ -80,7 +80,7 @@ const cancelLabel = computed(() => confirmState.value?.options.cancelLabel || t(
   width: 52px;
   height: 52px;
   flex-shrink: 0;
-  border-radius: 14px;
+  border-radius: 16px;
   object-fit: cover;
   background: var(--md-surface-container, #f3edf7);
 }
@@ -90,7 +90,7 @@ const cancelLabel = computed(() => confirmState.value?.options.cancelLabel || t(
 .confirm-dialog h2 {
   margin: 0 0 10px;
   font-size: 22px;
-  font-weight: 650;
+  font-weight: 500;
 }
 .confirm-headtext h2 {
   margin-bottom: 2px;
@@ -144,7 +144,7 @@ const cancelLabel = computed(() => confirmState.value?.options.cancelLabel || t(
   border-radius: 999px;
   padding: 12px 22px;
   font: inherit;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   background: var(--md-secondary-container, #e7e0ec);
   color: var(--md-on-secondary-container, #1d1b20);

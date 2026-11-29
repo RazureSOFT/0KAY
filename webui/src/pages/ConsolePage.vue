@@ -509,7 +509,7 @@ onBeforeUnmount(() => {
   color: var(--md-on-surface-variant);
   font: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast);
 }
@@ -560,7 +560,7 @@ onBeforeUnmount(() => {
 
 .field-label {
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--md-on-surface-variant);
@@ -601,7 +601,7 @@ onBeforeUnmount(() => {
   color: var(--md-on-surface);
   font: inherit;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: background var(--transition-fast);
 }
@@ -626,7 +626,7 @@ onBeforeUnmount(() => {
   gap: 6px;
   min-height: 34px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--md-on-surface-variant);
   white-space: nowrap;
 }

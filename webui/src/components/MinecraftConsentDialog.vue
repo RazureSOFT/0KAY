@@ -122,7 +122,7 @@ onUnmounted(() => {
 .mc-consent-body p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--md-on-surface-variant); overflow-wrap: anywhere; }
 .mc-consent-dialog footer { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; }
 .mc-consent-dialog footer button {
-  border: 0; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 600; cursor: pointer;
+  border: 0; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 500; cursor: pointer;
   background: var(--md-secondary-container); color: var(--md-on-secondary-container);
 }
 .mc-consent-dialog footer button.primary { background: var(--md-primary); color: var(--md-on-primary); }

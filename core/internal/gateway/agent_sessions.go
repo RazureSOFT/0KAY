@@ -442,6 +442,97 @@ func (g *Gateway) steerForward(w http.ResponseWriter, r *http.Request, taskID, t
 	writeErr(w, http.StatusServiceUnavailable, "unavailable", "no healthy executor to deliver the message")
 }
 
+// handleTaskIntent rewrites the intent ledger of one turn.
+//
+// The ledger is the agent's own record of what the user asked for, and the gate
+// derives the completion rate from it. Letting a person edit it is the one
+// exception to "only the agent writes here": a row the reviewer invented, or a
+// description that names the wrong thing, would otherwise be counted against the
+// turn for good, and the only way out would be to run the task again.
+//
+// The rate is not accepted from the caller — the agent recomputes it from the
+// rows it is handed, so an edit cannot buy a percentage the rows do not support.
+func (g *Gateway) handleTaskIntent(w http.ResponseWriter, r *http.Request) {
+	if !allowMethod(w, r, http.MethodPost) {
+		return
+	}
+	taskID := r.PathValue("task_id")
+	if taskID == "" {
+		badRequest(w, "task_id required")
+		return
+	}
+	var body struct {
+		TaskID     string           `json:"task_id"`
+		SessionID  string           `json:"session_id"`
+		Approach   *string          `json:"approach"`
+		Intents    []map[string]any `json:"intents"`
+		ExecutorID string           `json:"executor_id"`
+	}
+	if !decodeBody(w, r, &body, maxTaskBody) {
+		return
+	}
+	// A missing list is a malformed request, not a lifecycle fact about the turn.
+	// Answering it with the executor's "not running here" would send the panel
+	// looking for a finished task when the real problem is the body; an empty
+	// list is legitimate (it clears the ledger).
+	if body.Intents == nil {
+		badRequest(w, "intents must be an array")
+		return
+	}
+	args := map[string]any{"task_id": taskID, "session_id": body.SessionID, "intents": body.Intents}
+	// Only forward `approach` when the caller sent it: an absent field means "leave
+	// the plan line alone", an empty string means "clear it", and a plain string
+	// cannot tell those two apart.
+	if body.Approach != nil {
+		args["approach"] = *body.Approach
+	}
+	payload, err := json.Marshal(args)
+	if err != nil {
+		badRequest(w, "invalid arguments")
+		return
+	}
+	var refusal string
+	for _, agent := range g.registry.GetAgents(true) {
+		if body.ExecutorID != "" && agent.PluginID != body.ExecutorID {
+			continue
+		}
+		conn, dialErr := g.dial(agent.Address)
+		if dialErr != nil {
+			continue
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		result, callErr := agentv1.NewAgentServiceClient(conn).RunDirect(
+			pairing.CallbackContext(ctx, agent.Address),
+			&agentv1.RunDirectRequest{Tool: "intent_edit", Args: string(payload)},
+		)
+		cancel()
+		if callErr != nil {
+			continue
+		}
+		if !result.Success {
+			// "Not running on this executor" is executor-scoped, not a verdict on
+			// the task: with more than one agent process the turn lives on exactly
+			// one of them, so keep looking. Only the last refusal is reported.
+			refusal = result.Error
+			continue
+		}
+		var reply map[string]any
+		_ = json.Unmarshal([]byte(result.Result), &reply)
+		if reply == nil {
+			reply = map[string]any{}
+		}
+		reply["ok"] = true
+		reply["executor_id"] = agent.PluginID
+		writeJSON(w, http.StatusOK, reply)
+		return
+	}
+	if refusal == "" {
+		writeErr(w, http.StatusServiceUnavailable, "unavailable", "no healthy executor holds the ledger for this turn")
+		return
+	}
+	writeErr(w, http.StatusConflict, "conflict", refusal)
+}
+
 func (g *Gateway) handleAgentSessionsFork(w http.ResponseWriter, r *http.Request) {
 	if !allowMethod(w, r, http.MethodPost) {
 		return

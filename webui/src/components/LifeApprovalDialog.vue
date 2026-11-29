@@ -96,12 +96,12 @@ onUnmounted(() => { if (timer) window.clearInterval(timer) })
   display: grid; place-items: center;
   background: var(--md-primary-container); color: var(--md-on-primary-container);
 }
-.la-dialog h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.la-dialog h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
 .la-desc { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--md-on-surface-variant); }
 .la-tool {
   align-self: flex-start; padding: 8px 16px; border-radius: 999px;
   background: var(--md-secondary-container); color: var(--md-on-secondary-container);
-  font-size: 13.5px; font-weight: 750;
+  font-size: 13.5px; font-weight: 700;
 }
 .la-detail {
   margin: 0; max-height: 180px; overflow: auto; padding: 12px 14px; border-radius: 16px;
