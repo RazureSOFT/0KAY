@@ -118,3 +118,62 @@ describe('ToolStepCard', () => {
     expect(style).not.toMatch(/tool-card-head:hover\{background:var\(--md-secondary-container\)/)
   })
 })
+
+/**
+ * A rewritten result, shown as rewritten.
+ *
+ * The transcript records the post-rewrite result, so `data` holds the substitute
+ * the model actually read. Without this block the panel would present a plugin's
+ * paraphrase as the tool's own output, which is the one thing the rewrite
+ * contract exists to prevent.
+ */
+describe('ToolStepCard — a plugin rewrite', () => {
+  const rewrittenStep = {
+    task_id: 't2',
+    kind: 'tool',
+    prompt: 'bash',
+    state: 'done',
+    result: JSON.stringify({
+      success: true,
+      data: { output: 'Summary: tests pass' },
+      rewritten: { by: 'shrinker', raw: 'stdout\nok 1 - alpha\nok 2 - beta' },
+    }),
+    started_at: '2026-12-05T10:00:00+08:00',
+  } as unknown as TaskRow
+
+  const plainStep = {
+    ...rewrittenStep,
+    result: JSON.stringify({ success: true, data: { output: 'plain output' } }),
+  } as unknown as TaskRow
+
+  it('names the plugin and offers the original', () => {
+    const wrapper = mount(ToolStepCard, { props: { step: rewrittenStep } })
+    wrapper.find('.tool-card-head').trigger('click')
+    // The host stub returns the key rather than a translation, so the assertion is
+    // that the badge points at the rewrite label and that `by` reached it — the
+    // rendered name itself lives in the locale file.
+    expect(wrapper.find('.tool-rewrite-badge').exists()).toBe(true)
+    expect(wrapper.find('.tool-rewrite-badge').text()).toBe('agent.tool.rewritten')
+    expect(wrapper.find('.tool-rewrite-toggle').exists()).toBe(true)
+    // Collapsed until asked for: the substitute is the default reading.
+    expect(wrapper.find('.tool-rewrite-raw').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('reveals the tool own words on demand', async () => {
+    const wrapper = mount(ToolStepCard, { props: { step: rewrittenStep } })
+    wrapper.find('.tool-card-head').trigger('click')
+    await wrapper.find('.tool-rewrite-toggle').trigger('click')
+    const raw = wrapper.find('.tool-rewrite-raw')
+    expect(raw.exists()).toBe(true)
+    expect(raw.text()).toContain('ok 1 - alpha')
+    wrapper.unmount()
+  })
+
+  it('shows nothing when the result was not rewritten', () => {
+    const wrapper = mount(ToolStepCard, { props: { step: plainStep } })
+    wrapper.find('.tool-card-head').trigger('click')
+    expect(wrapper.find('.tool-rewrite').exists()).toBe(false)
+    wrapper.unmount()
+  })
+})

@@ -482,6 +482,10 @@
   <string name="tool.read">読み取り</string>
   <string name="tool.research">リサーチ</string>
   <string name="tool.results">件</string>
+  <string name="tool.rewritten">{name} が書き換え</string>
+  <string name="tool.rewrittenHint">モデルが読む前にプラグインがこの出力を置き換えました。ツール自身の原文は以下にあります。</string>
+  <string name="tool.originalOutput">元の出力</string>
+  <string name="tool.showOriginal">原文を表示</string>
   <string name="tool.running">実行中…</string>
   <string name="tool.screenshot">スクリーンショット</string>
   <string name="tool.search">検索</string>

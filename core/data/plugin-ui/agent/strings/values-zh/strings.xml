@@ -482,6 +482,10 @@
   <string name="tool.read">读取</string>
   <string name="tool.research">研究</string>
   <string name="tool.results">条结果</string>
+  <string name="tool.rewritten">由 {name} 改写</string>
+  <string name="tool.rewrittenHint">插件在模型读取前替换了这段输出。工具自己的原文在下方。</string>
+  <string name="tool.originalOutput">原始输出</string>
+  <string name="tool.showOriginal">查看原文</string>
   <string name="tool.running">执行中…</string>
   <string name="tool.screenshot">屏幕截图</string>
   <string name="tool.search">搜索</string>

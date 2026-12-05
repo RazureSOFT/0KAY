@@ -482,6 +482,10 @@
   <string name="tool.read">Read</string>
   <string name="tool.research">Research</string>
   <string name="tool.results">results</string>
+  <string name="tool.rewritten">Rewritten by {name}</string>
+  <string name="tool.rewrittenHint">A plugin replaced this output before the model read it. The tool's own words are below.</string>
+  <string name="tool.originalOutput">Original output</string>
+  <string name="tool.showOriginal">Show original</string>
   <string name="tool.running">Running…</string>
   <string name="tool.screenshot">Screenshot</string>
   <string name="tool.search">Search</string>

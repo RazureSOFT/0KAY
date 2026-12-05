@@ -50,6 +50,23 @@ const inner = computed<any | null>(() => {
   return value
 })
 
+/**
+ * Set when a plugin replaced what the model read.
+ *
+ * The substitute is what `data`/`result` hold, because the transcript records the
+ * post-rewrite result — the model and the panel must not disagree about what a
+ * tool said. The tool's own words therefore have to be shown separately, or the
+ * panel would quietly pass a plugin's paraphrase off as the tool's output.
+ */
+const rewritten = computed<{ by: string; raw: string } | null>(() => {
+  const value = payload.value
+  if (!value || typeof value !== 'object') return null
+  const entry = (value as any).rewritten
+  if (!entry || typeof entry.by !== 'string') return null
+  return { by: entry.by, raw: typeof entry.raw === 'string' ? entry.raw : '' }
+})
+const showOriginal = ref(false)
+
 const screenshot = computed<{ src: string; width?: number; height?: number; path?: string } | null>(() => {
   const d = inner.value
   if (!d || typeof d.base64 !== 'string' || typeof d.mime !== 'string' || !d.mime.startsWith('image/')) return null
@@ -433,6 +450,16 @@ onUnmounted(() => { window.removeEventListener('keydown', onKeydown); if (copyTi
         </button>
         <button type="button" class="tool-copy" :disabled="!step.result" @click="copyResult">{{ copied ? t('agent.tool.copied') : t('agent.tool.copy') }}</button>
       </div>
+      <div v-if="rewritten" class="tool-rewrite">
+        <div class="tool-rewrite-head">
+          <span class="tool-rewrite-badge">{{ t('agent.tool.rewritten', { name: rewritten.by }) }}</span>
+          <button v-if="rewritten.raw" type="button" class="tool-rewrite-toggle" :aria-expanded="showOriginal" @click="showOriginal = !showOriginal">
+            {{ showOriginal ? t('agent.tool.originalOutput') : t('agent.tool.showOriginal') }}
+          </button>
+        </div>
+        <p class="tool-rewrite-hint">{{ t('agent.tool.rewrittenHint') }}</p>
+        <pre v-if="showOriginal && rewritten.raw" class="tool-rewrite-raw">{{ rewritten.raw }}</pre>
+      </div>
       <p v-if="step.state === 'running' && !sections.length && !diffFiles.length && !screenshot" class="muted">{{ t('agent.tool.running') }}</p>
       <figure v-if="screenshot" class="tool-shot">
         <img :src="screenshot.src" :alt="t('agent.tool.screenshot')" />
@@ -555,6 +582,16 @@ button.tool-card-head:hover{background:color-mix(in srgb,var(--md-on-surface) 6%
 .tool-section-text{margin:0;font-size:var(--md-type-label-medium-size);overflow-wrap:anywhere}
 .tool-error{background:var(--md-error-container);color:var(--md-on-error-container);padding:8px 12px;border-radius:var(--md-shape-small);margin:0;font-size:var(--md-type-label-medium-size);overflow-wrap:anywhere}
 .muted{font-size:var(--md-type-label-medium-size);color:var(--md-on-surface-variant);margin:0}
+/* Marked, not accented: a rewrite is a fact to disclose, not a warning to shout. The
+   badge is the only place a plugin's name appears in the transcript, so it has to be
+   readable without competing with the result itself. */
+.tool-rewrite{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--md-outline-variant) 55%,transparent);border-radius:var(--md-shape-small);background:var(--md-surface-container)}
+.tool-rewrite-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tool-rewrite-badge{font-size:var(--md-type-label-small-size);font-weight:600;color:var(--md-on-surface-variant);overflow-wrap:anywhere}
+#app .workspace .tool-rewrite-toggle,.tool-rewrite-toggle{flex:none;font:inherit;font-size:var(--md-type-label-small-size);min-height:0;padding:2px 9px;border-radius:var(--md-shape-full);border:1px solid color-mix(in srgb,var(--md-outline-variant) 60%,transparent);background:var(--md-surface-container-low);color:var(--md-on-surface);cursor:pointer}
+.tool-rewrite-toggle:hover{background:var(--md-secondary-container)}
+.tool-rewrite-hint{margin:0;font-size:var(--md-type-label-medium-size);line-height:1.5;color:var(--md-on-surface-variant);overflow-wrap:anywhere}
+.tool-rewrite-raw{margin:2px 0 0!important;max-height:260px}
 .tool-dialog-backdrop{position:fixed;inset:0;background:color-mix(in srgb,var(--md-scrim,#000) 53%,transparent);z-index:var(--z-modal, 4000);display:grid;place-items:center;padding:20px}
 .tool-dialog{background:var(--md-surface);color:var(--md-on-surface);border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-large);padding:18px 20px;width:min(680px,100%);max-height:82vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .tool-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
