@@ -63,9 +63,11 @@ describe('ToolStepCard', () => {
     expect(style).toMatch(/\.tool-card\{[^}]*background:var\(--md-surface-container-low\)/)
   })
 
-  it('keeps a 44px minimum on the header', () => {
-    // The audit listed 44 as the touch minimum; the card was 46, the demo 44.
-    expect(style).toContain('min-height:44px')
+  it('keeps a 48px minimum on the header', () => {
+    // M3's minimum interactive size is 48dp, not 44: the card was 46, the demo 44, and
+    // both were below the spec. The visual height is the target here because the header
+    // is the card's only affordance.
+    expect(style).toContain('min-height:48px')
     expect(style).toContain('padding:8px 12px')
   })
 

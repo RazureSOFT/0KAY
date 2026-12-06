@@ -126,7 +126,7 @@ onUnmounted(() => clearInterval(timer))
 
 <style scoped>
 
-.pairing-panel { margin: 24px 0; padding: 20px; background: var(--md-surface-container-low); border-radius: 12px; }
+.pairing-panel { margin: 24px 0; padding: 20px; background: var(--md-surface-container-low); border-radius: var(--md-shape-medium); }
 .pairing-panel p { margin: 12px 0; color: var(--md-on-surface-variant); }
 .pairing-panel .pairing-error { color: var(--md-error); }
 article { display: flex; align-items: center; gap: 14px; padding: 14px 0; flex-wrap: wrap; }

@@ -80,9 +80,11 @@
    * label and a "small" body text are different things that happened to share a
    * number. New components use the roles.
    *
-   * Only six of MD3's fifteen roles are declared. The other nine have no caller
-   * and declaring them would invite drift: an unused token is an invitation to
-   * use it incorrectly. Add one when something actually needs it.
+   * Twelve of MD3's fifteen roles are declared — the twelve this interface renders —
+   * plus their emphasized counterparts below. Headline entered the set when the
+   * Expressive button ramp gained 96dp and 136dp tiers: a 14px label in a 136dp
+   * button reads as an empty box, not as a hero action. Display (45–57px) still has
+   * no caller, and an unused token is an invitation to use it incorrectly.
    */
   --font-family: 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 
@@ -112,6 +114,12 @@
    *   LabelMedium    12 / 16     500      0.5
    *   LabelSmall     11 / 16     500      0.5
    */
+  /* Headline roles. Expressive's large buttons (96/136dp) and the page hero use these;
+   * everything below 22px is a Title/Body/Label role. Baseline weight is 400 and
+   * tracking is 0, as in `TypeScaleTokens`. */
+  --md-type-headline-large-font: 400 32px/40px var(--font-family);
+  --md-type-headline-medium-font: 400 28px/36px var(--font-family);
+  --md-type-headline-small-font: 400 24px/32px var(--font-family);
   --md-type-title-large-font: 400 22px/28px var(--font-family);
   --md-type-title-medium-font: 500 16px/24px var(--font-family);
   --md-type-title-small-font: 500 14px/20px var(--font-family);
@@ -139,6 +147,9 @@
    * Only the roles this interface uses are declared. Display and Headline are 32-57px editorial
    * sizes and nothing here renders at those sizes; adding them would be tokens with no consumer.
    */
+  --md-type-headline-large-emphasized-font: 500 32px/40px var(--font-family);
+  --md-type-headline-medium-emphasized-font: 500 28px/36px var(--font-family);
+  --md-type-headline-small-emphasized-font: 500 24px/32px var(--font-family);
   --md-type-title-large-emphasized-font: 500 22px/28px var(--font-family);
   --md-type-title-medium-emphasized-font: 700 16px/24px var(--font-family);
   --md-type-title-small-emphasized-font: 700 14px/20px var(--font-family);
@@ -151,6 +162,9 @@
 
   /* Tracking is a separate token in M3 and lives outside the `font` shorthand, so each
      emphasized role needs its own. Same value as the baseline: emphasis changes weight only. */
+  --md-type-headline-large-emphasized-tracking: 0px;
+  --md-type-headline-medium-emphasized-tracking: 0px;
+  --md-type-headline-small-emphasized-tracking: 0px;
   --md-type-title-large-emphasized-tracking: 0px;
   --md-type-title-medium-emphasized-tracking: 0.2px;
   --md-type-title-small-emphasized-tracking: 0.1px;
@@ -161,6 +175,9 @@
   --md-type-label-medium-emphasized-tracking: 0.5px;
   --md-type-label-small-emphasized-tracking: 0.5px;
 
+  --md-type-headline-large-tracking: 0px;
+  --md-type-headline-medium-tracking: 0px;
+  --md-type-headline-small-tracking: 0px;
   --md-type-title-large-tracking: 0px;
   --md-type-title-medium-tracking: 0.2px;
   --md-type-title-small-tracking: 0.1px;
@@ -172,6 +189,9 @@
   --md-type-label-small-tracking: 0.5px;
 
   /* Raw sizes, for the rare case that needs a size without a role. */
+  --md-type-headline-large-size: 32px;
+  --md-type-headline-medium-size: 28px;
+  --md-type-headline-small-size: 24px;
   --md-type-title-large-size: 22px;
   --md-type-title-medium-size: 16px;
   --md-type-title-small-size: 14px;
@@ -182,14 +202,46 @@
   --md-type-label-medium-size: 12px;
   --md-type-label-small-size: 11px;
 
+  /* Weights, as tokens.
+   *
+   * A weight belongs to a type role; it is not a knob on a selector. Writing a weight
+   * number directly in a component bypasses the role, and the same emphasis ends up
+   * meaning something slightly different on every screen. Going through
+   * `var(--md-type-weight-*)` names the intent and keeps the three numbers in this one
+   * place — which is what makes "only Regular / Medium / Bold" checkable instead of
+   * aspirational.
+   *
+   * These three literals are the only weight numbers allowed outside a
+   * `--md-type-*-font` shorthand, and `tokens.test.ts` enforces that.
+   */
+  --md-type-weight-regular: 400;
+  --md-type-weight-medium: 500;
+  --md-type-weight-bold: 700;
+
+  /* Size -> role map. The only sizes a component may name, and the role each stands for:
+   *
+   *   11px   label-small                            micro / uppercase labels
+   *   12px   body-small, label-medium               secondary text, chips, badges
+   *   14px   body-medium, title-small, label-large  body copy, list rows, buttons
+   *   16px   body-large, title-medium               emphasised body, section titles
+   *   22px   title-large                            page title
+   *   24/28/32/36px                                 page hero h1 only
+   *
+   * Anything else is a number somebody liked, not a step on the scale. Sizes arrive
+   * through `font: var(--md-type-*-font)` — size, line height, weight and tracking in
+   * one decision — rather than a bare font-size, and the guards in tokens.test.ts and
+   * design-system.test.ts hold the line.
+   */
+
+
   /* Legacy size scale (kept: existing components reference these names) */
   --font-size-xs: 11px;
   --font-size-sm: 12px;
   --font-size-base: 14px;
   --font-size-md: 16px;
   --font-size-lg: 22px;
-  --font-size-xl: 32px;
-  --font-size-xxl: 45px;
+  /* `--font-size-xl` (32px) and `--font-size-xxl` (45px) are gone: nothing referenced
+   * them, and 45px is not a step on the scale. Sizes above 22px belong to a page hero. */
 
   /* Spacing */
   --space-xs: 4px;
@@ -255,13 +307,22 @@
   --md-state-dragged: 0.16;
   --md-state-dragged: 0.16;
 
-  /* Legacy radius scale (kept: see the note on --md-shape-* above) */
-  --radius-xs: 12px;
-  --radius-sm: 16px;
-  --radius-md: 22px;
-  --radius-lg: 28px;
-  --radius-xl: 36px;
-  --radius-full: 999px;
+  /* Legacy radius aliases — now points on the MD3 shape scale, not a second scale.
+   *
+   * The old names had drifted off the system: 22px and 36px are not steps Material
+   * defines, so two components could look "the same size" while sitting on different
+   * curves. They stay as aliases because call sites still use them, but each one now
+   * resolves to the nearest shape token. New code should name the token directly.
+   *
+   *   12px medium · 16px large · 20px large-increased · 28px extra-large
+   *   32px extra-large-increased · full
+   */
+  --radius-xs: var(--md-shape-medium);
+  --radius-sm: var(--md-shape-large);
+  --radius-md: var(--md-shape-large-increased);
+  --radius-lg: var(--md-shape-xl);
+  --radius-xl: var(--md-shape-xl-increased);
+  --radius-full: var(--md-shape-full);
   --radius-round: 50%;
 
   /* Elevation */
@@ -395,7 +456,7 @@ body { background: var(--md-surface-container); }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background: var(--md-outline-variant);
-  border-radius: var(--radius-full);
+  border-radius: var(--md-shape-full);
   border: 2px solid transparent;
   background-clip: content-box;
 }
@@ -403,22 +464,38 @@ body { background: var(--md-surface-container); }
 
 /* ============ MD3 Buttons ============ */
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-sm);
   min-height: 40px;
   padding: 10px 24px;
-  font-family: var(--font-family);
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.1px;
+  /* Label Large is the button role; the three declarations it replaces were a
+     hand-assembled copy of exactly this four-tuple. */
+  font: var(--md-type-label-large-font);
+  letter-spacing: var(--md-type-label-large-tracking);
   border: none;
-  border-radius: var(--radius-full);
+  border-radius: var(--md-shape-full);
   cursor: pointer;
-  transition: background-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
+  /* Expressive split: colour/opacity use the flat (no-overshoot) effects spring,
+     movement and the press morph use the spatial spring. */
+  transition:
+    background-color var(--md-spring-expressive-fast-effects-dur) var(--md-spring-flat),
+    color var(--md-spring-expressive-fast-effects-dur) var(--md-spring-flat),
+    box-shadow var(--md-spring-expressive-fast-effects-dur) var(--md-spring-flat),
+    border-radius var(--md-spring-expressive-fast-spatial-dur) var(--md-spring-soft),
+    transform var(--md-spring-expressive-fast-spatial-dur) var(--md-spring-soft);
   white-space: nowrap;
   text-decoration: none;
+}
+/* The painted pill is 40dp (M3's default); the target is 48dp. Extend it
+   vertically, where there is room, rather than inflating every button row. */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset-block: -4px;
+  inset-inline: 0;
 }
 
 .btn:active:not(:disabled) { transform: scale(0.97); }
@@ -452,7 +529,7 @@ body { background: var(--md-surface-container); }
   font-family: var(--font-family);
   font-size: 16px;
   border: 1px solid var(--md-outline);
-  border-radius: var(--radius-xs);
+  border-radius: var(--md-shape-medium);
   background: var(--md-surface-container-lowest);
   color: var(--md-on-surface);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -471,7 +548,7 @@ textarea.input, .textarea { resize: vertical; min-height: 80px; }
 /* ============ MD3 Cards / Chips / Avatar ============ */
 .card {
   background: var(--md-surface-container-low);
-  border-radius: var(--radius-md);
+  border-radius: var(--md-shape-large-increased);
   box-shadow: var(--shadow-1);
 }
 
@@ -481,11 +558,11 @@ textarea.input, .textarea { resize: vertical; min-height: 80px; }
   gap: 6px;
   height: 32px;
   padding: 0 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--md-shape-large);
   background: var(--md-surface-container-high);
   color: var(--md-on-surface-variant);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: var(--md-type-weight-medium);
   border: 1px solid transparent;
 }
 .chip.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
@@ -493,14 +570,14 @@ textarea.input, .textarea { resize: vertical; min-height: 80px; }
 .avatar {
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-round);
+  border-radius: var(--md-shape-full);
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
 }
 .avatar-sm { width: 24px; height: 24px; font-size: var(--font-size-xs); }
 .avatar-lg { width: 48px; height: 48px; font-size: var(--font-size-md); }
@@ -582,6 +659,18 @@ body > :not(#app):not(script):not(style):not(link)
    plugin-web/agent/src/md/typescale.ts). Each role sets the full font shorthand,
    so size, weight, line-height and family stay together — setting only
    `font-size` is what produced the app's 10-size / 6-weight drift. */
+.md-type-headline-large {
+  font: var(--md-type-headline-large-font);
+  letter-spacing: var(--md-type-headline-large-tracking);
+}
+.md-type-headline-medium {
+  font: var(--md-type-headline-medium-font);
+  letter-spacing: var(--md-type-headline-medium-tracking);
+}
+.md-type-headline-small {
+  font: var(--md-type-headline-small-font);
+  letter-spacing: var(--md-type-headline-small-tracking);
+}
 .md-type-title-large {
   font: var(--md-type-title-large-font);
   letter-spacing: var(--md-type-title-large-tracking);
@@ -617,6 +706,61 @@ body > :not(#app):not(script):not(style):not(link)
 .md-type-title-small {
   font: var(--md-type-title-small-font);
   letter-spacing: var(--md-type-title-small-tracking);
+}
+
+/* Emphasized variants — same role, heavier weight.
+ *
+ * Emphasis is a budget, not a default: use these for the one hero title, a selected
+ * row, an unread count or a primary action. Every heading at Bold is the same as no
+ * heading at Bold. The tokens above carry the weight; these classes only give the
+ * roles a name so a component never has to remember which number emphasized means. */
+.md-type-headline-large-emphasized {
+  font: var(--md-type-headline-large-emphasized-font);
+  letter-spacing: var(--md-type-headline-large-emphasized-tracking);
+}
+.md-type-headline-medium-emphasized {
+  font: var(--md-type-headline-medium-emphasized-font);
+  letter-spacing: var(--md-type-headline-medium-emphasized-tracking);
+}
+.md-type-headline-small-emphasized {
+  font: var(--md-type-headline-small-emphasized-font);
+  letter-spacing: var(--md-type-headline-small-emphasized-tracking);
+}
+.md-type-title-large-emphasized {
+  font: var(--md-type-title-large-emphasized-font);
+  letter-spacing: var(--md-type-title-large-emphasized-tracking);
+}
+.md-type-title-medium-emphasized {
+  font: var(--md-type-title-medium-emphasized-font);
+  letter-spacing: var(--md-type-title-medium-emphasized-tracking);
+}
+.md-type-title-small-emphasized {
+  font: var(--md-type-title-small-emphasized-font);
+  letter-spacing: var(--md-type-title-small-emphasized-tracking);
+}
+.md-type-body-large-emphasized {
+  font: var(--md-type-body-large-emphasized-font);
+  letter-spacing: var(--md-type-body-large-emphasized-tracking);
+}
+.md-type-body-medium-emphasized {
+  font: var(--md-type-body-medium-emphasized-font);
+  letter-spacing: var(--md-type-body-medium-emphasized-tracking);
+}
+.md-type-body-small-emphasized {
+  font: var(--md-type-body-small-emphasized-font);
+  letter-spacing: var(--md-type-body-small-emphasized-tracking);
+}
+.md-type-label-large-emphasized {
+  font: var(--md-type-label-large-emphasized-font);
+  letter-spacing: var(--md-type-label-large-emphasized-tracking);
+}
+.md-type-label-medium-emphasized {
+  font: var(--md-type-label-medium-emphasized-font);
+  letter-spacing: var(--md-type-label-medium-emphasized-tracking);
+}
+.md-type-label-small-emphasized {
+  font: var(--md-type-label-small-emphasized-font);
+  letter-spacing: var(--md-type-label-small-emphasized-tracking);
 }
 
 /* ============ MD3 state layer ============
@@ -696,15 +840,15 @@ body > :not(#app):not(script):not(style):not(link)
 #app button {
   position: relative;
   isolation: isolate;
-  border-radius: 20px;
-  font-weight: 500;
+  border-radius: var(--md-shape-large-increased);
+  font-weight: var(--md-type-weight-medium);
   letter-spacing: 0.1px;
   /* Press must be snappy even in an expressive system: no long radius morph. */
   transition: background-color var(--transition-fast), color var(--transition-fast),
     box-shadow var(--transition-fast), border-radius var(--duration-short) var(--ease-out),
     transform var(--duration-short) var(--ease-out);
 }
-#app button:active:not(:disabled) { transform: scale(0.96); border-radius: 11px; }
+#app button:active:not(:disabled) { transform: scale(0.96); border-radius: var(--md-shape-medium); }
 #app button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* The baseline above stops at component boundaries.
@@ -758,7 +902,7 @@ body > :not(#app):not(script):not(style):not(link)
   color: var(--md-on-primary);
   border-color: transparent;
   padding-inline: 24px;
-  border-radius: 24px;
+  border-radius: var(--md-shape-xl);
   min-height: 44px;
 }
 
@@ -775,7 +919,7 @@ body > :not(#app):not(script):not(style):not(link)
 }
 
 #app :is(input:not([type="checkbox"]):not([type="range"]):not([type="file"]):not([type="color"]), select, textarea) {
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   border-color: var(--md-outline-variant);
   background-color: var(--md-surface-container-low);
   transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
@@ -787,9 +931,9 @@ body > :not(#app):not(script):not(style):not(link)
 }
 #app input[type="checkbox"] { accent-color: var(--md-primary); }
 
-#app h1 { letter-spacing: -0.8px; font-weight: 700; line-height: 1.15; }
+#app h1 { letter-spacing: -0.8px; font-weight: var(--md-type-weight-bold); line-height: 1.15; }
 #app :is(.page-header h1, .page > header h1) { font-size: clamp(26px, 2.7vw, 38px); }
-#app h2 { letter-spacing: -0.35px; font-weight: 500; }
+#app h2 { letter-spacing: -0.35px; font-weight: var(--md-type-weight-medium); }
 #app :is(.subtitle, .page > header > div > span) { line-height: 1.6; }
 
 /* Floating app frame and expressive navigation rail.
@@ -828,9 +972,13 @@ body > :not(#app):not(script):not(style):not(link)
   -webkit-mask: url('/okay-logo-mono.svg') no-repeat center / contain;
   mask: url('/okay-logo-mono.svg') no-repeat center / contain;
 }
-#app .page-title { font-size: 17px; font-weight: 500; color: var(--md-on-surface); }
+#app .page-title { font-size: 16px; font-weight: var(--md-type-weight-medium); color: var(--md-on-surface); }
 #app .header-actions { gap: 10px; }
-#app .icon-btn { background: var(--md-surface-container-lowest); width: 44px; height: 44px; border-radius: 20px; }
+#app .icon-btn { position: relative; background: var(--md-surface-container-lowest); width: 44px; height: 44px; border-radius: var(--md-shape-large-increased); }
+/* 44dp visual, 48dp target: widening the box to 48 changed the header's width
+   budget at 360px, which is exactly the kind of regression a touch-target fix
+   should not buy. The pseudo-element extends the hit area instead. */
+#app .icon-btn::after { content: ''; position: absolute; inset-block: -2px; inset-inline: -2px; }
 /* The active state has to live here, not in App.vue: the `background` above is
    (1,1,0) and beat App.vue's scoped `.icon-btn.active` (0,3,0), so the settings
    button never painted its selected surface. */
@@ -843,7 +991,7 @@ body > :not(#app):not(script):not(style):not(link)
   min-height: 68px;
   padding: 9px 6px;
   gap: 5px;
-  border-radius: 24px;
+  border-radius: var(--md-shape-xl);
   font-size: 12px;
   transition: color var(--duration-medium) var(--ease-out), background-color var(--duration-medium) var(--ease-out);
 }
@@ -855,7 +1003,7 @@ body > :not(#app):not(script):not(style):not(link)
   top: 4px;
   left: 50%;
   transform: translateX(-50%) scale(0.75);
-  border-radius: 20px;
+  border-radius: var(--md-shape-large-increased);
   background: var(--md-secondary-container);
   opacity: 0;
   z-index: 0;
@@ -864,12 +1012,12 @@ body > :not(#app):not(script):not(style):not(link)
 }
 /* border-radius pill per the expressive pass; background comes from the
    base ::before rule above (secondary-container). */
-#app .nav-item.active::before { opacity: 1; transform: translateX(-50%) scale(1); border-radius: 999px; }
-#app .nav-item.active { background: transparent; color: var(--md-on-secondary-container); font-weight: 700; }
+#app .nav-item.active::before { opacity: 1; transform: translateX(-50%) scale(1); border-radius: var(--md-shape-full); }
+#app .nav-item.active { background: transparent; color: var(--md-on-secondary-container); font-weight: var(--md-type-weight-bold); }
 #app .nav-icon { height: 26px; align-items: center; transition: transform var(--duration-medium) var(--ease-spring); }
 #app .nav-item.active .nav-icon { transform: scale(1.12); }
 #app .nav-label { position: relative; z-index: 1; }
-#app .app-main { border-radius: 30px; background: var(--md-surface); box-shadow: var(--shadow-1); position: relative; }
+#app .app-main { border-radius: var(--md-shape-xl-increased); background: var(--md-surface); box-shadow: var(--shadow-1); position: relative; }
 
 /* Route transitions: enter decelerates, leave accelerates.
  *
@@ -913,7 +1061,7 @@ body > :not(#app):not(script):not(style):not(link)
 
 /* Overview pages share tonal surfaces rather than dense outlined boxes. */
 #app :is(.card, .plugin-card, .stat-card, .memory-card, .provider-card, .settings-card, .tasks-card, .stats > article) {
-  border-radius: var(--radius-lg);
+  border-radius: var(--md-shape-xl);
   border-color: color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
   box-shadow: var(--shadow-1);
   background: var(--md-surface-container-low);
@@ -925,10 +1073,10 @@ body > :not(#app):not(script):not(style):not(link)
 #app :is(.stat-card, .stats > article):nth-child(3n+1) { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 #app :is(.stat-card, .stats > article):nth-child(3n+2) { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 #app :is(.stat-card, .stats > article):nth-child(3n) { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
-#app :is(.chip, .status-chip, .stat-pill) { border-radius: 12px; font-weight: 500; }
-#app :is(.empty-state, .empty-tasks, .welcome) { border-radius: 32px; }
+#app :is(.chip, .status-chip, .stat-pill) { border-radius: var(--md-shape-medium); font-weight: var(--md-type-weight-medium); }
+#app :is(.empty-state, .empty-tasks, .welcome) { border-radius: var(--md-shape-xl-increased); }
 #app .empty-icon {
-  border-radius: 30px 16px 30px 16px;
+  border-radius: var(--md-shape-xl) var(--md-shape-large) var(--md-shape-xl) var(--md-shape-large);
   padding: 18px;
   background: var(--md-primary-container);
   color: var(--md-primary);
@@ -940,7 +1088,7 @@ body > :not(#app):not(script):not(style):not(link)
   animation: fadeIn var(--duration-medium) var(--ease-out);
 }
 #app :is(.agent-modal, .directory-dialog, .modal-content, [role="dialog"]:not(.modal-backdrop)) {
-  border-radius: 32px;
+  border-radius: var(--md-shape-xl-increased);
   border-color: transparent;
   box-shadow: var(--shadow-4);
   animation: dialog-arrive var(--duration-long) var(--ease-spring) both;
@@ -951,21 +1099,22 @@ body > :not(#app):not(script):not(style):not(link)
 /* Agent workspace: nested tonal panes, sculpted selection, lifted composer. */
 #app .workspace { background: var(--md-surface); }
 #app .sessions { background: var(--md-surface-container-low); border-right: 0; padding: 20px 14px; gap: 16px; }
-#app .sessions > header button { background: var(--md-primary-container); color: var(--md-on-primary-container); border: 0; border-radius: 20px; }
-#app .session-item { border-radius: 20px; padding: 14px; background: transparent; transition: background-color var(--duration-medium) var(--ease-out), border-radius var(--duration-medium) var(--ease-out); }
-#app .session-item.selected { background: var(--md-primary-container); color: var(--md-on-primary-container); border-radius: 18px 18px 18px 6px; }
-#app .session-item .origin { font-weight: 500; letter-spacing: 0.35px; }
-#app .filters { background: var(--md-surface-container-high); padding: 4px; border-radius: 20px; }
-#app .filters button { background: transparent; border: 0; min-height: 32px; border-radius: 16px; }
+#app .sessions > header button { background: var(--md-primary-container); color: var(--md-on-primary-container); border: 0; border-radius: var(--md-shape-large-increased); }
+#app .session-item { border-radius: var(--md-shape-large-increased); padding: 14px; background: transparent; transition: background-color var(--duration-medium) var(--ease-out), border-radius var(--duration-medium) var(--ease-out); }
+#app .session-item.selected { background: var(--md-primary-container); color: var(--md-on-primary-container); border-radius: var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-small); }
+#app .session-item .origin { font-weight: var(--md-type-weight-medium); letter-spacing: 0.35px; }
+#app .filters { background: var(--md-surface-container-high); padding: 4px; border-radius: var(--md-shape-large-increased); }
+#app .filters button { position: relative; background: transparent; border: 0; min-height: 32px; border-radius: var(--md-shape-large); }
+#app .filters button::after { content: ''; position: absolute; inset-block: -8px; inset-inline: 0; }
 #app .filters button.chosen { background: var(--md-surface-container-lowest); color: var(--md-primary); box-shadow: var(--shadow-1); }
 #app .conversation-header { border-bottom: 0; padding: 24px 30px 16px; }
 #app .conversation-header h2 { font-size: 22px; }
-#app .message.request { background: var(--md-primary-container); border-radius: 22px 22px 6px 22px; margin-left: min(40px, 4%); }
-#app .message.response { background: var(--md-surface-container-lowest); border-color: var(--md-surface-container-high); border-radius: 8px 26px 26px 26px; }
+#app .message.request { background: var(--md-primary-container); border-radius: var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-small) var(--md-shape-large-increased); margin-left: min(40px, 4%); }
+#app .message.response { background: var(--md-surface-container-lowest); border-color: var(--md-surface-container-high); border-radius: var(--md-shape-small) var(--md-shape-xl) var(--md-shape-xl) var(--md-shape-xl); }
 #app .turn { animation: surface-arrive var(--duration-long) var(--ease-emphasized) both; }
-#app .steps details { border-radius: 16px; background: var(--md-surface-container-low); }
+#app .steps details { border-radius: var(--md-shape-large); background: var(--md-surface-container-low); }
 #app .composer {
-  border-radius: 24px;
+  border-radius: var(--md-shape-xl);
   background: var(--md-surface-container-lowest);
   border: 1px solid var(--md-outline-variant);
   box-shadow: 0 4px 20px #24345d0c;
@@ -975,27 +1124,27 @@ body > :not(#app):not(script):not(style):not(link)
   border-color: var(--md-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 9%, transparent), var(--shadow-2);
 }
-#app .composer textarea { border-radius: 24px 24px 0 0; min-height: 104px; background: transparent; box-shadow: none; }
+#app .composer textarea { border-radius: var(--md-shape-xl) var(--md-shape-xl) var(--md-shape-none) var(--md-shape-none); min-height: 104px; background: transparent; box-shadow: none; }
 #app .composer textarea:focus-visible { outline: 0; }
 #app .execution-options { padding: 8px 14px; gap: 8px; border: 0; }
-#app .execution-options :is(button, select) { background: var(--md-surface-container); border-color: transparent; min-height: 36px; border-radius: 12px; }
+#app .execution-options :is(button, select) { background: var(--md-surface-container); border-color: transparent; min-height: 36px; border-radius: var(--md-shape-medium); }
 #app .composer footer { padding: 10px 14px 14px; }
 #app .composer footer button[type="submit"] { margin-left: auto; }
-#app .host-panel { margin: 0 24px 8px; border-radius: 24px; background: var(--md-secondary-container); animation: surface-arrive var(--duration-medium) var(--ease-emphasized); }
+#app .host-panel { margin: 0 24px 8px; border-radius: var(--md-shape-xl); background: var(--md-secondary-container); animation: surface-arrive var(--duration-medium) var(--ease-emphasized); }
 #app .usage-ring b { background: var(--md-secondary-container); }
 #app .directory-list button { background: var(--md-surface-container-low); border-color: transparent; text-align: left; }
 #app .directory-dialog footer button { background: var(--md-primary); color: var(--md-on-primary); padding: 12px 24px; }
-#app .status-panel .section { border-radius: 20px; }
-#app .character-profile { padding: 18px; background: var(--md-tertiary-container); border-radius: var(--radius-lg); }
+#app .status-panel .section { border-radius: var(--md-shape-large-increased); }
+#app .character-profile { padding: 18px; background: var(--md-tertiary-container); border-radius: var(--md-shape-xl); }
 
 /* Expressive interaction emphasis: composer, selected session, message. */
 /* The composer's own submit button is a pill with a label. Icon-only submit
    buttons in the same footer (the agent plugin's circular send control) must
    not inherit the inline padding — see the note next to `#app button[type=submit]`
    above for why that padding zeroes an icon's content box. */
-#app .composer footer button[type="submit"]:not(.icon-only):not(.fly) { border-radius: 999px; min-height: 44px; padding-inline: 24px; font-weight: 500; }
+#app .composer footer button[type="submit"]:not(.icon-only):not(.fly) { border-radius: var(--md-shape-full); min-height: 44px; padding-inline: 24px; font-weight: var(--md-type-weight-medium); }
 #app .composer footer button[type="submit"]:active { transform: scale(0.96); }
-#app .execution-options .app-select-trigger { border-radius: 12px; background: var(--md-surface-container); border-color: transparent; }
+#app .execution-options .app-select-trigger { border-radius: var(--md-shape-medium); background: var(--md-surface-container); border-color: transparent; }
 
 /* Agent inbox dialog (teleported) */
 .inbox-dialog button { transition: transform var(--duration-short) var(--ease-out), background-color var(--duration-short) var(--ease-out); }
@@ -1020,14 +1169,14 @@ body > :not(#app):not(script):not(style):not(link)
   min-height: 52px;
   padding: 0 44px 0 16px;
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   background-color: var(--md-surface-container-high);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%2383798f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 15px center;
   background-size: 18px 18px;
   color: var(--md-on-surface);
-  font: 400 15px/1.4 var(--font-family);
+  font: var(--md-type-weight-regular)  15px/1.4 var(--font-family);
   text-align: left;
   cursor: pointer;
   transition: background-color var(--duration-short) var(--ease-out), border-color var(--duration-short) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out);
@@ -1044,8 +1193,8 @@ body > :not(#app):not(script):not(style):not(link)
   min-height: 38px;
   height: 38px;
   padding: 0 34px 0 12px;
-  border-radius: 12px;
-  font-size: 13px;
+  border-radius: var(--md-shape-medium);
+  font-size: 14px;
   background-size: 14px 14px;
   background-position: right 12px center;
 }
@@ -1061,12 +1210,12 @@ body > :not(#app):not(script):not(style):not(link)
   #app .app-header { height: 64px; padding-inline: 18px; }
   #app .app-body { gap: 6px; padding-right: 8px; padding-bottom: 8px; }
   #app .nav-rail { width: 82px; }
-  #app .app-main { border-radius: 24px; }
+  #app .app-main { border-radius: var(--md-shape-xl); }
 }
 
 @media (max-width: 720px) {
   #app .app-body { padding: 0; gap: 0; }
-  #app .app-main { border-radius: 24px 24px 0 0; }
+  #app .app-main { border-radius: var(--md-shape-xl) var(--md-shape-xl) var(--md-shape-none) var(--md-shape-none); }
   #app .nav-rail { width: 100%; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 2px; overflow: hidden; background: var(--md-surface-container); }
   /* Ten destinations in a phone-width bar. Fixed 60px each pushed the last
      four (插件市场 / 用量 / 控制台 / 设置) off-screen behind a horizontal
@@ -1076,10 +1225,10 @@ body > :not(#app):not(script):not(style):not(link)
   #app .nav-item::before { top: 2px; width: 52px; height: 32px; }
   #app .brand-mark { width: 26px; height: 26px; }
   #app .conversation-header { padding: 16px; flex-wrap: wrap; }
-  #app .conversation-header h2 { font-size: 18px; }
+  #app .conversation-header h2 { font-size: 16px; }
   #app .execution-options label { min-width: 100px; }
   #app .host-panel { margin-inline: 12px; }
-  #app .composer { border-radius: 24px; }
+  #app .composer { border-radius: var(--md-shape-xl); }
 }
 
 @media (max-width: 520px) {
@@ -1087,11 +1236,11 @@ body > :not(#app):not(script):not(style):not(link)
      component's own scoped rule loses to `#app :is(input, ...)`, so the
      exception lives here where it can win. */
   #app .pin-boxes { gap: 6px; }
-  #app .pin-box { padding: 0; font-size: 20px; border-radius: 12px; }
+  #app .pin-box { padding: 0; font-size: 22px; border-radius: var(--md-shape-medium); }
   /* Icons only. The label is on the button's title and the icon set is
      distinct; a readable label at 38px per item is not possible. */
   #app .nav-label { display: none; }
-  #app .nav-item { min-height: 46px; padding: 6px 2px; }
+  #app .nav-item { min-height: 48px; padding: 6px 2px; }
   #app .nav-item::before { top: 1px; width: 38px; height: 34px; }
 }
 
@@ -1143,18 +1292,18 @@ body > :not(#app):not(script):not(style):not(link)
    One definition here; page headers that need it keep their layout rules
    locally and reuse these text styles. */
 .page-header h1,
-.page-hero h1 { font-size: clamp(26px, 3vw, 38px); font-weight: 700; letter-spacing: -.02em; margin: 0; }
+.page-hero h1 { font-size: clamp(26px, 3vw, 38px); font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; margin: 0; }
 .page-header .subtitle,
-.page-hero .subtitle { color: var(--md-on-surface-variant); font-size: 15px; margin-top: 8px; line-height: 1.6; max-width: 70ch; }
-.page-eyebrow { margin: 0 0 8px; color: var(--md-primary); font: 800 12px/1 ui-monospace, monospace; letter-spacing: .18em; }
+.page-hero .subtitle { color: var(--md-on-surface-variant); font-size: 16px; margin-top: 8px; line-height: 1.6; max-width: 70ch; }
+.page-eyebrow { margin: 0 0 8px; color: var(--md-primary); font: var(--md-type-weight-bold)  12px/1 ui-monospace, monospace; letter-spacing: .18em; }
 :lang(zh) .page-eyebrow, :lang(ja) .page-eyebrow { letter-spacing: .12em; }
 
 /* Page-level call-to-action buttons (hero refresh/clear actions). The two
    pages carried byte-identical #app overrides; one rule now serves both. */
 #app .plugins-page .btn,
 #app .usage-page .btn {
-  height: 46px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px;
-  font-weight: 700; font-size: 14px;
+  height: 46px; padding: 0 22px; border: 1px solid transparent; border-radius: var(--md-shape-full);
+  font-weight: var(--md-type-weight-bold); font-size: 14px;
   display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer;
   transition: transform var(--duration-medium) var(--ease-spring), background-color var(--duration-short) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out);
 }
@@ -1167,5 +1316,5 @@ body > :not(#app):not(script):not(style):not(link)
 
 /* Which build is this? A release shows its tag quietly; a local build shows its
    commit in a muted colour so nobody mistakes it for a version someone shipped. */
-.build-badge{margin-left:8px;padding:2px 8px;border-radius:999px;font-family:var(--code-font,ui-monospace,monospace);font-size:11px;font-weight: 500;letter-spacing:.02em;color:var(--md-on-surface-variant);background:var(--md-surface-container-high);vertical-align:middle;white-space:nowrap}
+.build-badge{margin-left:8px;padding:2px 8px;border-radius: var(--md-shape-full);font-family:var(--code-font,ui-monospace,monospace);font-size:11px;font-weight: var(--md-type-weight-medium);letter-spacing:.02em;color:var(--md-on-surface-variant);background:var(--md-surface-container-high);vertical-align:middle;white-space:nowrap}
 .build-badge.commit{color:var(--md-primary);background:color-mix(in srgb,var(--md-primary) 12%,transparent)}

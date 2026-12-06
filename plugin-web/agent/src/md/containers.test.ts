@@ -82,9 +82,11 @@ describe('ExtendedFab', () => {
     expect(w.attributes('aria-label')).toBe('New chat')
   })
 
-  it('is 56dp at the default size and 48dp at the small step', () => {
-    expect(mount(ExtendedFab, { props: { label: 'x' } }).classes()).toContain('md-extended-fab--md')
-    expect(mount(ExtendedFab, { props: { label: 'x', size: 'sm' } }).classes()).toContain('md-extended-fab--sm')
+  it('uses the three Expressive heights: 56 / 80 / 96dp', () => {
+    // Small is the baseline height, medium and large are the Expressive additions.
+    expect(mount(ExtendedFab, { props: { label: 'x' } }).classes()).toContain('md-extended-fab--sm')
+    expect(mount(ExtendedFab, { props: { label: 'x', size: 'md' } }).classes()).toContain('md-extended-fab--md')
+    expect(mount(ExtendedFab, { props: { label: 'x', size: 'lg' } }).classes()).toContain('md-extended-fab--lg')
   })
 
   it('carries a state layer and disables natively', () => {

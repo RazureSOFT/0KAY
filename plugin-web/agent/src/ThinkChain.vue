@@ -77,14 +77,14 @@ const summary = computed(() => {
 
 <style scoped>
 .think-chain{margin:2px 0 8px;border:0;border-radius: var(--md-shape-medium);background:var(--md-surface-container-low);overflow:hidden}
-.think-chain>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:3px 10px;font-size:var(--md-type-label-small-size);font-weight: 500;letter-spacing:.03em;color:var(--md-on-surface-variant);user-select:none;border-radius:var(--md-shape-full);background:var(--md-surface-container)}
+.think-chain>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;padding:3px 10px;font:var(--md-type-label-small-font);letter-spacing:.03em;color:var(--md-on-surface-variant);user-select:none;border-radius:var(--md-shape-full);background:var(--md-surface-container)}
 .think-chain>summary::-webkit-details-marker{display:none}
 .think-chain>summary::before{content:'▸';display:inline-block;transition:transform .15s}
 .think-chain[open]>summary::before{transform:rotate(90deg)}
 .think-label{font-variant-numeric:tabular-nums}
 .think-pulse{width:6px;height:6px;border-radius:var(--md-shape-full);background:var(--md-primary);animation:think-pulse 1.4s ease-in-out infinite}
 @keyframes think-pulse{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
-.think-chain>pre{margin:0;padding:6px 10px 8px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--code-font);font-size:var(--md-type-label-medium-size);line-height:1.55;color:var(--md-on-surface-variant)}
+.think-chain>pre{margin:0;padding:6px 10px 8px;white-space:pre-wrap;overflow-wrap:anywhere;font:var(--md-type-label-medium-font);font-family:var(--code-font);line-height:1.55;color:var(--md-on-surface-variant)}
 /* A live run can produce a very long chain. While it streams it is bounded so the transcript
    stays navigable; once it stops it is shown in full, because the reason a reader opens this
    is to read what the model actually thought. */

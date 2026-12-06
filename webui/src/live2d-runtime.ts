@@ -12,29 +12,21 @@
  * and no policy exception is needed to run it.
  */
 import 'virtual:live2d-globals'
+import { ShaderSystem } from '@pixi/core'
+import { install as installSafeShaderSync } from '@pixi/unsafe-eval'
 
 /**
- * Whether this context lets code be evaluated from a string.
+ * Pixi 6 builds its uniform setters with `new Function` and refuses to start
+ * when that is unavailable. The CSP Core serves has no `unsafe-eval`, so
+ * without this hook the renderer throws before the first frame.
  *
- * Pixi 6 builds its shader programs with `new Function`, and the CSP Core serves
- * has no `unsafe-eval` — so constructing a renderer throws immediately. That
- * throw happens inside the import itself, which is why the guard has to run
- * before the import rather than in a `.catch` after it.
- *
- * The alternative, adding `@pixi/unsafe-eval`, would reopen exactly the eval hole
- * the rest of this app was cleaned of, to save one optional decoration.
+ * `@pixi/unsafe-eval` does not grant eval — the name is the CSP it works
+ * around. It replaces the generated setter with a hand-written one, so the
+ * policy stays as strict as it is for the rest of the app. The patch has to be
+ * in place before the first renderer exists, which is why it is installed at
+ * module scope rather than inside `Live2DStage`.
  */
-export function evalAllowed(): boolean {
-  try {
-    // eslint-disable-next-line no-new-func
-    new Function('return 1')
-    return true
-  } catch {
-    return false
-  }
-}
-
-export const live2dRuntimeSupported = evalAllowed()
+installSafeShaderSync({ ShaderSystem })
 
 /**
  * Resolves to the PIXI global once the Live2D runtime is usable, or `null` when
@@ -47,12 +39,7 @@ export const live2dRuntimeSupported = evalAllowed()
  * and shows its own message.
  */
 export const live2dRuntimeReady: Promise<any> = (async () => {
-  if (!live2dRuntimeSupported) {
-    console.warn('[live2d] unavailable: this page forbids eval, which Pixi 6 needs for its shaders')
-    return null
-  }
   try {
-    // Loaded lazily: importing pixi.js is itself what throws under this CSP.
     const PIXI = await import('pixi.js')
     const runtime = await import('pixi-live2d-display')
     if (!(window as any).Live2D) throw new Error('live2d globals missing: the virtual:live2d-globals module did not run')

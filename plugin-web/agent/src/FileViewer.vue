@@ -166,25 +166,25 @@ onBeforeUnmount(() => { renderToken++; clearAssets() })
 #app .fv-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--md-shape-small);box-shadow:var(--shadow-2)}
 #app .fv-sheet{padding:0}
 #app .sheet-tabs{position:sticky;top:0;z-index:1;display:flex;gap:4px;padding:8px 10px;background:var(--md-surface-container-low);border-bottom:1px solid var(--md-outline-variant);overflow-x:auto}
-#app .sheet-tabs button{height:26px;padding:0 12px;border:0;border-radius:var(--md-shape-small);background:transparent;color:var(--md-on-surface-variant);font-size:var(--md-type-label-medium-size);white-space:nowrap;cursor:pointer;transition:background-color 140ms,transform 140ms var(--ease-emphasized-decel)}
+#app .sheet-tabs button{height:26px;padding:0 12px;border:0;border-radius:var(--md-shape-small);background:transparent;color:var(--md-on-surface-variant);font:var(--md-type-label-medium-font);white-space:nowrap;cursor:pointer;transition:background-color var(--spring-effects),transform var(--spring-spatial)}
 #app .sheet-tabs button:hover{background:var(--md-surface-container-high)}
 #app .sheet-tabs button:active{transform:scale(.97)}
-#app .sheet-tabs button.active{background:var(--md-surface-container-lowest);color:var(--md-primary);font-weight: 500;box-shadow:var(--shadow-1)}
+#app .sheet-tabs button.active{background:var(--md-surface-container-lowest);color:var(--md-primary);font-weight: var(--md-type-weight-medium);box-shadow:var(--shadow-1)}
 #app .sheet-grid{padding:12px}
-#app .sheet-grid table{border-collapse:collapse;font-size:var(--md-type-label-medium-size);font-family:var(--code-font)}
+#app .sheet-grid table{border-collapse:collapse;font:var(--md-type-label-medium-font);font-family:var(--code-font)}
 #app .sheet-grid td{border:1px solid var(--md-outline-variant);padding:3px 9px;white-space:nowrap;max-width:340px;overflow:hidden;text-overflow:ellipsis}
 #app .fv-docx{padding:12px}
 #app .fv-docx :deep(.docx-wrapper){background:transparent;padding:0}
 #app .fv-docx :deep(.docx-wrapper>section.docx){margin:0 auto 12px;box-shadow:var(--shadow-2)}
 #app .fv-pptx{padding:12px}
 #app .fv-text{padding:18px 22px}
-#app .fv-plain{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:var(--md-type-label-small-size);line-height:1.75;color:var(--md-on-surface)}
-#app .fv-msg{padding:30px 18px;text-align:center;color:var(--md-on-surface-variant);font-size:var(--md-type-label-medium-size)}
-#app .fv-loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:9px;background:color-mix(in srgb,var(--md-surface-container-lowest) 70%,transparent);color:var(--md-on-surface-variant);font-size:var(--md-type-label-medium-size)}
+#app .fv-plain{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:var(--md-type-label-small-font);font-family:inherit;line-height:1.75;color:var(--md-on-surface)}
+#app .fv-msg{padding:30px 18px;text-align:center;color:var(--md-on-surface-variant);font:var(--md-type-label-medium-font)}
+#app .fv-loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:9px;background:color-mix(in srgb,var(--md-surface-container-lowest) 70%,transparent);color:var(--md-on-surface-variant);font:var(--md-type-label-medium-font)}
 #app .fv-spin{width:16px;height:16px;border-radius:var(--md-shape-full);border:2px solid color-mix(in srgb,var(--md-primary) 28%,transparent);border-top-color:var(--md-primary);animation:fv-spin .7s linear infinite}
 @keyframes fv-spin{to{transform:rotate(360deg)}}
 .fv-fade-enter-active,.fv-fade-leave-active{transition:opacity 150ms var(--ease-out)}
 .fv-fade-enter-from,.fv-fade-leave-to{opacity:0}
-#app .fv-error{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;padding:8px 12px;border-radius: var(--md-shape-medium);background:var(--md-error-container);color:var(--md-on-error-container);font-size:var(--md-type-label-medium-size);overflow-wrap:anywhere;box-shadow:var(--shadow-2)}
+#app .fv-error{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;padding:8px 12px;border-radius: var(--md-shape-medium);background:var(--md-error-container);color:var(--md-on-error-container);font:var(--md-type-label-medium-font);overflow-wrap:anywhere;box-shadow:var(--shadow-2)}
 .fv-html{width:100%;height:100%;border:0;background:var(--md-surface-container-lowest)}
 </style>

@@ -231,7 +231,7 @@ async function onRemovePin() {
 .sec-card {
   padding: 16px 18px;
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 60%, transparent);
-  border-radius: 22px;
+  border-radius: var(--md-shape-xl);
   background: var(--md-surface-container-lowest);
 }
 
@@ -242,14 +242,14 @@ async function onRemovePin() {
   gap: 12px;
   margin-bottom: 4px;
 }
-.sec-card-head strong { font-size: 15px; font-weight: 700; }
+.sec-card-head strong { font-size: var(--font-size-base); font-weight: var(--md-type-weight-bold); }
 
 .sec-chip {
   flex-shrink: 0;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: var(--md-shape-full);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--md-type-weight-bold);
   color: var(--md-on-surface-variant);
   background: var(--md-surface-container);
 }
@@ -273,12 +273,12 @@ async function onRemovePin() {
   gap: 8px;
   min-width: 0;
   padding: 12px 14px 14px;
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   background: var(--md-surface-container-low);
 }
 .sec-pin-label {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   color: var(--md-on-surface-variant);
 }
 
@@ -299,7 +299,7 @@ async function onRemovePin() {
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   cursor: pointer;
   transition: background-color 160ms;
 }
@@ -313,7 +313,7 @@ async function onRemovePin() {
   left: 3px;
   width: 16px;
   height: 16px;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
 }
 .page-item input:checked + .toggle-slider {
   background: var(--md-primary);
@@ -334,8 +334,8 @@ async function onRemovePin() {
   min-width: 0;
 }
 .page-name {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-base);
+  font-weight: var(--md-type-weight-medium);
   color: var(--md-on-surface);
   white-space: nowrap;
   overflow: hidden;
@@ -350,7 +350,7 @@ async function onRemovePin() {
 }
 
 .sec-msg { margin-top: 12px; }
-.sec-error { color: var(--md-error); font-size: 12.5px; margin-top: 8px; }
+.sec-error { color: var(--md-error); font-size: var(--font-size-sm); margin-top: 8px; }
 
 @media (max-width: 640px) {
   .sec-pin-grid { grid-template-columns: 1fr; }

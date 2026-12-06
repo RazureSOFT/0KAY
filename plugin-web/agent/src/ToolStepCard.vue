@@ -550,19 +550,20 @@ onUnmounted(() => { window.removeEventListener('keydown', onKeydown); if (copyTi
 /* A border tint, not a lift: a transcript holds dozens of these and they must not ripple
    as the cursor crosses the list. */
 .tool-card:hover{border-color:var(--md-outline)}
-button.tool-card-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:none;border-radius:0;background:transparent;padding:8px 12px;min-height:44px;cursor:pointer;font:var(--md-type-label-small-font)}
+button.tool-card-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:none;border-radius:var(--md-shape-none);background:transparent;padding:8px 12px;min-height:48px;cursor:pointer;font:var(--md-type-label-small-font)}
 /* The state layer, not a full container fill. */
 button.tool-card-head:hover{background:color-mix(in srgb,var(--md-on-surface) 6%,transparent)}
 /* The demo renders `write` and `edit` as written. An all-caps monospace label at 11px
    reads as a section header rather than the name of a step, so the transform is gone; the
    role's 500 replaces the 700, which was never a real weight. */
-.tool-kind{flex-shrink:0;font-weight: 500;text-transform:none;letter-spacing:0;color:var(--md-on-surface)}
-/* Monospace, so no `font:` shorthand — it would reset the family. Role numbers only. */
-.tool-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--code-font);font-size:var(--md-type-label-medium-size);line-height:16px;font-weight:400;color:var(--md-on-surface)}
-.tool-stat{flex-shrink:0;font-size:var(--md-type-label-small-size);line-height:16px;font-weight: 500;color:var(--md-primary);border:1px solid color-mix(in srgb,var(--md-primary) 30%,transparent);border-radius:var(--md-shape-full);padding:0 7px;background:color-mix(in srgb,var(--md-primary) 10%,transparent)}
-.tool-state{flex-shrink:0;font-size:var(--md-type-label-small-size);line-height:16px;font-weight:500;color:var(--md-on-surface-variant);opacity:.85}
+.tool-kind{flex-shrink:0;font-weight: var(--md-type-weight-medium);text-transform:none;letter-spacing:0;color:var(--md-on-surface)}
+/* Monospace: the `font:` shorthand carries the role and the family is re-applied after it,
+   so both the role numbers and the code face hold. */
+.tool-summary{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:var(--md-type-body-small-font);font-family:var(--code-font);line-height:16px;font-weight: var(--md-type-weight-regular);color:var(--md-on-surface)}
+.tool-stat{flex-shrink:0;font:var(--md-type-label-small-font);line-height:16px;font-weight: var(--md-type-weight-medium);color:var(--md-primary);border:1px solid color-mix(in srgb,var(--md-primary) 30%,transparent);border-radius:var(--md-shape-full);padding:0 7px;background:color-mix(in srgb,var(--md-primary) 10%,transparent)}
+.tool-state{flex-shrink:0;font:var(--md-type-label-small-font);line-height:16px;font-weight: var(--md-type-weight-medium);color:var(--md-on-surface-variant);opacity:.85}
 .tool-card.expanded .tool-chevron{transform:rotate(90deg)}
-.tool-dot{font-size:var(--md-type-label-small-size)}
+.tool-dot{font:var(--md-type-label-small-font)}
 .tool-dot.running,.tool-dot.pending{color:var(--md-warning)}
 .tool-dot.failed{color:var(--md-error)}
 .tool-dot.done{color:var(--md-success)}
@@ -574,39 +575,39 @@ button.tool-card-head:hover{background:color-mix(in srgb,var(--md-on-surface) 6%
 
 .tool-card-body{padding:4px 12px 12px;border-top:1px solid var(--md-outline-variant);display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(-4px);transition:opacity var(--duration-medium) var(--ease-out),transform var(--duration-medium) var(--ease-out)}
 .tool-card-body.open{opacity:1;transform:none}
-.tool-section-label{font-size:var(--md-type-label-medium-size);text-transform:uppercase;letter-spacing:.06em;color:var(--md-on-surface-variant);margin-top:4px}
-.tool-card-body pre{margin:0;max-height:340px;overflow:auto;background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-small);padding:8px 10px;font-family:var(--code-font);font-size:var(--md-type-label-medium-size);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.tool-section-label{font:var(--md-type-label-medium-font);text-transform:uppercase;letter-spacing:.06em;color:var(--md-on-surface-variant);margin-top:4px}
+.tool-card-body pre{margin:0;max-height:340px;overflow:auto;background:var(--md-surface-container-low);border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-small);padding:8px 10px;font:var(--md-type-label-medium-font);font-family:var(--code-font);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .tool-shot{margin:0;display:flex;flex-direction:column;gap:6px}
 .tool-shot img{width:100%;border-radius:var(--md-shape-medium);border:1px solid var(--md-outline-variant);background:var(--md-surface-container-lowest);display:block}
-.tool-shot figcaption{font-family:var(--code-font);font-size:var(--md-type-label-medium-size);color:var(--md-on-surface-variant);overflow-wrap:anywhere}
-.tool-section-text{margin:0;font-size:var(--md-type-label-medium-size);overflow-wrap:anywhere}
-.tool-error{background:var(--md-error-container);color:var(--md-on-error-container);padding:8px 12px;border-radius:var(--md-shape-small);margin:0;font-size:var(--md-type-label-medium-size);overflow-wrap:anywhere}
-.muted{font-size:var(--md-type-label-medium-size);color:var(--md-on-surface-variant);margin:0}
+.tool-shot figcaption{font:var(--md-type-label-medium-font);font-family:var(--code-font);color:var(--md-on-surface-variant);overflow-wrap:anywhere}
+.tool-section-text{margin:0;font:var(--md-type-label-medium-font);overflow-wrap:anywhere}
+.tool-error{background:var(--md-error-container);color:var(--md-on-error-container);padding:8px 12px;border-radius:var(--md-shape-small);margin:0;font:var(--md-type-label-medium-font);overflow-wrap:anywhere}
+.muted{font:var(--md-type-label-medium-font);color:var(--md-on-surface-variant);margin:0}
 /* Marked, not accented: a rewrite is a fact to disclose, not a warning to shout. The
    badge is the only place a plugin's name appears in the transcript, so it has to be
    readable without competing with the result itself. */
 .tool-rewrite{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--md-outline-variant) 55%,transparent);border-radius:var(--md-shape-small);background:var(--md-surface-container)}
 .tool-rewrite-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tool-rewrite-badge{font-size:var(--md-type-label-small-size);font-weight:600;color:var(--md-on-surface-variant);overflow-wrap:anywhere}
-#app .workspace .tool-rewrite-toggle,.tool-rewrite-toggle{flex:none;font:inherit;font-size:var(--md-type-label-small-size);min-height:0;padding:2px 9px;border-radius:var(--md-shape-full);border:1px solid color-mix(in srgb,var(--md-outline-variant) 60%,transparent);background:var(--md-surface-container-low);color:var(--md-on-surface);cursor:pointer}
+.tool-rewrite-badge{font:var(--md-type-label-small-font);color:var(--md-on-surface-variant);overflow-wrap:anywhere}
+#app .workspace .tool-rewrite-toggle,.tool-rewrite-toggle{flex:none;font:var(--md-type-label-small-font);min-height:0;padding:2px 9px;border-radius:var(--md-shape-full);border:1px solid color-mix(in srgb,var(--md-outline-variant) 60%,transparent);background:var(--md-surface-container-low);color:var(--md-on-surface);cursor:pointer}
 .tool-rewrite-toggle:hover{background:var(--md-secondary-container)}
-.tool-rewrite-hint{margin:0;font-size:var(--md-type-label-medium-size);line-height:1.5;color:var(--md-on-surface-variant);overflow-wrap:anywhere}
+.tool-rewrite-hint{margin:0;font:var(--md-type-label-medium-font);line-height:1.5;color:var(--md-on-surface-variant);overflow-wrap:anywhere}
 .tool-rewrite-raw{margin:2px 0 0!important;max-height:260px}
 .tool-dialog-backdrop{position:fixed;inset:0;background:color-mix(in srgb,var(--md-scrim,#000) 53%,transparent);z-index:var(--z-modal, 4000);display:grid;place-items:center;padding:20px}
 .tool-dialog{background:var(--md-surface);color:var(--md-on-surface);border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-large);padding:18px 20px;width:min(680px,100%);max-height:82vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .tool-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.tool-dialog h4{margin:0;font-size:var(--md-type-body-medium-size);overflow-wrap:anywhere;flex:1;min-width:0}
+.tool-dialog h4{margin:0;font:var(--md-type-body-medium-font);overflow-wrap:anywhere;flex:1;min-width:0}
 #app .tool-dialog-close,.tool-dialog-close{flex-shrink:0;width:40px;height:40px;min-height:0;padding:0;border:none;border-radius:var(--md-shape-full);background:transparent;color:var(--md-on-surface-variant);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition-fast),color var(--transition-fast)}
 #app .tool-dialog-close:hover,.tool-dialog-close:hover{background:color-mix(in srgb, var(--md-on-surface) 8%, transparent);box-shadow:none;filter:none;color:var(--md-on-surface)}
 #app .tool-dialog-close:active,.tool-dialog-close:active{background:color-mix(in srgb, var(--md-on-surface) 12%, transparent);border-radius:var(--md-shape-full)}
 .tool-search-results{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
-.tool-search-results a{color:var(--md-primary);font-size:var(--md-type-body-medium-size);font-weight:500;text-decoration:none}
+.tool-search-results a{color:var(--md-primary);font:var(--md-type-body-medium-emphasized-font);text-decoration:none}
 .tool-search-results a:hover{text-decoration:underline}
-.tool-search-results p{margin:4px 0 0;font-size:var(--md-type-label-medium-size);line-height:1.65;color:var(--md-on-surface)}
-.tool-search-results small{display:block;margin-top:2px;font-size:var(--md-type-label-medium-size);color:var(--md-on-surface-variant);overflow-wrap:anywhere}
-.tool-search-source{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:var(--md-shape-full);background:var(--md-surface-container);border:1px solid color-mix(in srgb,var(--md-outline-variant) 40%,transparent);font-size:var(--md-type-label-small-size);color:var(--md-on-surface-variant)}
+.tool-search-results p{margin:4px 0 0;font:var(--md-type-label-medium-font);line-height:1.65;color:var(--md-on-surface)}
+.tool-search-results small{display:block;margin-top:2px;font:var(--md-type-label-medium-font);color:var(--md-on-surface-variant);overflow-wrap:anywhere}
+.tool-search-source{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:var(--md-shape-full);background:var(--md-surface-container);border:1px solid color-mix(in srgb,var(--md-outline-variant) 40%,transparent);font:var(--md-type-label-small-font);color:var(--md-on-surface-variant)}
 .tool-body-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.tool-body-actions button{font:inherit;font-size:var(--md-type-label-medium-size);display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 10px;border-radius:var(--md-shape-full);border:1px solid color-mix(in srgb,var(--md-outline-variant) 50%,transparent);background:var(--md-surface-container-low);color:var(--md-on-surface);cursor:pointer;overflow:hidden;transition:background-color 160ms}
+.tool-body-actions button{font:var(--md-type-label-medium-font);display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 10px;border-radius:var(--md-shape-full);border:1px solid color-mix(in srgb,var(--md-outline-variant) 50%,transparent);background:var(--md-surface-container-low);color:var(--md-on-surface);cursor:pointer;overflow:hidden;transition:background-color 160ms}
 
 .tool-open-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tool-body-actions button:hover{background:var(--md-secondary-container)}
@@ -626,36 +627,36 @@ button.tool-card-head:hover{background:color-mix(in srgb,var(--md-on-surface) 6%
 .tool-chevron{width:22px;height:22px;display:inline-grid;place-items:center;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);transition:transform var(--md-spring-expressive-fast-spatial-dur, 366ms) var(--md-spring-bounce, ease-out),background-color 160ms}
 .tool-card-body{padding:8px 15px 15px;gap:8px;border-top-color:color-mix(in srgb,var(--md-outline-variant) 40%,transparent)}
 .tool-card-body pre{border-radius: var(--md-shape-large);background:var(--md-surface-container-lowest);border-color:color-mix(in srgb,var(--md-outline-variant) 40%,transparent)}
-.tool-section-label{font-weight:700}
+.tool-section-label{font-weight: var(--md-type-weight-bold)}
 
 .diff-wrap{display:flex;flex-direction:column;gap:10px}
 .diff-file{border:1px solid color-mix(in srgb,var(--md-outline-variant) 40%,transparent);border-radius: var(--md-shape-large);overflow:hidden;background:var(--md-surface-container-lowest)}
-.diff-file-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--md-surface-container);font-size:var(--md-type-label-medium-size);font-weight: 500}
+.diff-file-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--md-surface-container);font:var(--md-type-label-medium-font)}
 .diff-file-path{font-family:var(--code-font);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .diff-file-stat{flex:none;font-family:var(--code-font);color:var(--md-on-surface-variant)}
-.diff-body{max-height:360px;overflow:auto;font-family:var(--code-font);font-size:var(--md-type-label-medium-size);line-height:1.55;padding:4px 0}
+.diff-body{max-height:360px;overflow:auto;font:var(--md-type-label-medium-font);font-family:var(--code-font);line-height:1.55;padding:4px 0}
 .diff-line{display:grid;grid-template-columns:40px 40px 18px 1fr;white-space:pre;min-width:max-content}
 .diff-no{text-align:right;padding:0 6px;color:var(--md-on-surface-variant);opacity:.6;user-select:none;font-variant-numeric:tabular-nums}
 .diff-sign{text-align:center;user-select:none;opacity:.9}
 .diff-text{padding-right:12px}
 .diff-line.add{background:color-mix(in srgb,#2ea043 20%,transparent);color:#116329}
 .diff-line.del{background:color-mix(in srgb,#cf222e 18%,transparent);color:#82071e}
-.diff-line.add .diff-sign{color:#116329;font-weight:700}
-.diff-line.del .diff-sign{color:#cf222e;font-weight:700}
+.diff-line.add .diff-sign{color:#116329;font-weight: var(--md-type-weight-bold)}
+.diff-line.del .diff-sign{color:#cf222e;font-weight: var(--md-type-weight-bold)}
 .diff-line.hunk{background:var(--md-surface-container);color:var(--md-on-surface-variant)}
 .diff-line.meta{color:var(--md-on-surface-variant);opacity:.75}
 /* The artifacts are listed, not drawn. Each row is the whole click target, and the name wraps
    rather than truncating: two drawings from one tool often share a prefix, and clipped names
    would make them indistinguishable. */
-.tool-fields{display:grid;grid-template-columns:minmax(88px,auto) 1fr;gap:4px 12px;margin:8px 0 0;font-size:var(--md-type-label-medium-size)}
+.tool-fields{display:grid;grid-template-columns:minmax(88px,auto) 1fr;gap:4px 12px;margin:8px 0 0;font:var(--md-type-label-medium-font)}
 .tool-field{display:contents}
-.tool-fields dt{padding-top:3px;color:var(--md-on-surface-variant);font-size:var(--md-type-label-small-size);font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.tool-fields dt{padding-top:3px;color:var(--md-on-surface-variant);font:var(--md-type-label-small-emphasized-font);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 .tool-fields dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .tool-field-text{line-height:1.55}
 .tool-fields pre{margin:0;max-height:260px}
 .tool-path-list,.tool-chips{display:flex;flex-wrap:wrap;gap:5px}
-.tool-chip{padding:1px 8px;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);font-size:var(--md-type-label-medium-size);line-height:1.7}
-#app .workspace .tool-open.inline{min-height:0;padding:2px 8px;border-radius:var(--md-shape-xs);background:var(--md-surface-container-high);font-size:var(--md-type-label-medium-size);font-weight: 500;color:var(--md-primary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.tool-chip{padding:1px 8px;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);font:var(--md-type-label-medium-font);line-height:1.7}
+#app .workspace .tool-open.inline{min-height:0;padding:2px 8px;border-radius:var(--md-shape-xs);background:var(--md-surface-container-high);font:var(--md-type-label-medium-font);color:var(--md-primary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
 #app .workspace .tool-open.inline:hover{background:var(--md-secondary-container)}
 .tool-field-empty{color:var(--md-on-surface-variant)}
 </style>

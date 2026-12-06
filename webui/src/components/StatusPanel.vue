@@ -176,13 +176,13 @@ const moodMood = computed(() => lifeStore.emotionMood)
 
 .panel-header h2 {
   font-size: var(--font-size-md);
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   color: var(--neutral-gray-70);
 }
 
 .patch-badge {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: var(--md-type-weight-bold);
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--brand-primary);
@@ -210,7 +210,7 @@ const moodMood = computed(() => lifeStore.emotionMood)
 
 .section-title {
   font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   color: var(--neutral-gray-50);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -231,7 +231,7 @@ const moodMood = computed(() => lifeStore.emotionMood)
 
 .mood-label {
   font-size: var(--font-size-md);
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
 }
 
 .emotion-bars {
@@ -248,7 +248,7 @@ const moodMood = computed(() => lifeStore.emotionMood)
 
 .emotion-label {
   width: 80px;
-  font-size: var(--font-size-xs);
+  font: var(--md-type-label-small-font);
   color: var(--neutral-gray-40);
 }
 
@@ -272,7 +272,7 @@ const moodMood = computed(() => lifeStore.emotionMood)
   padding: var(--space-md);
   text-align: center;
   color: var(--neutral-gray-20);
-  font-size: var(--font-size-sm);
+  font: var(--md-type-body-small-font);
   background: var(--neutral-gray-4);
   border-radius: var(--radius-sm);
 }

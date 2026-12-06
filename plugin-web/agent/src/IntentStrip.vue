@@ -210,61 +210,61 @@ watch(() => props.saving, (now, before) => {
 <style scoped>
 .intent-strip{margin:6px 0 10px;border-radius:var(--md-shape-medium);background:var(--md-surface-container-low);overflow:hidden;border:1px solid transparent}
 .intent-strip.low{border-color:color-mix(in srgb,var(--md-error,#b3261e) 20%,transparent)}
-.intent-head{display:flex;align-items:center;gap:8px;padding:7px 11px;cursor:pointer;font-size:var(--md-type-label-medium-size);color:var(--md-on-surface-variant)}
-.intent-head strong{font-weight: 500;color:var(--md-on-surface);letter-spacing:.01em}
-.intent-chevron{display:inline-block;transition:transform .15s;font-size:var(--md-type-label-small-size)}
+.intent-head{display:flex;align-items:center;gap:8px;padding:7px 11px;cursor:pointer;font:var(--md-type-label-medium-font);color:var(--md-on-surface-variant)}
+.intent-head strong{font-weight: var(--md-type-weight-medium);color:var(--md-on-surface);letter-spacing:.01em}
+.intent-chevron{display:inline-block;transition:transform .15s;font:var(--md-type-label-small-font)}
 .intent-chevron.open{transform:rotate(90deg)}
-.intent-count{font-family:var(--code-font);font-size:var(--md-type-label-small-size);opacity:.85}
+.intent-count{font:var(--md-type-label-small-font);font-family:var(--code-font);opacity:.85}
 .intent-meter{flex:1;min-width:48px;height:4px;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);overflow:hidden}
 .intent-meter i{display:block;height:100%;border-radius:var(--md-shape-full);background:var(--md-primary);transition:width .35s ease}
 .intent-strip.full .intent-meter i{background:var(--md-success,#2e7d32)}
-.intent-rate{font-family:var(--code-font);font-size:var(--md-type-label-small-size);font-weight: 500;color:var(--md-on-surface);min-width:32px;text-align:right}
-.intent-verdict{padding:2px 8px;border-radius:var(--md-shape-full);font-size:var(--md-type-label-small-size);font-weight: 500;letter-spacing:.02em}
+.intent-rate{font:var(--md-type-label-small-font);font-family:var(--code-font);color:var(--md-on-surface);min-width:32px;text-align:right}
+.intent-verdict{padding:2px 8px;border-radius:var(--md-shape-full);font:var(--md-type-label-small-font);letter-spacing:.02em}
 .intent-verdict.pass{background:color-mix(in srgb,var(--md-success,#2e7d32) 16%,transparent);color:var(--md-success,#2e7d32)}
 .intent-verdict.reject{background:color-mix(in srgb,var(--md-error,#b3261e) 14%,transparent);color:var(--md-error,#b3261e)}
 .intent-edit-btn{flex:none;width:24px;height:24px;display:grid;place-items:center;border:0;border-radius:var(--md-shape-small);background:transparent;color:var(--md-on-surface-variant);cursor:pointer}
 .intent-edit-btn:hover{background:var(--md-surface-container-high);color:var(--md-on-surface)}
 .intent-body{padding:2px 11px 10px}
-.intent-approach{margin:0 0 8px;font-size:var(--md-type-label-medium-size);line-height:1.55;color:var(--md-on-surface-variant)}
-.intent-approach span{font-weight: 500;color:var(--md-on-surface);margin-right:6px}
+.intent-approach{margin:0 0 8px;font:var(--md-type-label-medium-font);line-height:1.55;color:var(--md-on-surface-variant)}
+.intent-approach span{font-weight: var(--md-type-weight-medium);color:var(--md-on-surface);margin-right:6px}
 .intent-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
-.intent-list li{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;padding:4px 0;font-size:var(--md-type-label-medium-size);line-height:1.5}
+.intent-list li{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;padding:4px 0;font:var(--md-type-label-medium-font);line-height:1.5}
 .intent-list.editing li{align-items:center;flex-wrap:nowrap;gap:6px}
 .intent-dot{width:7px;height:7px;border-radius:var(--md-shape-full);flex:none;background:var(--md-outline);align-self:center}
 .intent-list li.done .intent-dot{background:var(--md-success,#2e7d32)}
 .intent-list li.in_progress .intent-dot{background:var(--md-primary)}
 .intent-list li.blocked .intent-dot{background:var(--md-error,#b3261e)}
 .intent-list li.pending .intent-dot{background:var(--md-outline-variant,var(--md-outline))}
-.intent-id{font-family:var(--code-font);font-size:var(--md-type-label-small-size);opacity:.6}
+.intent-id{font:var(--md-type-label-small-font);font-family:var(--code-font);opacity:.6}
 .intent-desc{flex:1;min-width:140px;color:var(--md-on-surface)}
 .intent-list li.done .intent-desc{color:var(--md-on-surface-variant)}
-.intent-status{font-size:var(--md-type-label-small-size);font-weight: 500;letter-spacing:.02em;padding:1px 7px;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);color:var(--md-on-surface-variant)}
+.intent-status{font:var(--md-type-label-small-font);letter-spacing:.02em;padding:1px 7px;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);color:var(--md-on-surface-variant)}
 .intent-list li.done .intent-status{background:color-mix(in srgb,var(--md-success,#2e7d32) 15%,transparent);color:var(--md-success,#2e7d32)}
 .intent-list li.blocked .intent-status{background:color-mix(in srgb,var(--md-error,#b3261e) 13%,transparent);color:var(--md-error,#b3261e)}
-.intent-method,.intent-evidence{flex-basis:100%;font-size:var(--md-type-label-small-size);color:var(--md-on-surface-variant);padding-left:14px}
+.intent-method,.intent-evidence{flex-basis:100%;font:var(--md-type-label-small-font);color:var(--md-on-surface-variant);padding-left:14px}
 .intent-evidence{font-family:var(--code-font);opacity:.8}
-.intent-source{font-size:var(--md-type-label-small-size);font-weight: 500;color:var(--md-primary)}
-.intent-feedback{margin-top:8px;padding:8px 10px;border-radius: var(--md-shape-medium);background:color-mix(in srgb,var(--md-error,#b3261e) 8%,transparent);font-size:var(--md-type-label-medium-size);line-height:1.55}
-.intent-feedback strong{display:block;margin-bottom:3px;color:var(--md-error,#b3261e);font-size:var(--md-type-label-medium-size);letter-spacing:.02em}
-.intent-feedback-source{margin-left:8px;padding:1px 7px;border-radius:var(--md-shape-full);font-weight: 500;font-size:var(--md-type-label-small-size);letter-spacing:0;background:color-mix(in srgb,var(--md-error,#b3261e) 14%,transparent);opacity:.85}
+.intent-source{font:var(--md-type-label-small-font);color:var(--md-primary)}
+.intent-feedback{margin-top:8px;padding:8px 10px;border-radius: var(--md-shape-medium);background:color-mix(in srgb,var(--md-error,#b3261e) 8%,transparent);font:var(--md-type-label-medium-font);line-height:1.55}
+.intent-feedback strong{display:block;margin-bottom:3px;color:var(--md-error,#b3261e);font:var(--md-type-label-medium-font);letter-spacing:.02em}
+.intent-feedback-source{margin-left:8px;padding:1px 7px;border-radius:var(--md-shape-full);font:var(--md-type-label-small-font);letter-spacing:0;background:color-mix(in srgb,var(--md-error,#b3261e) 14%,transparent);opacity:.85}
 .intent-feedback p{margin:0}
 .intent-feedback ul{margin:6px 0 0;padding-left:18px;color:var(--md-on-surface-variant)}
-/* Editing controls: one line each, 40px tall, so a row is a target and not a
+/* Editing controls: one line each, 48dp tall, so a row is a target and not a
  * table cell. `min-height` on the row rather than the input keeps the delete
  * button aligned with the field it deletes. */
-.intent-list.editing li{min-height:36px}
-.intent-input{min-width:0;height:30px;padding:0 8px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-small);background:var(--md-surface);color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size)}
+.intent-list.editing li{min-height:48px}
+.intent-input{min-width:0;height:30px;padding:0 8px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-small);background:var(--md-surface);color:var(--md-on-surface);font:var(--md-type-label-medium-font)}
 .intent-input.grow{flex:1}
 .intent-input:focus{outline:none;border-color:var(--md-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--md-primary) 20%,transparent)}
-.intent-select{flex:none;height:30px;padding:0 6px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-small);background:var(--md-surface);color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size)}
-.intent-row-btn{flex:none;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:var(--md-shape-small);background:transparent;color:var(--md-on-surface-variant);cursor:pointer;font-size:var(--md-type-label-medium-size)}
+.intent-select{flex:none;height:30px;padding:0 6px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-small);background:var(--md-surface);color:var(--md-on-surface);font:var(--md-type-label-medium-font)}
+.intent-row-btn{flex:none;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:var(--md-shape-small);background:transparent;color:var(--md-on-surface-variant);cursor:pointer;font:var(--md-type-label-medium-font)}
 .intent-row-btn.danger:hover{background:color-mix(in srgb,var(--md-error,#b3261e) 14%,transparent);color:var(--md-error,#b3261e)}
 .intent-field{display:flex;flex-direction:column;gap:4px;margin:0 0 9px}
-.intent-field-label{font-size:var(--md-type-label-small-size);font-weight: 500;color:var(--md-on-surface-variant)}
-.intent-empty-hint{margin:2px 0 6px;font-size:var(--md-type-label-medium-size);color:var(--md-on-surface-variant)}
+.intent-field-label{font:var(--md-type-label-small-font);color:var(--md-on-surface-variant)}
+.intent-empty-hint{margin:2px 0 6px;font:var(--md-type-label-medium-font);color:var(--md-on-surface-variant)}
 .intent-actions{display:flex;align-items:center;gap:6px;margin-top:9px}
 .intent-spacer{flex:1}
-.intent-action{height:30px;padding:0 12px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-full);background:transparent;color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size);font-weight: 500;cursor:pointer}
+.intent-action{height:30px;padding:0 12px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-full);background:transparent;color:var(--md-on-surface);font:var(--md-type-label-medium-font);cursor:pointer}
 .intent-action:hover:not(:disabled){background:var(--md-surface-container-high)}
 .intent-action.primary{border-color:transparent;background:var(--md-primary);color:var(--md-on-primary)}
 .intent-action.primary:hover:not(:disabled){background:color-mix(in srgb,var(--md-primary) 88%,#000)}

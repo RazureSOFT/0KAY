@@ -384,7 +384,7 @@ onBeforeUnmount(() => {
   background: transparent;
   color: var(--md-on-surface);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   text-align: left;
   cursor: pointer;
   white-space: nowrap;

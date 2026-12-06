@@ -690,20 +690,20 @@ const providerTypeOptions = computed(() =>
 
 .pp-editor-head { display: flex; align-items: center; gap: 14px; }
 .pp-back {
-  flex: none; width: 40px; height: 40px; border-radius: 12px;
+  flex: none; width: 40px; height: 40px; border-radius: var(--md-shape-medium);
   display: grid; place-items: center; cursor: pointer;
   border: 1px solid var(--md-outline-variant); background: var(--md-surface-container-low);
   color: var(--md-on-surface); transition: background-color var(--duration-short) var(--ease-out), border-color var(--duration-short) var(--ease-out);
 }
 .pp-back:hover { background: var(--md-surface-container); border-color: var(--md-primary); }
 .pp-editor-title { flex: 1; min-width: 0; }
-.pp-editor-title h2 { margin: 0; font-size: 19px; font-weight: 700; }
+.pp-editor-title h2 { margin: 0; font-size: var(--font-size-md); font-weight: var(--md-type-weight-bold); }
 .pp-editor-title .card-desc { margin: 3px 0 0; }
 
-.pp-section { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border: 1px solid var(--md-outline-variant); border-radius: 16px; background: var(--md-surface-container-lowest); }
+.pp-section { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-large); background: var(--md-surface-container-lowest); }
 .pp-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.pp-section-title { margin: 0; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--md-on-surface-variant); }
-.pp-count { color: var(--md-primary); font-weight: 700; margin-left: 4px; }
+.pp-section-title { margin: 0; font-size: 14px; font-weight: var(--md-type-weight-bold); text-transform: uppercase; letter-spacing: 0.6px; color: var(--md-on-surface-variant); }
+.pp-count { color: var(--md-primary); font-weight: var(--md-type-weight-bold); margin-left: 4px; }
 .pp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .pp-grid .field { margin-bottom: 0; }
 .pp-span { grid-column: 1 / -1; }
@@ -711,25 +711,25 @@ const providerTypeOptions = computed(() =>
 
 .pp-key { display: flex; align-items: center; gap: 8px; }
 .pp-key .input { flex: 1; }
-.pp-key-toggle { flex: none; height: 40px; padding-inline: 14px; border-radius: 12px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); cursor: pointer; font-size: 13px; font-weight: 500; }
+.pp-key-toggle { flex: none; height: 40px; padding-inline: 14px; border-radius: var(--md-shape-medium); border: 1px solid var(--md-outline-variant); background: var(--md-surface-container); color: var(--md-on-surface); cursor: pointer; font-size: var(--font-size-base); font-weight: var(--md-type-weight-medium); }
 .pp-key-toggle:hover { border-color: var(--md-primary); color: var(--md-primary); }
 
-.pp-status { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); white-space: nowrap; }
-.pp-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .55; }
+.pp-status { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: var(--md-shape-full); font-size: var(--font-size-sm); font-weight: var(--md-type-weight-medium); background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); white-space: nowrap; }
+.pp-dot { width: 8px; height: 8px; border-radius: var(--md-shape-full); background: currentColor; opacity: .55; }
 .pp-status.ok { background: var(--md-success-container); color: var(--md-on-success-container); }
 .pp-status.error { background: var(--md-error-container); color: var(--md-on-error-container); }
 .pp-status.checking { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .pp-status.checking .pp-dot { animation: pp-pulse 1s ease-in-out infinite; }
 @keyframes pp-pulse { 50% { opacity: .15; } }
 
-.pp-probe { margin: 6px 0 0; font-size: 12.5px; }
+.pp-probe { margin: 6px 0 0; font-size: var(--font-size-sm); }
 .pp-probe.ok { color: var(--md-success); }
 .pp-probe.err { color: var(--md-error); }
 
-.pp-discovered { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--md-primary-container); color: var(--md-on-primary-container); font-size: 13px; font-weight: 500; }
+.pp-discovered { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: var(--md-shape-medium); background: var(--md-primary-container); color: var(--md-on-primary-container); font-size: var(--font-size-base); font-weight: var(--md-type-weight-medium); }
 .pp-model-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pp-search { flex: 1; min-width: 160px; }
-.pp-mini { height: 34px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container-low); color: var(--md-on-surface-variant); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.pp-mini { height: 34px; padding: 0 12px; border-radius: var(--md-shape-medium); border: 1px solid var(--md-outline-variant); background: var(--md-surface-container-low); color: var(--md-on-surface-variant); font-size: var(--font-size-sm); font-weight: var(--md-type-weight-medium); cursor: pointer; }
 .pp-mini:hover { border-color: var(--md-primary); color: var(--md-primary); }
 
 .pp-add-model { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
@@ -737,20 +737,20 @@ const providerTypeOptions = computed(() =>
 .pp-add-model .btn { flex: none; white-space: nowrap; }
 .pp-add-error { color: var(--md-error); }
 
-.pp-remove { flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--md-on-surface-variant); font-size: 17px; line-height: 1; cursor: pointer; }
+.pp-remove { flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--md-shape-small); background: transparent; color: var(--md-on-surface-variant); font-size: var(--font-size-md); line-height: 1; cursor: pointer; }
 .pp-remove:hover { background: color-mix(in srgb, var(--md-error) 14%, transparent); color: var(--md-error); }
 
-.pp-models { display: flex; flex-direction: column; border: 1px solid var(--md-outline-variant); border-radius: 16px; overflow: hidden; max-height: 340px; overflow-y: auto; }
+.pp-models { display: flex; flex-direction: column; border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-large); overflow: hidden; max-height: 340px; overflow-y: auto; }
 .pp-model { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--md-outline-variant); background: var(--md-surface-container-lowest); }
 .pp-model:first-child { border-top: 0; }
 .pp-model.off { opacity: .5; }
-.pp-model-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
-.pp-star { flex: none; width: 30px; height: 30px; border: 0; background: transparent; color: var(--md-on-surface-variant); font-size: 17px; cursor: pointer; border-radius: 8px; }
+.pp-model-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-base); }
+.pp-star { flex: none; width: 30px; height: 30px; border: 0; background: transparent; color: var(--md-on-surface-variant); font-size: var(--font-size-md); cursor: pointer; border-radius: var(--md-shape-small); }
 .pp-star:hover { background: var(--md-surface-container); color: var(--md-primary); }
 .pp-star.on { color: #e0a800; cursor: default; }
 .pp-switch { flex: none; width: 40px; height: 22px; accent-color: var(--md-primary); cursor: pointer; }
-.pp-type { flex: none; height: 28px; max-width: 132px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--md-outline-variant); background: var(--md-surface-container-low); color: var(--md-on-surface-variant); font-size: 12px; cursor: pointer; }
-.pp-type.tagged { border-color: color-mix(in srgb, var(--md-primary) 55%, var(--md-outline-variant)); color: var(--md-primary); font-weight: 500; }
+.pp-type { flex: none; height: 28px; max-width: 132px; padding: 0 6px; border-radius: var(--md-shape-small); border: 1px solid var(--md-outline-variant); background: var(--md-surface-container-low); color: var(--md-on-surface-variant); font-size: 12px; cursor: pointer; }
+.pp-type.tagged { border-color: color-mix(in srgb, var(--md-primary) 55%, var(--md-outline-variant)); color: var(--md-primary); font-weight: var(--md-type-weight-medium); }
 
 /* The window is a fixed-width column so the numbers line up down the list; a model
    list is read by comparing rows, and ragged digits defeat that. Tabular numerals
@@ -771,7 +771,7 @@ const providerTypeOptions = computed(() =>
 .pp-editor-actions { display: flex; gap: 10px; }
 
 .pp-list-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.pp-list-head h2 { margin: 0; font-size: 19px; font-weight: 700; }
+.pp-list-head h2 { margin: 0; font-size: var(--font-size-md); font-weight: var(--md-type-weight-bold); }
 .pp-list-head .card-desc { margin: 3px 0 0; }
 .pp-list-actions { display: flex; gap: 8px; }
 
@@ -784,25 +784,25 @@ const providerTypeOptions = computed(() =>
 .pp-kinds { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 12px; }
 .pp-kind {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  padding: 6px 12px; border-radius: var(--md-shape-full); cursor: pointer;
   border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container-lowest);
   color: var(--md-on-surface-variant);
-  font-size: 13px; font-weight: 500; line-height: 1;
+  font-size: var(--font-size-base); font-weight: var(--md-type-weight-medium); line-height: 1;
 }
 .pp-kind:hover { border-color: color-mix(in srgb, var(--md-primary) 40%, var(--md-outline-variant)); color: var(--md-on-surface); }
 .pp-kind.active { background: var(--md-secondary-container); border-color: transparent; color: var(--md-on-secondary-container); }
 .pp-kind-count {
-  min-width: 18px; padding: 1px 5px; border-radius: 999px;
+  min-width: 18px; padding: 1px 5px; border-radius: var(--md-shape-full);
   background: color-mix(in srgb, currentColor 12%, transparent);
-  font-size: 11px; font-weight: 700; text-align: center;
+  font-size: 11px; font-weight: var(--md-type-weight-bold); text-align: center;
 }
 .pp-card {
   display: flex; flex-direction: column; gap: 12px; padding: 16px;
   /* Without this the card's min-content width (a long base URL, a row of model
      chips) wins over the grid track and the card renders wider than the screen. */
   min-width: 0;
-  border: 1px solid var(--md-outline-variant); border-radius: 20px;
+  border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-large-increased);
   background: var(--md-surface-container-low);
   transition: border-color var(--duration-medium) var(--ease-out), transform var(--duration-medium) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out);
 }
@@ -812,13 +812,13 @@ const providerTypeOptions = computed(() =>
 .pp-card.default { border-color: color-mix(in srgb, var(--md-primary) 60%, var(--md-outline-variant)); }
 .pp-card.off { opacity: .62; }
 .pp-card-head { display: flex; align-items: center; gap: 12px; }
-.pp-logo { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); overflow: hidden; }
+.pp-logo { flex: none; width: 42px; height: 42px; border-radius: var(--md-shape-medium); display: grid; place-items: center; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); overflow: hidden; }
 .pp-logo img { width: 26px; height: 26px; }
 .pp-card-id { flex: 1; min-width: 0; }
-.pp-card-id strong { display: block; font-size: 15.5px; font-weight: 700; }
+.pp-card-id strong { display: block; font-size: var(--font-size-base); font-weight: var(--md-type-weight-bold); }
 .pp-url {
   display: flex; align-items: center; gap: 5px; width: 100%; margin-top: 2px;
-  padding: 2px 6px; margin-left: -6px; border: 0; border-radius: 7px; background: transparent;
+  padding: 2px 6px; margin-left: -6px; border: 0; border-radius: var(--md-shape-small); background: transparent;
   color: var(--md-on-surface-variant); font: inherit; text-align: left; cursor: pointer;
   transition: background var(--duration-short) var(--ease-out), color var(--duration-short) var(--ease-out);
 }
@@ -841,7 +841,7 @@ const providerTypeOptions = computed(() =>
 .pp-url:focus-visible svg { opacity: .7; }
 .pp-url.empty { cursor: default; color: var(--md-outline); }
 .pp-card-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.pp-badge { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; }
+.pp-badge { font-size: var(--font-size-xs); font-weight: var(--md-type-weight-bold); padding: 3px 9px; border-radius: var(--md-shape-full); background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; }
 .pp-badge.primary { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 
 .pp-card-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -854,12 +854,12 @@ const providerTypeOptions = computed(() =>
    width guarantees three per row, and five chips plus the overflow badge is exactly two rows —
    the box can no longer overflow, so nothing is ever cut. */
 .pp-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; height: 78px; overflow: hidden; }
-.pp-chip { font-size: 11.5px; line-height: 15px; padding: 3px 9px; border-radius: 999px; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-chip { font-size: var(--font-size-xs); line-height: 15px; padding: 3px 9px; border-radius: var(--md-shape-full); background: var(--md-surface-container-high); color: var(--md-on-surface-variant); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-chip.more, .pp-chip.empty { background: transparent; border: 1px dashed var(--md-outline-variant); }
 
 .pp-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 
-.pp-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 16px; color: var(--md-on-surface-variant); border: 1px dashed var(--md-outline-variant); border-radius: 20px; }
+.pp-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 16px; color: var(--md-on-surface-variant); border: 1px dashed var(--md-outline-variant); border-radius: var(--md-shape-large-increased); }
 
 @media (max-width: 640px) {
   .pp-grid { grid-template-columns: 1fr; }

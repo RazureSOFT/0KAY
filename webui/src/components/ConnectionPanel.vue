@@ -220,7 +220,7 @@ async function copyLink() {
 }
 .connection-qr svg {
   background: #fff;
-  border-radius: 8px;
+  border-radius: var(--md-shape-small);
   padding: 6px;
   
   width: 100%;

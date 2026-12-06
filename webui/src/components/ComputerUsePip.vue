@@ -230,7 +230,7 @@ onUnmounted(() => {
   min-width: 260px;
   min-height: 180px;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: var(--md-shape-large-increased);
   background: var(--md-surface-container);
   color: var(--md-on-surface);
   border: 1px solid var(--md-outline-variant);
@@ -251,7 +251,7 @@ onUnmounted(() => {
 .cu-dot {
   width: 9px;
   height: 9px;
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   flex: none;
   background: var(--md-outline);
 }
@@ -262,8 +262,8 @@ onUnmounted(() => {
 }
 .cu-title {
   flex: 1;
-  font-size: 12.5px;
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: var(--md-type-weight-medium);
   letter-spacing: 0.2px;
   white-space: nowrap;
   overflow: hidden;
@@ -274,7 +274,7 @@ onUnmounted(() => {
   border: 0;
   width: 26px;
   height: 26px;
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   cursor: pointer;
   font: inherit;
   line-height: 1;
@@ -303,7 +303,7 @@ onUnmounted(() => {
   padding: 16px;
   text-align: center;
   color: var(--md-on-surface-variant);
-  font-size: 13px;
+  font-size: var(--font-size-base);
 }
 .cu-resize {
   position: absolute;
@@ -313,7 +313,7 @@ onUnmounted(() => {
   height: 16px;
   cursor: nwse-resize;
   background: linear-gradient(135deg, transparent 50%, var(--md-outline) 50%);
-  border-bottom-right-radius: 18px;
+  border-bottom-right-radius: var(--md-shape-large-increased);
   opacity: 0.7;
 }
 .cu-fab {
@@ -325,10 +325,10 @@ onUnmounted(() => {
   align-items: center;
   gap: 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--md-shape-full);
   padding: 10px 16px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   cursor: pointer;
   color: var(--md-on-primary);
   background: var(--md-primary);
@@ -337,7 +337,7 @@ onUnmounted(() => {
 .cu-fab-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   background: var(--md-success);
   animation: cu-pulse 1.6s var(--ease-emphasized) infinite;
 }

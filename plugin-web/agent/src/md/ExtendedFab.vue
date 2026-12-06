@@ -7,17 +7,16 @@
  * puts that action in a FAB, floating over the content it creates into, so it is
  * always reachable without scrolling and always in the same place.
  *
- * Values are `ExtendedFabPrimaryTokens` (v0_103):
+ * The Expressive ramp has three sizes, not the baseline's one:
  *
- *   ContainerHeight            56dp
- *   ContainerShape             CornerLarge = 16dp     ← not the Increased 20dp
- *   ContainerColor             primary-container
- *   IconColor / LabelTextColor on-primary-container
- *   IconSize                   24dp
- *   LabelTextFont              LabelLarge
- *   ContainerElevation         Level3
- *   HoverContainerElevation    Level4      ← lifts on hover
- *   PressedContainerElevation  Level3      ← back to rest, NOT scaled
+ *   size    height  type            icon  padding
+ *   sm       56dp   label-large      24   20 / 24
+ *   md       80dp   title-medium     24   24 / 32
+ *   lg       96dp   headline-small   32   32 / 40
+ *
+ * Shape is `CornerLarge` (16dp) at every tier — not the Increased 20dp.
+ * ContainerColor primary-container, label/icon on-primary-container. Level3 at rest,
+ * Level4 on hover, back to Level3 on press (never scaled).
  *
  * The label is what makes it an *extended* FAB rather than a round one; a round FAB
  * with no text would leave the action unnamed, which is worse here because "new chat"
@@ -28,11 +27,11 @@ import { computed } from 'vue'
 const props = withDefaults(defineProps<{
   /** Button label. Extended FABs are labelled by design. */
   label: string
-  /** Lower-case MD3 size; `sm` for secondary creation actions. */
-  size?: 'sm' | 'md'
+  /** Expressive size: `sm` 56, `md` 80, `lg` 96. `sm` is the old baseline height. */
+  size?: 'sm' | 'md' | 'lg'
   disabled?: boolean
 }>(), {
-  size: 'md',
+  size: 'sm',
   disabled: false,
 })
 
@@ -42,7 +41,7 @@ const classes = computed(() => ['md-extended-fab', `md-extended-fab--${props.siz
 
 /**
  * Radius inline, for the same reason the icon button does it: the host sets
- * `#app button { border-radius: 18px }` at (1,0,1), and a scoped `.md-extended-fab`
+ * An 18px radius on `#app button` at (1,0,1), and a scoped `.md-extended-fab`
  * is (0,2,0), so a rule in this file loses. Computed geometry is data — inline style
  * outranks every selector without an id.
  *
@@ -91,14 +90,32 @@ const style = computed(() => ({
   transition: box-shadow var(--duration-medium) var(--ease-out);
 }
 
-/* 56dp default, 48dp for the small step. Both above the 44px target floor. */
-.md-extended-fab--md {
+/* The three Expressive heights. All are above the 48dp target floor, so the painted
+   box and the touch target are the same rectangle here. */
+.md-extended-fab--sm {
   block-size: 56px;
 }
-.md-extended-fab--sm {
-  block-size: 48px;
-  padding-inline: 16px 20px;
-  gap: 8px;
+.md-extended-fab--md {
+  block-size: 80px;
+  gap: 12px;
+  padding-inline: 24px 32px;
+  font: var(--md-type-title-medium-font);
+  letter-spacing: var(--md-type-title-medium-tracking);
+}
+.md-extended-fab--lg {
+  block-size: 96px;
+  gap: 12px;
+  padding-inline: 32px 40px;
+  font: var(--md-type-headline-small-font);
+  letter-spacing: var(--md-type-headline-small-tracking);
+}
+.md-extended-fab--md .md-extended-fab__icon {
+  inline-size: 24px;
+  block-size: 24px;
+}
+.md-extended-fab--lg .md-extended-fab__icon {
+  inline-size: 32px;
+  block-size: 32px;
 }
 
 .md-extended-fab__icon {

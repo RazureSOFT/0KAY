@@ -16,6 +16,14 @@ const router = createRouter({
     { path: '/login', name: 'login', component: () => import('../pages/LoginPage.vue') },
     // The IDE: files on the left, contents in the middle, the agent on the right.
     { path: '/ide', name: 'ide', component: () => import('../pages/IdePage.vue') },
+    // First-party marketplace. It used to arrive as an installed UI patch; the
+    // patch is now ignored for this path so the built-in page and its strings win.
+    {
+      path: '/marketplace',
+      name: 'marketplace',
+      component: () => import('../pages/MarketplacePage.vue'),
+      meta: { titleKey: 'marketplace.title' },
+    },
     { path: '/:pathMatch(.*)*', name: 'catch-all', component: PatchPage },
   ],
 })

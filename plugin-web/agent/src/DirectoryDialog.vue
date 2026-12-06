@@ -121,44 +121,40 @@ function submitFolder() {
   border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-large-increased);
   background:var(--md-surface);color:var(--md-on-surface);box-shadow:var(--shadow-4)}
 .directory-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.directory-dialog h2{margin:0;font-size:var(--md-type-body-large-size);font-weight: 500}
+.directory-dialog h2{margin:0;font:var(--md-type-body-large-emphasized-font)}
 
 /* Text action: no container, so it cannot be mistaken for a field. */
 .directory-dialog header button{flex:none;padding:4px 10px;border:0;border-radius:var(--md-shape-small);background:transparent;
-  color:var(--md-primary);font:inherit;font-size:var(--md-type-label-medium-size);font-weight: 500;cursor:pointer}
+  color:var(--md-primary);font:var(--md-type-label-medium-font);cursor:pointer}
 .directory-dialog header button:hover{background:color-mix(in srgb,var(--md-primary) 10%,transparent)}
 
 .directory-roots{display:flex;flex-wrap:wrap;gap:8px}
 .directory-roots button{padding:6px 12px;border:1px solid var(--md-outline-variant);border-radius:var(--md-shape-full);
-  background:transparent;color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size);cursor:pointer}
+  background:transparent;color:var(--md-on-surface);font:var(--md-type-label-medium-font);cursor:pointer}
 .directory-roots button:hover:not(:disabled){border-color:var(--md-primary);color:var(--md-primary)}
 
-.directory-dialog code{padding:8px 10px;border-radius: var(--md-shape-medium);background:var(--md-surface-container-low);
-  font-family:var(--code-font);font-size:var(--md-type-label-medium-size);overflow-wrap:anywhere}
+.directory-dialog code{padding:8px 10px;border-radius: var(--md-shape-medium);background:var(--md-surface-container-low);font:var(--md-type-label-medium-font);font-family:var(--code-font);overflow-wrap:anywhere}
 
 .new-folder{display:flex;gap:8px}
 .new-folder input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--md-outline-variant);border-radius: var(--md-shape-medium);
-  background:var(--md-surface-container-lowest);color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size)}
+  background:var(--md-surface-container-lowest);color:var(--md-on-surface);font:var(--md-type-label-medium-font)}
 .new-folder button{flex:none;padding:8px 14px;border:0;border-radius: var(--md-shape-medium);
-  background:var(--md-secondary-container);color:var(--md-on-secondary-container);
-  font:inherit;font-size:var(--md-type-label-medium-size);font-weight: 500;cursor:pointer}
+  background:var(--md-secondary-container);color:var(--md-on-secondary-container);font:var(--md-type-label-medium-font);cursor:pointer}
 .new-folder button:disabled{opacity:.45;cursor:not-allowed}
 
-.directory-dialog .error{margin:0;color:var(--md-error,#ba1a1a);font-size:var(--md-type-label-medium-size)}
+.directory-dialog .error{margin:0;color:var(--md-error,#ba1a1a);font:var(--md-type-label-medium-font)}
 
 /* Rows keep a quiet container, which is what separates them from the path field. */
 .directory-list{display:flex;flex-direction:column;gap:6px;min-height:180px;max-height:360px;overflow:auto}
 .directory-list button{display:flex;align-items:center;gap:9px;justify-content:flex-start;
   padding:8px 10px;border:0;border-radius: var(--md-shape-medium);
-  background:var(--md-surface-container-low);color:var(--md-on-surface);
-  font:inherit;font-size:var(--md-type-label-medium-size);text-align:left;cursor:pointer}
+  background:var(--md-surface-container-low);color:var(--md-on-surface);font:var(--md-type-label-medium-font);text-align:left;cursor:pointer}
 .directory-list button:hover:not(:disabled){background:var(--md-secondary-container)}
 .directory-list button svg{flex:none;color:var(--md-on-surface-variant)}
-.muted{margin:6px 2px;opacity:.7;font-size:var(--md-type-label-medium-size)}
+.muted{margin:6px 2px;opacity:.7;font:var(--md-type-label-medium-font)}
 
 .directory-dialog footer{display:flex;justify-content:flex-end}
 .directory-dialog footer button{padding:9px 18px;border:0;border-radius:var(--md-shape-full);
-  background:var(--md-primary);color:var(--md-on-primary);
-  font:inherit;font-size:var(--md-type-label-medium-size);font-weight: 500;cursor:pointer}
+  background:var(--md-primary);color:var(--md-on-primary);font:var(--md-type-label-medium-font);cursor:pointer}
 .directory-dialog footer button:disabled{opacity:.45;cursor:not-allowed}
 </style>

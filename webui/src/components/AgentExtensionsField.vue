@@ -227,12 +227,12 @@ onMounted(load)
 <style scoped>
 .extensions-panel { display: flex; flex-direction: column; gap: 10px; }
 .extensions-lead { margin: 0; }
-.extensions-error { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--md-error, #ba1a1a) 12%, transparent); color: var(--md-error, #ba1a1a); }
-.extensions-notice { margin: 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
-.extensions-empty { margin: 0; padding: 16px; border-radius: 12px; background: var(--md-surface-container-low); font-size: 13px; color: var(--md-on-surface-variant); }
+.extensions-error { margin: 0; padding: 8px 12px; border-radius: var(--md-shape-medium); font-size: var(--font-size-base); background: color-mix(in srgb, var(--md-error, #ba1a1a) 12%, transparent); color: var(--md-error, #ba1a1a); }
+.extensions-notice { margin: 0; padding: 8px 12px; border-radius: var(--md-shape-medium); font-size: var(--font-size-base); background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+.extensions-empty { margin: 0; padding: 16px; border-radius: var(--md-shape-medium); background: var(--md-surface-container-low); font-size: var(--font-size-base); color: var(--md-on-surface-variant); }
 .extensions-empty small { color: var(--md-on-surface-variant); opacity: .8; }
 .extensions-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.extension { padding: 12px 14px; border-radius: 16px; background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); display: flex; flex-direction: column; gap: 6px; }
+.extension { padding: 12px 14px; border-radius: var(--md-shape-large); background: var(--md-surface-container-low); border: 1px solid var(--md-outline-variant); display: flex; flex-direction: column; gap: 6px; }
 .extension.off { opacity: .68; }
 .extension.broken { border-style: dashed; }
 .extension-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -240,14 +240,14 @@ onMounted(load)
 .extension-name { display: inline-flex; align-items: baseline; gap: 8px; }
 .extension-version { font-family: var(--code-font, ui-monospace, monospace); font-size: 11px; color: var(--md-on-surface-variant); }
 .extension-unload, .extension-remove { flex: none; }
-.extension-desc { margin: 0; font-size: 13px; color: var(--md-on-surface-variant); }
-.extension-problem { margin: 0; font-size: 13px; color: var(--md-error, #ba1a1a); }
+.extension-desc { margin: 0; font-size: var(--font-size-base); color: var(--md-on-surface-variant); }
+.extension-problem { margin: 0; font-size: var(--font-size-base); color: var(--md-error, #ba1a1a); }
 .extension-effects { display: flex; flex-wrap: wrap; gap: 6px; }
-.extension-chip { padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500; background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
-.extension-perms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11.5px; }
+.extension-chip { padding: 2px 9px; border-radius: var(--md-shape-full); font-size: var(--font-size-xs); font-weight: var(--md-type-weight-medium); background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
+.extension-perms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--font-size-xs); }
 .extension-perms-label { color: var(--md-on-surface-variant); }
-.extension-perms code { padding: 1px 6px; border-radius: 6px; font-size: 11px; background: color-mix(in srgb, var(--md-primary) 10%, transparent); color: var(--md-primary); }
+.extension-perms code { padding: 1px 6px; border-radius: var(--md-shape-small); font-size: 11px; background: color-mix(in srgb, var(--md-primary) 10%, transparent); color: var(--md-primary); }
 .extension-warn { margin: 0; font-size: 12px; color: var(--md-on-surface-variant); font-style: italic; }
 .extensions-footer { margin: 0; }
-.extensions-dir { margin: 0; font-family: var(--code-font, ui-monospace, monospace); font-size: 11.5px; word-break: break-all; opacity: .75; }
+.extensions-dir { margin: 0; font-family: var(--code-font, ui-monospace, monospace); font-size: var(--font-size-xs); word-break: break-all; opacity: .75; }
 </style>

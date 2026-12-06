@@ -243,7 +243,7 @@ const indicatorStyle = computed(() => {
   inset-inline-start: var(--md-tab-indicator-left, 0);
   inline-size: var(--md-tab-indicator-width, 0);
   block-size: 3px;
-  border-radius:var(--md-shape-xs) var(--md-shape-xs) 0 0;
+  border-radius:var(--md-shape-xs) var(--md-shape-xs) var(--md-shape-none) var(--md-shape-none);
   background: var(--md-primary);
   transition:
     inset-inline-start var(--md-spring-expressive-default-spatial-dur, 399ms) var(--md-spring-soft, ease-out),

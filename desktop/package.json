@@ -6,6 +6,7 @@
   "main": "main.js",
   "type": "commonjs",
   "scripts": {
+    "postinstall": "node scripts/verify-electron.mjs",
     "start": "electron .",
     "check": "node --check main.js && node --check preload.js",
     "test": "node --test main.test.js",

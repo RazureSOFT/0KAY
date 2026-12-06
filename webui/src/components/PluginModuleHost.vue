@@ -157,13 +157,13 @@ onErrorCaptured((err) => {
 .failure-title {
   margin: 0;
   font-size: var(--font-size-lg);
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   color: var(--md-on-surface);
 }
 
 .failure-detail {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   color: var(--md-error);
   word-break: break-word;
 }
@@ -191,14 +191,14 @@ onErrorCaptured((err) => {
   background: var(--md-surface-container-lowest);
   color: var(--md-on-surface);
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-base);
+  font-weight: var(--md-type-weight-medium);
   text-decoration: none;
   cursor: pointer;
   transition: background var(--transition-fast);
 }
 
-#app .plugin-host .btn { min-height: 38px; border-radius: var(--radius-full); }
+#app .plugin-host .btn { min-height: 48px; border-radius: var(--radius-full); }
 
 .btn:hover {
   background: var(--md-surface-container-high);

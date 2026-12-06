@@ -139,7 +139,7 @@ defineExpose({ focusInitial })
   max-height: min(84vh, 720px);
   overflow: auto;
   padding: 24px;
-  border-radius: 28px;
+  border-radius: var(--md-shape-xl);
   background: var(--md-surface);
   color: var(--md-on-surface);
   box-shadow: 0 24px 70px rgb(0 0 0 / 25%);

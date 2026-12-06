@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+const pageSource = readFileSync(resolve(__dirname, 'AgentsPage.vue'), 'utf8')
+const pageCss = readFileSync(resolve(__dirname, 'styles/agents-page.css'), 'utf8')
 
 /**
  * The page used to crash on load with "Cannot access 'si' before initialization".
@@ -70,6 +75,31 @@ describe('AgentsPage module evaluation', () => {
     // rather than as a collection-time crash.
     const module = await import('./AgentsPage.vue')
     expect(module.default).toBeTruthy()
+  })
+
+  it('uses the MD3 loading indicator, not a hand-rolled border spinner', () => {
+    // M3 replaces the indeterminate circular spinner with the shape-morph loading
+    // indicator. The page had six copies of a 11–15px CSS border spinner, each with
+    // its own reduced-motion rule.
+    expect(pageSource).toContain("import LoadingIndicator from './md/LoadingIndicator.vue'")
+    expect(pageSource).not.toContain('tree-spin')
+    expect(pageCss).not.toContain('.tree-spin')
+    expect(pageSource).toContain('<LoadingIndicator')
+  })
+
+  it('spends emphasis on the open session, not on every row', () => {
+    // Baseline for the list, emphasized only for `.session-row.selected`.
+    expect(pageCss).toMatch(/\.session-card strong\{[^}]*font:var\(--md-type-body-medium-font\)/)
+    expect(pageCss).toMatch(
+      /#app \.workspace \.session-row\.selected \.session-card strong\{[^}]*font:var\(--md-type-body-medium-emphasized-font\)/,
+    )
+  })
+
+  it('shows selection as a filled container, not a one-pixel outline', () => {
+    expect(pageCss).toMatch(/\.task-kind-btn\.active\{[^}]*background:var\(--md-secondary-container\)/)
+    expect(pageCss).toMatch(/\.task-perm-btn\.active\{[^}]*background:var\(--md-secondary-container\)/)
+    expect(pageCss).toMatch(/\.task-perm-btn\.danger\.active\{[^}]*background:var\(--md-error-container\)/)
+    expect(pageCss).not.toMatch(/\.task-(kind|perm)-btn(\.danger)?\.active\{[^}]*box-shadow:inset/)
   })
 
   it('mounts without throwing', async () => {

@@ -107,7 +107,7 @@ onMounted(() => { if (props.autofocus) focusAt(0) })
 /* Six boxes plus the theme's input padding still overflow a 360px screen. */
 @media (max-width: 520px) {
   .pin-boxes { gap: 6px; }
-  .pin-box { padding: 0; font-size: 20px; border-radius: 12px; }
+  .pin-box { padding: 0; font-size: var(--font-size-lg); border-radius: var(--md-shape-medium); }
 }
 .pin-boxes.invalid { animation: pin-shake 0.32s; }
 .pin-box {
@@ -118,11 +118,11 @@ onMounted(() => { if (props.autofocus) focusAt(0) })
   min-width: 0;
   aspect-ratio: 1 / 1.12;
   border: 1.5px solid var(--md-outline-variant);
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   background: var(--md-surface-container-low);
   color: var(--md-on-surface);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: var(--md-type-weight-bold);
   text-align: center;
   font-variant-numeric: tabular-nums;
   transition: border-color 160ms, box-shadow 160ms, background-color 160ms;
@@ -140,5 +140,5 @@ onMounted(() => { if (props.autofocus) focusAt(0) })
   25% { transform: translateX(-6px); }
   75% { transform: translateX(6px); }
 }
-@media (max-width: 420px) { .pin-boxes { gap: 7px; } .pin-box { font-size: 20px; border-radius: 11px; } }
+@media (max-width: 420px) { .pin-boxes { gap: 7px; } .pin-box { font-size: var(--font-size-lg); border-radius: var(--md-shape-medium); } }
 </style>

@@ -701,7 +701,7 @@ const usageRatio = usageTotal / usageWindow
                  in, which is the only thing a first message actually needs. -->
             <div v-if="!started" class="empty-chat">
               <span class="empty-mark" aria-hidden="true">0</span>
-              <h2 class="md-type-title-large">开始一个对话</h2>
+              <h2 class="md-type-title-large-emphasized">开始一个对话</h2>
               <p class="empty-lead md-type-body-medium">
                 这一轮用 <strong>{{ strategyLabel }}</strong> 策略，执行器是
                 <strong>{{ agentTypeLabel }}</strong>。
@@ -712,7 +712,7 @@ const usageRatio = usageTotal / usageWindow
                   v-for="sug in suggestions"
                   :key="sug"
                   type="button"
-                  class="suggestion md-type-body-medium md-state-layer"
+                  class="suggestion md-type-label-large md-state-layer"
                   @click="draft = sug; started = true"
                 >
                   {{ sug }}
@@ -1589,7 +1589,7 @@ const usageRatio = usageTotal / usageWindow
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
   font: var(--md-type-title-large-font);
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   margin-block-end: 4px;
 }
 .empty-chat h2 { margin: 0; }
@@ -1611,6 +1611,7 @@ const usageRatio = usageTotal / usageWindow
   opacity: 0.9;
 }
 .suggestion {
+  min-block-size: 48px;
   padding: 8px 14px;
   border: 1px solid var(--md-outline-variant);
   border-radius: var(--md-shape-full);
@@ -1620,7 +1621,13 @@ const usageRatio = usageTotal / usageWindow
   transition:
     border-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),
     color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),
-    background-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat);
+    background-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),
+    border-radius var(--md-spring-expressive-fast-spatial-dur) var(--md-spring-soft),
+    transform var(--md-spring-expressive-fast-spatial-dur) var(--md-spring-soft);
+}
+.suggestion:active {
+  border-radius: var(--md-shape-large-increased);
+  transform: scale(0.98);
 }
 .suggestion:hover {
   border-color: var(--md-primary);
@@ -1650,7 +1657,7 @@ const usageRatio = usageTotal / usageWindow
   background: var(--md-warning);
   color: var(--md-on-warning);
   font: var(--md-type-label-small-font);
-  font-weight: 700;
+  font-weight: var(--md-type-weight-bold);
 }
 .approval-tool {
   margin-inline-start: auto;
@@ -2052,7 +2059,7 @@ const usageRatio = usageTotal / usageWindow
   inline-size: 16px;
   flex: none;
   text-align: center;
-  font-weight: 700;
+  font-weight: var(--md-type-weight-bold);
   font-family: ui-monospace, monospace;
 }
 .git-status.is-add { color: var(--md-success); }

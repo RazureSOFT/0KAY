@@ -339,15 +339,15 @@ onUnmounted(() => {
 .dialog {
   max-height: 42vh; overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: 6px;
-  padding: 10px 12px; border-radius: 16px;
+  padding: 10px 12px; border-radius: var(--md-shape-large);
   background: #0b1118d9; backdrop-filter: blur(12px);
   box-shadow: 0 10px 30px #0000004d, inset 0 1px 0 #ffffff14;
   color: #e8eef7;
-  font: 500 12.5px/1.5 system-ui, -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+  font: var(--md-type-weight-medium) 12px/1.5 system-ui, -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
   scrollbar-width: thin;
 }
 .dialog::-webkit-scrollbar { width: 6px; }
-.dialog::-webkit-scrollbar-thumb { background: #ffffff2e; border-radius: 3px; }
+.dialog::-webkit-scrollbar-thumb { background: #ffffff2e; border-radius: var(--md-shape-xs); }
 .line { margin: 0; overflow-wrap: anywhere; }
 .line.her { color: #eaf2ff; }
 .line.you { color: #9fc4cc; }             /* your words are quieter than hers */
@@ -358,7 +358,7 @@ onUnmounted(() => {
 
 .composer {
   display: flex; align-items: center; gap: 8px;
-  padding: 6px 8px 6px 6px; border-radius: 999px;
+  padding: 6px 8px 6px 6px; border-radius: var(--md-shape-full);
   background: #0f1620d9; backdrop-filter: blur(10px);
   box-shadow: 0 8px 24px #00000059, inset 0 1px 0 #ffffff14;
   transition: opacity .18s ease, background .18s ease;
@@ -369,7 +369,7 @@ onUnmounted(() => {
 
 .mic {
   position: relative; width: 32px; height: 32px; flex: none;
-  display: grid; place-items: center; border: 0; border-radius: 50%;
+  display: grid; place-items: center; border: 0; border-radius: var(--md-shape-full);
   background: #86afb5; color: #0b1118; cursor: pointer;
   transition: background .15s ease, transform .08s ease;
 }
@@ -379,21 +379,21 @@ onUnmounted(() => {
 .mic.on { background: #e5484d; color: #fff; }
 .mic.busy { opacity: .6; cursor: progress; }
 .mic .ring {
-  position: absolute; inset: -5px; border-radius: 50%;
+  position: absolute; inset: -5px; border-radius: var(--md-shape-full);
   border: 2px solid #e5484d; opacity: 0; pointer-events: none;
   transition: transform .08s linear, opacity .12s ease;
 }
 
 .type {
   flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
-  color: #e8eef7; font: 500 13px/1.4 system-ui, -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+  color: #e8eef7; font: var(--md-type-weight-medium) 14px/1.4 system-ui, -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
   padding: 4px 2px;
 }
 .type::placeholder { color: #93a4bb; }
 
 .send {
   width: 30px; height: 30px; flex: none; display: grid; place-items: center;
-  border: 0; border-radius: 50%; cursor: pointer;
+  border: 0; border-radius: var(--md-shape-full); cursor: pointer;
   background: #86afb5; color: #0b1118;
   transition: background .15s ease, opacity .15s ease;
 }

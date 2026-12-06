@@ -11,6 +11,18 @@ const ICONS: Record<string, string> = {
     '<circle cx="15" cy="13" r="1.5" fill="currentColor"/>' +
     '<path d="M12 7V4M8 4h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   plugins: '<path d="M8 3v4M16 3v4M3 10h18M7 14h4v7H7v-7zM13 14h4v4h-4v-4z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  // A shopfront, so the marketplace is not a second plugins glyph. The rail is
+  // the only place a page is identified, and two identical icons there make two
+  // pages look like one.
+  marketplace:
+    '<path d="M4 9l1.6-4.2A1 1 0 0 1 6.5 4h11a1 1 0 0 1 .9.8L20 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '<path d="M9 20v-5h6v5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  // An open book: what a skill is, and distinct from the plugins plug.
+  skills:
+    '<path d="M12 6.5C10.5 5.2 8.6 4.5 6 4.5H4v13h2c2.6 0 4.5.7 6 2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M12 6.5c1.5-1.3 3.4-2 6-2h2v13h-2c-2.6 0-4.5.7-6 2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M12 6.5v13" stroke="currentColor" stroke-width="2"/>',
   usage:
     '<path d="M4 19V5M4 19h16" stroke="currentColor" stroke-width="2"/>' +
     '<path d="M8 15v-4M12 15V8M16 15v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',

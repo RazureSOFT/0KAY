@@ -61,7 +61,7 @@ function demo(title: string, render: () => unknown): void {
 const SIZES = ['xs', 's', 'm', 'l', 'xl'] as const
 const VARIANTS = ['standard', 'filled', 'tonal', 'outlined'] as const
 
-// --- ButtonGroup: two variants × two shapes (one size only — upstream has no ladder) ---
+// --- ButtonGroup: two variants × two shapes × the five-tier size ramp ---
 const GROUP_ITEMS = [
   { id: 'all', label: '全部', tone: 'ghost' as const },
   { id: 'chat', label: '对话', tone: 'ghost' as const },
@@ -69,7 +69,7 @@ const GROUP_ITEMS = [
 ]
 for (const variant of ['connected', 'standard'] as const) {
   for (const shape of ['round', 'square'] as const) {
-    demo(`ButtonGroup · ${variant} · ${shape}（40dp，官方唯一尺寸）`, () => h('div', { class: 'row' }, [
+    demo(`ButtonGroup · ${variant} · ${shape}（S 40dp）`, () => h('div', { class: 'row' }, [
       h(ButtonGroup, { items: GROUP_ITEMS, modelValue: 'chat', variant, shape, label: `${variant} ${shape}` }),
     ]))
   }
@@ -79,6 +79,16 @@ for (const variant of ['connected', 'standard'] as const) {
 demo('ButtonGroup · multi-select（选中段变药丸）', () => h('div', { class: 'row' }, [
   h(ButtonGroup, { items: GROUP_ITEMS, modelValues: ['all', 'life'], multiple: true, label: 'multi' }),
 ]))
+
+demo('ButtonGroup · sizes（xs 32 / s 40 / m 56 / l 96 / xl 136）', () =>
+  h(
+    'div',
+    { style: 'display:flex;flex-direction:column;align-items:flex-start;gap:12px' },
+    SIZES.map((size) =>
+      h(ButtonGroup, { items: GROUP_ITEMS, modelValue: 'chat', size, label: `size ${size}` }),
+    ),
+  ),
+)
 
 // --- IconButton ---
 demo('IconButton · variants', () => h('div', { class: 'row' }, [
@@ -135,9 +145,10 @@ demo('ProgressIndicator · circular', () => h('div', { class: 'row' }, [
 ]))
 
 // --- ExtendedFab ---
-demo('ExtendedFab', () => h('div', { class: 'row' }, [
+demo('ExtendedFab · sizes（sm 56 / md 80 / lg 96）', () => h('div', { class: 'row' }, [
   h(ExtendedFab, { label: '新对话' }),
-  h(ExtendedFab, { label: 'New task', size: 'sm' }),
+  h(ExtendedFab, { label: 'New task', size: 'md' }),
+  h(ExtendedFab, { label: 'Large', size: 'lg' }),
   h(ExtendedFab, { label: 'Disabled', disabled: true }),
 ]))
 

@@ -69,10 +69,8 @@ defineExpose({ focus })
 #app .code-editor-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none}
 #app .code-editor-input{
   position:absolute;inset:0;width:100%;height:100%;margin:0!important;
-  padding:12px 14px!important;border:0!important;border-radius:0!important;
-  resize:none!important;outline:none!important;tab-size:2;box-shadow:none!important;
-  font-family:var(--code-font,ui-monospace,'Cascadia Code','JetBrains Mono',Consolas,'SFMono-Regular',Menlo,monospace)!important;
-  font-size:var(--md-type-label-medium-size)!important;line-height:1.6!important;
+  padding:12px 14px!important;border:0!important;border-radius:var(--md-shape-none)!important;
+  resize:none!important;outline:none!important;tab-size:2;box-shadow:none!important;font:var(--md-type-label-medium-font)!important;font-family:var(--code-font,ui-monospace,'Cascadia Code','JetBrains Mono',Consolas,'SFMono-Regular',Menlo,monospace)!important;line-height:1.6!important;
   white-space:pre!important;overflow:auto!important;
   background-color:transparent!important;background-image:none!important;
   color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:var(--md-on-surface)!important;

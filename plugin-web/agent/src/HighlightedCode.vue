@@ -9,7 +9,7 @@ const html = computed(() => highlightCode(props.code, props.path))
 
 <style scoped>
 
-.hl-code{margin:0;padding:12px 14px;font-family:var(--code-font,ui-monospace,'Cascadia Code','JetBrains Mono',Consolas,'SFMono-Regular',Menlo,monospace);font-size:var(--md-type-label-medium-size);line-height:1.6;white-space:pre;tab-size:2;color:var(--md-on-surface)}
+.hl-code{margin:0;padding:12px 14px;font:var(--md-type-label-medium-font);font-family:var(--code-font,ui-monospace,'Cascadia Code','JetBrains Mono',Consolas,'SFMono-Regular',Menlo,monospace);line-height:1.6;white-space:pre;tab-size:2;color:var(--md-on-surface)}
 .hl-code code{font:inherit;background:none;padding:0}
 .hl-code :deep(.hljs-comment),.hl-code :deep(.hljs-quote){color:#6a737d}
 .hl-code :deep(.hljs-keyword),.hl-code :deep(.hljs-selector-tag),.hl-code :deep(.hljs-doctag),.hl-code :deep(.hljs-formula){color:#d73a49}

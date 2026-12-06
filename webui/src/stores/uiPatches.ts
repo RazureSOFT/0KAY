@@ -114,6 +114,10 @@ export interface BootstrapItem {
 
 export const BUILTIN_NAV: NavItem[] = [
   { id: 'plugins', to: '/plugins', labelKey: 'nav.plugins', icon: 'plugins', order: 30 },
+  // Built-in since the marketplace moved into the host. The old UI patch also
+  // inserts an item with this id; applyListOps merges into this one and keeps
+  // `labelKey`, so the nav label follows the UI language either way.
+  { id: 'marketplace', to: '/marketplace', labelKey: 'nav.marketplace', icon: 'marketplace', order: 35 },
   { id: 'console', to: '/console', labelKey: 'nav.console', icon: 'console', order: 90 },
   { id: 'settings', to: '/settings', labelKey: 'nav.settings', icon: 'settings', order: 100 },
 ]
@@ -301,6 +305,12 @@ export const useUIPatchesStore = defineStore('uiPatches', () => {
     for (const op of opsFor('router')) {
       if (op.op === 'insert' && op.item) {
         const it = op.item as RouterPatchItem
+        // /marketplace is owned by the host router now. The installed
+        // `marketplace-ui` patch still exists on older setups; letting it
+        // register the same path would replace the built-in page (and bring
+        // back the Chinese-only strings) because registerPatchRoutes removes a
+        // conflicting route before adding the plugin one.
+        if (it.path === '/marketplace' || it.id === 'marketplace') continue
         if (it.path && !out.some((r) => r.path === it.path)) out.push(it)
       } else if (op.op === 'remove' && op.id) {
         const i = out.findIndex((r) => r.id === op.id || r.name === op.id)

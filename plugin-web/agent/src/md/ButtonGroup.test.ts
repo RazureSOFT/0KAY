@@ -40,27 +40,59 @@ describe('ButtonGroup', () => {
     expect(wrapper.attributes('style') || '').toContain('--md-bg-gap: 2px')
   })
 
-  it('separates standard children by the token 12dp', () => {
-    // ButtonGroupSmallTokens.BetweenSpace = 12dp. The first version used a
-    // per-size ladder of 18/12/8, which does not exist upstream.
+  it('separates standard children by the size-specific token', () => {
+    // Standard group inner padding is 18 / 12 / 8 / 8 / 8dp, not one constant.
     const wrapper = mountGroup({ variant: 'standard' })
     expect(wrapper.attributes('style') || '').toContain('--md-bg-gap: 12px')
+    const xs = mountGroup({ variant: 'standard', size: 'xs' })
+    expect(xs.attributes('style') || '').toContain('--md-bg-gap: 18px')
+    const xl = mountGroup({ variant: 'standard', size: 'xl' })
+    expect(xl.attributes('style') || '').toContain('--md-bg-gap: 8px')
   })
 
-  it('is 40dp tall, the only height the tokens define', () => {
-    // Both ButtonGroupSmallTokens and ConnectedButtonGroupSmallTokens say 40dp, and
-    // ButtonGroup.kt has no size-tier parameter. The first version used 48/56/64.
-    const wrapper = mountGroup()
-    expect(wrapper.attributes('style') || '').toContain('--md-bg-height: 40px')
+  it('uses the five-tier Expressive height ramp', () => {
+    // XS 32, S 40, M 56, L 96, XL 136. The early Compose component had one 40dp
+    // size; the current specification and the button ramp both have five.
+    const height = (size: string) =>
+      /--md-bg-height: (\d+)px/.exec(mountGroup({ size }).attributes('style') || '')?.[1]
+    expect(height('xs')).toBe('32')
+    expect(height('s')).toBe('40')
+    expect(height('m')).toBe('56')
+    expect(height('l')).toBe('96')
+    expect(height('xl')).toBe('136')
   })
 
-  it('uses the token inner corner 8dp, and 4dp while pressed', () => {
-    // InnerCornerCornerSize = CornerValueSmall = 8dp
-    // PressedInnerCornerCornerSize = CornerValueExtraSmall = 4dp
-    const wrapper = mountGroup()
-    const style = wrapper.attributes('style') || ''
-    expect(style).toContain('--md-bg-inner: 8px')
+  it('uses the tier inner corner, and a smaller one while pressed', () => {
+    // Inner corner: 4 / 8 / 8 / 16 / 20dp. Pressed tightens it.
+    const inner = (size: string) =>
+      /--md-bg-inner: (\d+)px/.exec(mountGroup({ size }).attributes('style') || '')?.[1]
+    expect(inner('xs')).toBe('4')
+    expect(inner('s')).toBe('8')
+    expect(inner('m')).toBe('8')
+    expect(inner('l')).toBe('16')
+    expect(inner('xl')).toBe('20')
+
+    const style = mountGroup().attributes('style') || ''
     expect(style).toContain('--md-bg-inner-pressed: 4px')
+  })
+
+  it('raises the small tiers to a 48dp target', () => {
+    // The painted box may be 32/40dp; the target is not. The pseudo-element reads
+    // this variable, so XS and S can pass through a dense toolbar and still be usable.
+    const target = (size: string) =>
+      /--md-bg-target: (\d+)px/.exec(mountGroup({ size }).attributes('style') || '')?.[1]
+    expect(target('xs')).toBe('48')
+    expect(target('s')).toBe('48')
+    expect(target('m')).toBe('56')
+  })
+
+  it('scales the label role with the tier', () => {
+    const font = (size: string) =>
+      /--md-bg-font: var\(--md-type-([a-z-]+)-font\)/.exec(mountGroup({ size }).attributes('style') || '')?.[1]
+    expect(font('s')).toBe('label-large')
+    expect(font('m')).toBe('title-medium')
+    expect(font('l')).toBe('headline-small')
+    expect(font('xl')).toBe('headline-large')
   })
 
   it('rounds a selected middle segment fully, per SelectedInnerCornerPercent', () => {

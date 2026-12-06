@@ -258,19 +258,19 @@ watch(() => props.path, () => { void load() })
 .git-lists { border-right: 1px solid var(--md-outline-variant); overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 10px; }
 .git-group h3, .git-log h3 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--md-on-surface-variant); }
 .git-row { display: flex; align-items: center; gap: 4px; }
-.git-file { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: 6px; padding: 3px 5px; text-align: left; font: inherit; font-size: 12px; cursor: pointer; color: var(--md-on-surface); }
+.git-file { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; border: 0; background: transparent; border-radius: var(--md-shape-small); padding: 3px 5px; text-align: left; font: inherit; font-size: 12px; cursor: pointer; color: var(--md-on-surface); }
 .git-file:hover, .git-file.active { background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
-.git-file .state { flex: none; color: var(--md-on-surface-variant); font-size: 10.5px; text-transform: uppercase; }
+.git-file .state { flex: none; color: var(--md-on-surface-variant); font-size: var(--font-size-xs); text-transform: uppercase; }
 .git-file .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
-.mini { flex: none; border: 1px solid var(--md-outline-variant); background: transparent; border-radius: 6px; padding: 1px 5px; font-size: 10.5px; cursor: pointer; color: var(--md-on-surface-variant); }
+.mini { flex: none; border: 1px solid var(--md-outline-variant); background: transparent; border-radius: var(--md-shape-small); padding: 1px 5px; font-size: var(--font-size-xs); cursor: pointer; color: var(--md-on-surface-variant); }
 .mini:hover { color: var(--md-primary); border-color: var(--md-primary); }
 .mini.danger:hover { color: var(--md-error); border-color: var(--md-error); }
 .commit-box { display: flex; flex-direction: column; gap: 6px; padding-top: 4px; border-top: 1px solid var(--md-outline-variant); }
-.commit-box textarea { width: 100%; resize: vertical; border: 1px solid var(--md-outline-variant); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 12px; background: var(--md-surface-container-lowest); color: var(--md-on-surface); }
+.commit-box textarea { width: 100%; resize: vertical; border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-small); padding: 6px 8px; font: inherit; font-size: 12px; background: var(--md-surface-container-lowest); color: var(--md-on-surface); }
 .commit-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .git-log { display: flex; flex-direction: column; gap: 2px; }
-.commit-row { display: flex; gap: 6px; font-size: 11.5px; min-width: 0; }
-.commit-row code { flex: none; color: var(--md-primary); font-size: 10.5px; }
+.commit-row { display: flex; gap: 6px; font-size: var(--font-size-xs); min-width: 0; }
+.commit-row code { flex: none; color: var(--md-primary); font-size: var(--font-size-xs); }
 .commit-row .subject { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--md-on-surface-variant); }
 .git-diff { min-width: 0; display: flex; flex-direction: column; }
 .diff-scroll { overflow: auto; flex: 1; }
@@ -292,7 +292,7 @@ watch(() => props.path, () => { void load() })
 .hint { margin: 8px; color: var(--md-on-surface-variant); font-size: 12px; }
 .hint.bad { color: var(--md-error); }
 .hint.inline { margin: 0; }
-.ghost { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: 8px; padding: 2px 8px; font-size: 11px; cursor: pointer; color: var(--md-on-surface-variant); }
-.primary { border: 0; border-radius: 8px; padding: 4px 12px; background: var(--md-primary); color: var(--md-on-primary); font-weight: 500; font-size: 11.5px; cursor: pointer; }
+.ghost { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: var(--md-shape-small); padding: 2px 8px; font-size: 11px; cursor: pointer; color: var(--md-on-surface-variant); }
+.primary { border: 0; border-radius: var(--md-shape-small); padding: 4px 12px; background: var(--md-primary); color: var(--md-on-primary); font-weight: var(--md-type-weight-medium); font-size: var(--font-size-xs); cursor: pointer; }
 .primary:disabled { opacity: .45; cursor: not-allowed; }
 </style>

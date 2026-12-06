@@ -222,35 +222,35 @@ if (typeof document !== 'undefined' && !document.getElementById(STYLE_ID)) {
   el.id = STYLE_ID
   el.textContent = lifeKitCss('lsp') + `
 .lsp .adapter-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.lsp .adapter-row strong{font-size:15px;font-weight: 700;overflow-wrap:anywhere}
+.lsp .adapter-row strong{font:var(--md-type-body-medium-font);font-weight: var(--md-type-weight-bold);overflow-wrap:anywhere;letter-spacing:var(--md-type-body-medium-tracking)}
 .lsp .adapter-row .meta{flex:1 1 100%}
 .lsp .adapter-actions{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}
 .lsp .rule-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 /* A route pattern is an unbreakable regex / path; without this it pushes the
    row (and the card) wider than its column. */
-.lsp .rule-row code{font:600 12px/1.4 ui-monospace,monospace;background:var(--md-surface-container-high);
-  padding:2px 8px;border-radius:8px;color:var(--md-on-surface);overflow-wrap:anywhere;max-width:100%}
-.lsp .rule-row .idx{font:700 12px/1 ui-monospace,monospace;color:var(--md-on-surface-variant);min-width:20px}
-.lsp .rule-row .to{color:var(--md-primary);font-weight:700;font-size:13px}
-.lsp .pill{font-size:12px;padding:4px 12px;transition:background .3s,color .3s}
+.lsp .rule-row code{font:var(--md-type-weight-medium)  12px/1.4 ui-monospace,monospace;background:var(--md-surface-container-high);
+  padding:2px 8px;border-radius:var(--md-shape-small);color:var(--md-on-surface);overflow-wrap:anywhere;max-width:100%}
+.lsp .rule-row .idx{font:var(--md-type-body-small-font);color:var(--md-on-surface-variant);min-width:20px;font-weight: var(--md-type-weight-bold);font-family:ui-monospace,monospace}
+.lsp .rule-row .to{color:var(--md-primary);font:var(--md-type-body-medium-font);font-weight: var(--md-type-weight-bold)}
+.lsp .pill{font:var(--md-type-label-medium-font);padding:4px 12px;transition:background var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat);letter-spacing:var(--md-type-label-medium-tracking)}
 .lsp .pill.wait{background:var(--md-secondary-container);color:var(--md-on-secondary-container);display:inline-flex;align-items:center;gap:6px}
 /* "Waiting for a client" breathes so it reads as alive, not frozen. */
-.lsp .pill.wait::before{content:'';flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:currentColor;animation:lsp-breath 1.6s ease-in-out infinite}
+.lsp .pill.wait::before{content:'';flex:0 0 auto;width:7px;height:7px;border-radius:var(--md-shape-full);background:currentColor;animation:lsp-breath 1.6s ease-in-out infinite}
 @keyframes lsp-breath{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
 .lsp .pill.ok{background:var(--md-success-container);color:var(--md-on-success-container,#0d3b1e)}
 .lsp .pill.muted{background:var(--md-surface-container-high);color:var(--md-on-surface-variant)}
 .lsp .pill.bad{background:var(--md-error-container);color:var(--md-on-error-container)}
 .lsp .platform-note{margin:10px 0 0}
-.lsp .token-warn{color:var(--md-error,#b3261e);font-weight:700}
+.lsp .token-warn{color:var(--md-error,#b3261e);font-weight: var(--md-type-weight-bold)}
 .lsp .editor-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 /* Editor card fade-in when "Add/Edit adapter" mounts it. */
-.lsp .lsp-fade-enter-active{transition:opacity 220ms var(--ease-emphasized-decel),transform 220ms var(--ease-emphasized-decel)}
+.lsp .lsp-fade-enter-active{transition:opacity var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),transform var(--spring-spatial)}
 .lsp .lsp-fade-enter-from{opacity:0;transform:translateY(6px)}
 /* Route-rule FLIP: rows glide to their new position on ↑↓ reorder. */
-.lsp .rule-flip-move{transition:transform 260ms var(--ease-emphasized)}
-.lsp .rule-flip-enter-active{transition:opacity 200ms var(--ease-emphasized-decel),transform 200ms var(--ease-emphasized-decel)}
+.lsp .rule-flip-move{transition:transform var(--spring-spatial)}
+.lsp .rule-flip-enter-active{transition:opacity var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),transform var(--spring-spatial)}
 .lsp .rule-flip-enter-from{opacity:0;transform:translateY(4px)}
-.lsp .rule-flip-leave-active{transition:opacity 140ms var(--ease-emphasized-accel)}
+.lsp .rule-flip-leave-active{transition:opacity var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat)}
 .lsp .rule-flip-leave-to{opacity:0}
 @media (prefers-reduced-motion: reduce){
   .lsp .pill.wait::before{animation:none}

@@ -1306,7 +1306,7 @@ const emptyReportHint = computed(() => ({
   background: var(--md-surface-container);
 }
 .block h4 { margin: 0; color: var(--md-on-surface); }
-.block h4 b { color: var(--md-on-surface-variant); font-weight: 500; }
+.block h4 b { color: var(--md-on-surface-variant); font-weight: var(--md-type-weight-medium); }
 .dot-list { display: flex; flex-direction: column; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .dot-item { display: flex; align-items: center; gap: 8px; color: var(--md-on-surface-variant); }
 .dot-item.met { color: var(--md-on-surface); }
@@ -1540,7 +1540,7 @@ const emptyReportHint = computed(() => ({
 .gnode.is-confirmed rect { stroke-width: 2; }
 .graph-legend { display: flex; flex-wrap: wrap; gap: 12px; }
 .lg { font: var(--md-type-label-small-font); color: var(--md-on-surface-variant); display: inline-flex; align-items: center; gap: 5px; }
-.lg::before { content: ''; inline-size: 10px; block-size: 10px; border-radius: 3px; background: var(--md-outline); }
+.lg::before { content: ''; inline-size: 10px; block-size: 10px; border-radius: var(--md-shape-xs); background: var(--md-outline); }
 .lg.is-goal::before { background: var(--md-primary); }
 .lg.is-finding::before { background: var(--md-warning); }
 .lg.is-asset::before { background: var(--md-surface-container-highest); border: 1px solid var(--md-outline); }
@@ -1584,7 +1584,7 @@ const emptyReportHint = computed(() => ({
 .retests li { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: var(--md-shape-small); background: var(--md-surface-container-high); }
 .retests li.is-confirmed { background: var(--md-error-container); color: var(--md-on-error-container); }
 .retests li p { margin: 0; }
-.retest-verdict { font-weight: 500; }
+.retest-verdict { font-weight: var(--md-type-weight-medium); }
 .retest-evidence {
   margin: 0;
   padding: 6px 8px;

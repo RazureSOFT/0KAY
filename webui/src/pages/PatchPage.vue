@@ -55,15 +55,15 @@ const moduleUrl = computed(() => String(route.meta.module || patch.value?.module
 .patch-header h1 {
   /* Same title scale as the other pages (theme.css .page-hero h1), slightly
      smaller ceiling for an embedded plugin panel. */
-  font-size: clamp(20px, 2.2vw, 26px);
-  font-weight: 700;
+  font-size: clamp(24px, 2.2vw, 28px);
+  font-weight: var(--md-type-weight-bold);
   letter-spacing: -0.02em;
   margin: 0;
 }
 .open-link {
   color: var(--md-primary);
   text-decoration: none;
-  font-size: 18px;
+  font-size: var(--font-size-md);
 }
 .patch-frame {
   flex: 1;

@@ -120,7 +120,7 @@ watchEffect(() => {
 </script>
 <template><div ref="root" class="markdown-content" v-html="html" /></template>
 <style scoped>
-.markdown-content{line-height:1.75;overflow-wrap:anywhere;font-size:var(--md-type-body-medium-size)}
+.markdown-content{overflow-wrap:anywhere;font:var(--md-type-body-medium-font);line-height:1.75}
 .markdown-content :deep(pre){padding:16px;background:var(--md-surface-container);border-radius:var(--md-shape-small);overflow:auto;white-space:pre;line-height:1.5}
 .markdown-content :deep(code){font-family:monospace;background:var(--md-surface-container);padding:2px 4px;border-radius:var(--md-shape-xs)}
 .markdown-content :deep(pre code){padding:0;background:none}
@@ -133,7 +133,7 @@ watchEffect(() => {
 /* A rendered SVG figure: the picture is the content, the source is a disclosure under it. */
 .markdown-content :deep(.md-svg){margin:14px 0;display:flex;flex-direction:column;gap:6px}
 .markdown-content :deep(.md-svg>img){max-width:100%;border-radius: var(--md-shape-medium);background:var(--md-surface-container-low);padding:8px}
-.markdown-content :deep(.md-svg-src>summary){cursor:pointer;font-size:var(--md-type-label-small-size);color:var(--md-on-surface-variant);list-style:none}
+.markdown-content :deep(.md-svg-src>summary){cursor:pointer;font:var(--md-type-label-small-font);color:var(--md-on-surface-variant);list-style:none}
 .markdown-content :deep(.md-svg-src>summary::-webkit-details-marker){display:none}
 .markdown-content :deep(.md-svg-src>summary)::before{content:'▸ ';display:inline-block}
 .markdown-content :deep(.md-svg-src[open]>summary)::before{content:'▾ '}

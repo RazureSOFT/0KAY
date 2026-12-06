@@ -110,19 +110,19 @@ onUnmounted(() => {
   background: var(--md-surface-container-high);
   color: var(--md-on-surface);
   border: 1px solid var(--md-outline-variant);
-  border-radius: 28px; padding: 24px;
+  border-radius: var(--md-shape-xl); padding: 24px;
   display: grid; grid-template-columns: auto 1fr; gap: 16px;
   box-shadow: var(--shadow-4);
 }
 .mc-consent-icon {
-  width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center;
+  width: 46px; height: 46px; border-radius: var(--md-shape-large); display: grid; place-items: center;
   background: var(--md-error-container); color: var(--md-on-error-container);
 }
-.mc-consent-body h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; }
+.mc-consent-body h2 { margin: 0 0 6px; font-size: var(--font-size-md); font-weight: var(--md-type-weight-bold); }
 .mc-consent-body p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--md-on-surface-variant); overflow-wrap: anywhere; }
 .mc-consent-dialog footer { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; }
 .mc-consent-dialog footer button {
-  border: 0; border-radius: 999px; padding: 12px 22px; font: inherit; font-weight: 500; cursor: pointer;
+  border: 0; border-radius: var(--md-shape-full); padding: 12px 22px; font: inherit; font-weight: var(--md-type-weight-medium); cursor: pointer;
   background: var(--md-secondary-container); color: var(--md-on-secondary-container);
 }
 .mc-consent-dialog footer button.primary { background: var(--md-primary); color: var(--md-on-primary); }

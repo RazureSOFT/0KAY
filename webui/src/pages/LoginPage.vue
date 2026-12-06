@@ -104,15 +104,15 @@ function toggleMode(): void {
 
 <style scoped>
 .login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:var(--md-surface)}
-.login-card{width:min(380px,100%);display:flex;flex-direction:column;gap:14px;padding:30px 28px;border-radius:22px;background:var(--md-surface-container-low);box-shadow:var(--shadow-2,0 10px 30px rgba(0,0,0,.12))}
-.login-card h1{margin:6px 0 0;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--md-on-surface)}
-.login-hint{margin:0;font-size:13px;line-height:1.6;color:var(--md-on-surface-variant)}
-.login-input{height:44px;padding:0 14px;border:1px solid var(--md-outline-variant);border-radius:12px;background:var(--md-surface-container-lowest);font-size:15px;color:var(--md-on-surface)}
+.login-card{width:min(380px,100%);display:flex;flex-direction:column;gap:14px;padding:30px 28px;border-radius: var(--md-shape-xl);background:var(--md-surface-container-low);box-shadow:var(--shadow-2,0 10px 30px rgba(0,0,0,.12))}
+.login-card h1{margin:6px 0 0;font-size:var(--font-size-lg);font-weight: var(--md-type-weight-bold);letter-spacing:-.01em;color:var(--md-on-surface)}
+.login-hint{margin:0;font-size:var(--font-size-base);line-height:1.6;color:var(--md-on-surface-variant)}
+.login-input{height:48px;padding:0 14px;border:1px solid var(--md-outline-variant);border-radius: var(--md-shape-medium);background:var(--md-surface-container-lowest);font-size:var(--font-size-base);color:var(--md-on-surface)}
 .login-input:focus{outline:none;border-color:var(--md-primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--md-primary) 14%,transparent)}
-.login-error{margin:0;font-size:12.5px;color:var(--md-error,#b3261e)}
+.login-error{margin:0;font-size:var(--font-size-sm);color:var(--md-error,#b3261e)}
 .login-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
-.login-primary{height:40px;padding:0 20px;border:0;border-radius:999px;background:var(--md-primary);color:var(--md-on-primary);font-weight: 500}
+.login-primary{height:48px;padding:0 20px;border:0;border-radius: var(--md-shape-full);background:var(--md-primary);color:var(--md-on-primary);font-weight: var(--md-type-weight-medium)}
 .login-primary:disabled{opacity:.5}
-.login-secondary{height:40px;padding:0 14px;border:1px solid var(--md-outline-variant);border-radius:999px;background:transparent;color:var(--md-on-surface-variant);font-weight: 500}
-.auth-mark{width:40px;height:40px;border-radius:12px;background:var(--md-primary)}
+.login-secondary{height:48px;padding:0 14px;border:1px solid var(--md-outline-variant);border-radius: var(--md-shape-full);background:transparent;color:var(--md-on-surface-variant);font-weight: var(--md-type-weight-medium)}
+.auth-mark{width:40px;height:40px;border-radius: var(--md-shape-medium);background:var(--md-primary)}
 </style>

@@ -317,7 +317,7 @@ onUnmounted(() => {
 /* eyebrow/h1/subtitle text styles come from theme.css (.page-eyebrow / .page-hero). */
 .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-.banner { padding: 13px 18px; border-radius: 20px; margin-bottom: 14px; font-size: 13px; font-weight: 500; }
+.banner { padding: 13px 18px; border-radius: var(--md-shape-large-increased); margin-bottom: 14px; font-size: var(--font-size-base); font-weight: var(--md-type-weight-medium); }
 .banner.err { background: var(--md-error-container); color: var(--md-on-error-container); }
 .banner.ok { background: var(--md-success-container); color: var(--md-on-success-container); }
 
@@ -328,7 +328,7 @@ onUnmounted(() => {
 .card {
   background: var(--md-surface-container-lowest, #ffffff);
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
-  border-radius: 32px; padding: 24px; box-shadow: var(--shadow-1);
+  border-radius: var(--md-shape-xl-increased); padding: 24px; box-shadow: var(--shadow-1);
   animation: up var(--duration-long) var(--ease-spring) both;
 }
 .donut-card { display: grid; place-items: center; }
@@ -339,15 +339,15 @@ onUnmounted(() => {
 .donut-prompt { stroke: var(--md-primary); stroke-linecap: round; transition: stroke-dasharray var(--duration-long) var(--ease-spring); }
 .donut-completion { stroke: var(--md-tertiary); stroke-linecap: round; transition: stroke-dasharray var(--duration-long) var(--ease-spring), stroke-dashoffset var(--duration-long) var(--ease-spring); }
 .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
-.donut-center b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
-.donut-center span { font-size: 12px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+.donut-center b { font-size: 32px; font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; }
+.donut-center span { font-size: 12px; font-weight: var(--md-type-weight-medium); letter-spacing: .05em; text-transform: uppercase; color: var(--md-on-surface-variant); }
 
 .total-card { display: flex; flex-direction: column; gap: 18px; }
 .total-head { display: flex; align-items: center; gap: 16px; }
-.stat-ic { width: 46px; height: 46px; flex-shrink: 0; border-radius: 18px 18px 18px 7px; display: grid; place-items: center; background: var(--md-primary-container); color: var(--md-on-primary-container); }
-.stat-label { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--md-on-surface-variant); }
-.big { display: block; font-size: clamp(30px, 3.4vw, 42px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
-.compose { display: flex; height: 18px; border-radius: 999px; overflow: hidden; background: var(--md-surface-container-high); }
+.stat-ic { width: 46px; height: 46px; flex-shrink: 0; border-radius: var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-small); display: grid; place-items: center; background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.stat-label { font-size: 12px; font-weight: var(--md-type-weight-bold); letter-spacing: .05em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+.big { display: block; font-size: clamp(30px, 3.4vw, 42px); font-weight: var(--md-type-weight-bold); letter-spacing: -.03em; line-height: 1.05; }
+.compose { display: flex; height: 18px; border-radius: var(--md-shape-full); overflow: hidden; background: var(--md-surface-container-high); }
 /* Not `.seg`: that name is a segmented button in the global settings.css and its
    `min-height: 42px` reached these fills through the cascade, so both were drawn 42px tall
    inside an 18px bar with `overflow: hidden` and the bar appeared cut in half.
@@ -356,16 +356,16 @@ onUnmounted(() => {
 .share-fill.prompt { background: linear-gradient(90deg, var(--md-primary), color-mix(in srgb, var(--md-primary) 70%, var(--md-tertiary))); }
 .share-fill.completion { background: linear-gradient(90deg, color-mix(in srgb, var(--md-tertiary) 80%, var(--md-primary)), var(--md-tertiary)); }
 .legend { display: flex; gap: 20px; flex-wrap: wrap; }
-.lg { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--md-on-surface-variant); }
-.lg b { color: var(--md-on-surface); font-weight: 700; }
-.lg small { color: var(--md-on-surface-variant); font-weight: 700; }
-.dot { width: 10px; height: 10px; border-radius: 50%; }
+.lg { display: inline-flex; align-items: center; gap: 8px; font-size: var(--font-size-base); color: var(--md-on-surface-variant); }
+.lg b { color: var(--md-on-surface); font-weight: var(--md-type-weight-bold); }
+.lg small { color: var(--md-on-surface-variant); font-weight: var(--md-type-weight-bold); }
+.dot { width: 10px; height: 10px; border-radius: var(--md-shape-full); }
 .dot.prompt { background: var(--md-primary); }
 .dot.completion { background: var(--md-tertiary); }
 
 .mini-stack { display: grid; grid-template-rows: repeat(3, 1fr); gap: var(--space-lg); }
 .mini {
-  display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: 26px;
+  display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-radius: var(--md-shape-xl);
   background: var(--md-surface-container-low); border: 1px solid color-mix(in srgb, var(--md-outline-variant) 50%, transparent);
   box-shadow: var(--shadow-1); animation: up var(--duration-long) var(--ease-spring) both;
   transition: transform var(--duration-medium) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out);
@@ -373,9 +373,9 @@ onUnmounted(() => {
 @media (hover: hover) and (pointer: fine) {
   .mini:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
 }
-.mini-ic { width: 40px; height: 40px; flex-shrink: 0; border-radius: 16px 16px 16px 6px; display: grid; place-items: center; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-.mini b { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-.mini span { font-size: 12px; color: var(--md-on-surface-variant); font-weight: 500; }
+.mini-ic { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--md-shape-large) var(--md-shape-large) var(--md-shape-large) var(--md-shape-small); display: grid; place-items: center; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.mini b { display: block; font-size: 24px; font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; line-height: 1.1; }
+.mini span { font-size: 12px; color: var(--md-on-surface-variant); font-weight: var(--md-type-weight-medium); }
 /* The absolute count under the percentage. Without this it renders inline and reads as
    "缓存命中858,496" — the label and a number welded together. */
 .mini i { display: block; margin-top: 2px; font-style: normal; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--md-on-surface-variant); opacity: .75; }
@@ -383,12 +383,12 @@ onUnmounted(() => {
 .panel {
   background: var(--md-surface-container-lowest, #ffffff);
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
-  border-radius: 32px; padding: clamp(20px, 2.2vw, 28px); margin-bottom: var(--space-lg); box-shadow: var(--shadow-1);
+  border-radius: var(--md-shape-xl-increased); padding: clamp(20px, 2.2vw, 28px); margin-bottom: var(--space-lg); box-shadow: var(--shadow-1);
   animation: up var(--duration-long) var(--ease-spring) both;
 }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-.panel-head h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; margin: 0; }
-.panel-note { font-size: 13px; color: var(--md-on-surface-variant); font-weight: 500; }
+.panel-head h2 { font-size: var(--font-size-md); font-weight: var(--md-type-weight-bold); letter-spacing: -.01em; margin: 0; }
+.panel-note { font-size: var(--font-size-base); color: var(--md-on-surface-variant); font-weight: var(--md-type-weight-medium); }
 
 .chart { display: flex; flex-direction: column; height: 264px; padding-left: 42px; }
 .bars { position: relative; flex: 1; display: flex; align-items: flex-end; gap: 6px; }
@@ -397,7 +397,7 @@ onUnmounted(() => {
 .grid span i { position: absolute; left: -42px; top: -8px; width: 36px; text-align: right; font-size: 11px; font-style: normal; color: var(--md-on-surface-variant); }
 .col { flex: 1; min-width: 0; height: 100%; display: flex; justify-content: center; align-items: flex-end; }
 .col-bar {
-  width: 100%; max-width: 44px; height: 100%; transform-origin: bottom; border-radius: 12px 12px 4px 4px;
+  width: 100%; max-width: 44px; height: 100%; transform-origin: bottom; border-radius: var(--md-shape-medium) var(--md-shape-medium) var(--md-shape-xs) var(--md-shape-xs);
   background: linear-gradient(180deg, var(--md-primary), color-mix(in srgb, var(--md-primary) 40%, var(--md-surface)));
   transition: transform var(--duration-long) var(--ease-spring), filter var(--duration-short) var(--ease-out);
 }
@@ -405,12 +405,12 @@ onUnmounted(() => {
 .axis { display: flex; gap: 6px; height: 22px; padding-top: 6px; }
 .axis span { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: var(--md-on-surface-variant); white-space: nowrap; }
 
-.model-table-wrap { overflow-x: auto; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent); }
-.model-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.model-table-wrap { overflow-x: auto; border-radius: var(--md-shape-large-increased); border: 1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent); }
+.model-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-base); }
 .model-table th, .model-table td { padding: 10px 14px; text-align: left; white-space: nowrap; }
 .model-table thead th {
   position: sticky; top: 0; z-index: 1;
-  font: 700 11px/1 var(--font-family); letter-spacing: .05em; text-transform: uppercase;
+  font: var(--md-type-weight-bold) 11px/1 var(--font-family); letter-spacing: .05em; text-transform: uppercase;
   color: var(--md-on-surface-variant);
   background: var(--md-surface-container);
   border-bottom: 1px solid var(--md-outline-variant);
@@ -422,17 +422,17 @@ onUnmounted(() => {
 }
 .model-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .cell-model { display: flex; align-items: center; gap: 9px; min-width: 180px; }
-.cell-model code { font: 700 12.5px/1.35 ui-monospace, monospace; overflow-wrap: anywhere; white-space: normal; }
-.row-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+.cell-model code { font: var(--md-type-weight-bold) 12px/1.35 ui-monospace, monospace; overflow-wrap: anywhere; white-space: normal; }
+.row-dot { width: 9px; height: 9px; border-radius: var(--md-shape-xs); flex-shrink: 0; }
 .share-cell { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; width: 100%; }
 .share-cell b { font-variant-numeric: tabular-nums; min-width: 38px; text-align: right; }
-.share-track { width: 72px; height: 6px; border-radius: 999px; background: var(--md-surface-container-high); overflow: hidden; }
-.share-fill { display: block; height: 100%; border-radius: 999px; transition: width var(--duration-long) var(--ease-spring); }
-.empty { padding: var(--space-xl); text-align: center; color: var(--md-on-surface-variant); background: var(--md-surface-container); border-radius: 20px; }
+.share-track { width: 72px; height: 6px; border-radius: var(--md-shape-full); background: var(--md-surface-container-high); overflow: hidden; }
+.share-fill { display: block; height: 100%; border-radius: var(--md-shape-full); transition: width var(--duration-long) var(--ease-spring); }
+.empty { padding: var(--space-xl); text-align: center; color: var(--md-on-surface-variant); background: var(--md-surface-container); border-radius: var(--md-shape-large-increased); }
 
 .usage-loading { display: grid; grid-template-columns: minmax(220px, 0.9fr) 1.5fr 1fr; gap: var(--space-lg); margin-bottom: var(--space-xl); }
 .skeleton {
-  border-radius: 32px; background: var(--md-surface-container-low); min-height: 180px;
+  border-radius: var(--md-shape-xl-increased); background: var(--md-surface-container-low); min-height: 180px;
   animation: sk-shimmer 1.4s ease-in-out infinite;
 }
 .sk-donut { min-height: 220px; }
@@ -462,7 +462,7 @@ onUnmounted(() => {
 }
 
 @media (max-width: 560px) {
-  .axis span { font-size: 10px; }
+  .axis span { font-size: var(--font-size-xs); }
   .axis span:nth-child(even) { visibility: hidden; }
 }
 </style>

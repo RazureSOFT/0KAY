@@ -504,7 +504,7 @@ watch(
   height: 100%;
   background: var(--neutral-gray-2);
 }
-.context-btn{border:1px solid var(--md-outline-variant);border-radius:999px;background:transparent;color:var(--md-on-surface-variant);min-height:32px;padding:7px 12px;font-size:12px;cursor:pointer;transition:background-color var(--transition-fast),border-color var(--transition-fast),color var(--transition-fast)}.context-btn:disabled{opacity:.6;cursor:wait}.context-btn.danger{color:var(--md-on-error-container);background:var(--md-error-container);border-color:transparent}
+.context-btn{border:1px solid var(--md-outline-variant);border-radius: var(--md-shape-full);background:transparent;color:var(--md-on-surface-variant);min-height:48px;padding:7px 12px;font-size:12px;cursor:pointer;transition:background-color var(--transition-fast),border-color var(--transition-fast),color var(--transition-fast)}.context-btn:disabled{opacity:.6;cursor:wait}.context-btn.danger{color:var(--md-on-error-container);background:var(--md-error-container);border-color:transparent}
 
 .chat-container {
   flex: 1;
@@ -530,21 +530,69 @@ watch(
   color: var(--neutral-gray-30);
 }
 
+/* The empty session is this panel's hero moment: it is everything a new session shows, so it
+ * gets an entrance instead of rendering already finished.
+ *
+ * The entrance reuses the app's own springs, split by what they drive:
+ *   - the rise (translateY + scale) is spatial, so it rides a spatial duration with
+ *     `--md-spring-soft`; the ~1.5% overshoot is what makes the block settle rather than stop;
+ *   - the fade is effects, so it rides `--md-spring-expressive-default-effects-dur` with
+ *     `--md-spring-flat`, which is critically damped and can never push alpha past 1.
+ * Two animations on one element rather than one keyframe animating both, because a spring that
+ * overshoots is right for geometry and wrong for opacity.
+ *
+ * Children are staggered 0 / 60 / 120ms so the eye is led down the column, and the whole
+ * sequence is settled inside 600ms.
+ */
+@keyframes hero-rise {
+  from { transform: translateY(14px) scale(0.94); }
+  to   { transform: none; }
+}
+
+@keyframes hero-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 .empty-icon {
   margin-bottom: var(--space-xl);
+  animation:
+    hero-rise var(--md-spring-expressive-slow-spatial-dur) var(--md-spring-soft) 0ms backwards,
+    hero-fade var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat) 0ms backwards;
+}
+
+/* The dim lives on the glyph, not on the animated box: animating `opacity` on an element whose
+ * own `opacity` is 0.5 would snap back to 0.5 the instant the animation ended. */
+.empty-icon svg {
   opacity: 0.5;
 }
 
 .empty-state h3 {
-  font-size: var(--font-size-lg);
-  font-weight: 500;
+  font: var(--md-type-title-large-emphasized-font);
   color: var(--neutral-gray-50);
   margin-bottom: var(--space-sm);
+  animation:
+    hero-rise var(--md-spring-expressive-default-spatial-dur) var(--md-spring-soft) 60ms backwards,
+    hero-fade var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat) 60ms backwards;
 }
 
+/* The body line only fades: moving text while it becomes legible reads as noise, and the column
+ * is already led by the two elements above it. */
 .empty-state p {
-  font-size: var(--font-size-base);
+  font: var(--md-type-body-medium-font);
   color: var(--neutral-gray-30);
+  animation: hero-fade var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat) 120ms backwards;
+}
+
+/* The spring tokens already collapse to 1ms under reduced motion, which resolves everything to
+ * its end state. This keeps the intent explicit at the call site too. */
+@media (prefers-reduced-motion: reduce) {
+  .empty-icon,
+  .empty-state h3,
+  .empty-state p {
+    animation: none;
+    transform: none;
+  }
 }
 
 .typing-indicator {
@@ -553,7 +601,7 @@ watch(
   gap: var(--space-sm);
   padding: var(--space-md);
   color: var(--neutral-gray-30);
-  font-size: var(--font-size-sm);
+  font: var(--md-type-body-small-font);
 }
 
 .typing-dots {
@@ -565,12 +613,20 @@ watch(
   width: 6px;
   height: 6px;
   background: var(--neutral-gray-20);
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   animation: bounce 1.4s infinite ease-in-out;
 }
 
 .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
 .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dots span { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dots span { animation: none; }
+}
 
 @keyframes bounce {
   0%, 80%, 100% { transform: scale(0.5); opacity: 0.45; }
@@ -605,13 +661,13 @@ watch(
 .message-input {
   flex: 1;
   padding: var(--space-sm) var(--space-md);
-  font-size: var(--font-size-base);
+  font: var(--md-type-body-medium-font);
   font-family: inherit;
   border: none;
   background: transparent;
   resize: none;
   outline: none;
-  min-height: 24px;
+  min-height: 48px;
   max-height: 120px;
 }
 
@@ -644,7 +700,7 @@ watch(
   border-radius: var(--radius-round);
   background: var(--neutral-gray-4);
   border: 1px solid var(--neutral-gray-6);
-  font-size: var(--font-size-xs);
+  font: var(--md-type-label-small-font);
   color: var(--neutral-gray-50);
   overflow: hidden;
 }
@@ -692,7 +748,7 @@ watch(
   width: 22px;
   height: 22px;
   border: none;
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   background: rgba(0, 0, 0, 0.65);
   color: #fff;
   font-size: 12px;
@@ -714,7 +770,7 @@ watch(
 .upload-spinner {
   width: 18px;
   height: 18px;
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   border: 2px solid var(--md-outline-variant);
   border-top-color: var(--md-primary);
   animation: upload-spin 0.8s linear infinite;
@@ -731,8 +787,8 @@ watch(
 
 .attach-btn {
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   border: none;
   border-radius: var(--radius-round);
   background: transparent;
@@ -764,20 +820,20 @@ watch(
   gap: 8px;
   margin: 0 0 6px;
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: var(--md-shape-full);
   background: color-mix(in srgb, var(--md-success, #1a9e63) 14%, transparent);
   color: var(--md-on-surface);
   font-size: 12px;
 }
 .call-dot {
-  width: 8px; height: 8px; border-radius: 50%;
+  width: 8px; height: 8px; border-radius: var(--md-shape-full);
   background: var(--md-success, #1a9e63);
   animation: call-pulse 1.4s ease-in-out infinite;
 }
-.call-text { flex: 1; min-width: 0; font-weight: 500; }
+.call-text { flex: 1; min-width: 0; font-weight: var(--md-type-weight-medium); }
 .call-end {
   border: 0; background: transparent; color: var(--md-on-surface-variant);
-  font-size: 12px; font-weight: 500; cursor: pointer; padding: 2px 6px; border-radius: 8px;
+  font-size: 12px; font-weight: var(--md-type-weight-medium); cursor: pointer; padding: 2px 6px; border-radius: var(--md-shape-small);
 }
 .call-end:hover { background: var(--md-surface-container-high); color: var(--md-on-surface); }
 @keyframes call-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
@@ -789,7 +845,7 @@ watch(
   gap: 8px;
   margin: 0 0 6px;
   padding: 5px 10px;
-  border-radius: 12px;
+  border-radius: var(--md-shape-medium);
   background: color-mix(in srgb, var(--md-primary) 10%, transparent);
   color: var(--md-primary);
   font-size: 12px;
@@ -798,7 +854,7 @@ watch(
 .wake-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   background: currentColor;
   animation: wake-pulse 1.1s ease-in-out infinite;
 }
@@ -815,7 +871,7 @@ watch(
   background: transparent;
   color: inherit;
   cursor: pointer;
-  font-size: 15px;
+  font: var(--md-type-label-large-font);
   line-height: 1;
   padding: 0 2px;
   opacity: 0.75;
@@ -833,8 +889,8 @@ watch(
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   border: none;
   border-radius: var(--radius-round);
   background: var(--brand-primary);
@@ -869,7 +925,7 @@ watch(
   display: flex;
   align-items: center;
   gap: var(--space-xs);
-  font-size: var(--font-size-xs);
+  font: var(--md-type-label-small-font);
 }
 
 /* The rate sits beside the context size: both describe the turn, one in space
@@ -884,7 +940,7 @@ watch(
 .status-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
 }
 
 .connected .status-dot {
@@ -896,7 +952,7 @@ watch(
 }
 
 .hint {
-  font-size: var(--font-size-xs);
+  font: var(--md-type-label-small-font);
   color: var(--neutral-gray-20);
 }
 </style>

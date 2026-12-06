@@ -59,16 +59,16 @@ function ext(path: string): string {
 
 <style scoped>
 .artifacts{margin:10px 0 2px;display:flex;flex-direction:column;gap:6px}
-.artifacts-title{font-size:var(--md-type-label-medium-size);font-weight: 500;letter-spacing:.02em;color:var(--md-on-surface-variant)}
+.artifacts-title{font:var(--md-type-label-medium-font);letter-spacing:.02em;color:var(--md-on-surface-variant)}
 .artifact-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
 /* One row per artifact. The whole row is the target; the name wraps rather than clipping,
    because two artifacts from one tool often share a prefix and a truncated name cannot tell
    them apart. */
-.artifact-row{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border:0;border-radius:var(--md-shape-small);background:transparent;color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size);text-align:left;cursor:pointer;transition:background var(--duration-short) var(--ease-out)}
+.artifact-row{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border:0;border-radius:var(--md-shape-small);background:transparent;color:var(--md-on-surface);font:var(--md-type-label-medium-font);text-align:left;cursor:pointer;transition:background var(--duration-short) var(--ease-out)}
 .artifact-row svg{flex:none;color:var(--md-primary)}
-.artifact-name{flex:none;font-family:var(--code-font);font-size:var(--md-type-label-medium-size);word-break:break-all}
-.artifact-desc{flex:1;min-width:0;color:var(--md-on-surface-variant);font-size:var(--md-type-label-medium-size);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.artifact-ext{flex:none;margin-left:auto;padding:1px 6px;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);color:var(--md-on-surface-variant);font-size:var(--md-type-label-small-size);font-weight:700;letter-spacing:.04em}
+.artifact-name{flex:none;font:var(--md-type-label-medium-font);font-family:var(--code-font);word-break:break-all}
+.artifact-desc{flex:1;min-width:0;color:var(--md-on-surface-variant);font:var(--md-type-label-medium-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.artifact-ext{flex:none;margin-left:auto;padding:1px 6px;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);color:var(--md-on-surface-variant);font:var(--md-type-label-small-emphasized-font);letter-spacing:.04em}
 @media (hover:hover){.artifact-row:hover{background:var(--md-surface-container-high)}}
 .artifact-row:focus-visible{outline:2px solid var(--md-primary);outline-offset:1px}
 </style>

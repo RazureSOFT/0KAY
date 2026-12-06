@@ -16,6 +16,7 @@ import { useTaskDetail, type TaskDetailTab } from './composables/useTaskDetail'
    segmented control before. */
 import ButtonGroup from './md/ButtonGroup.vue'
 import IconButton from './md/IconButton.vue'
+import LoadingIndicator from './md/LoadingIndicator.vue'
 import Tabs from './md/Tabs.vue'
 import { useCraftProject, type CraftDetail } from './composables/useCraftProject'
 import { useComposer } from './composables/useComposer'
@@ -4008,6 +4009,10 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
             />
             <div v-if="turn.error" class="error">{{ friendlyError(turn.error) }}</div>
             <p v-if="['running','pending'].includes(turn.state)" class="muted">{{ t('agent.page.agentProcessing') }}</p>
+            <!-- A finished turn with nothing in it used to render as a bordered box
+                 holding only its own header: an empty card in the transcript. Saying
+                 so is shorter than the box and answers the question the box raised. -->
+            <p v-else-if="turnFinished(turn) && !turn.result && !turn.error && !turnArtifacts(turn).length && !workSteps(turn).length" class="muted">{{ t('agent.page.completedNoOutput') }}</p>
           </div>
           <div v-if="turn.result" class="turn-actions start">
             <button type="button" class="bubble-action" @click="copyMessage(turn.result)">
@@ -4082,7 +4087,7 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
             </li>
           </ul>
         </section>
-        <div v-if="compactNotice" class="compact-notice" :class="{ running: compacting }"><span v-if="compacting" class="tree-spin small" aria-hidden="true"></span>{{ compactNotice }}</div>
+        <div v-if="compactNotice" class="compact-notice" :class="{ running: compacting }"><LoadingIndicator v-if="compacting" :size="24" />{{ compactNotice }}</div>
         <div class="options-collapse" :class="{ open: optionsOpen }">
         <div class="execution-options">
           <label>{{ t('agent.page.executor') }}<AppSelect v-model="executorId" :aria-label="t('agent.page.executor')" :disabled="!!active || busy" :options="[{value:'',label:t('agent.page.autoExecutor')},...store.agents.map(agent=>({value:agent.plugin_id,label:`${agent.host?.hostname || agent.name} · ${agent.plugin_id}`,disabled:!store.isHealthy(agent)}))]" /></label>
@@ -4113,7 +4118,7 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
           <textarea ref="composerArea" v-model="draft" :disabled="busy || session?.state === 'archived'" :placeholder="composerHint" :aria-label="t('agent.page.composerAria')" :class="{ steering: composerKind === 'steer' }" @keydown="onComposerKey" @paste="onPaste" />
           <div class="composer-actions">
             <button type="button" class="attach-fly fly" :disabled="!!active || busy || uploading || session?.state === 'archived'" :aria-label="t('agent.page.addAttachment')" @click="pickFiles">
-              <span v-if="uploading" class="tree-spin small" aria-hidden="true"></span>
+              <LoadingIndicator v-if="uploading" :size="24" />
               <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.5 6.5 8.9 14.1a2.5 2.5 0 0 0 3.5 3.5l7.6-7.6a4.5 4.5 0 0 0-6.4-6.4l-8.3 8.3a6.5 6.5 0 0 0 9.2 9.2l5.6-5.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span class="hint right"><b>{{ t('agent.page.addAttachment') }}</b><i>{{ uploading ? t('agent.page.uploading') : t('agent.page.attachHint') }}</i></span>
             </button>
@@ -4136,7 +4141,7 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
         <footer class="composer-footer">
           <div class="footer-status">
             <div v-if="contextUsage" class="ctx-usage" tabindex="0" :aria-label="t('agent.page.contextUsage')"><svg class="ctx-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="ctx-track" cx="10" cy="10" r="8"/><circle v-if="contextRatio !== null" class="ctx-arc" cx="10" cy="10" r="8" :stroke="contextRingColor" :stroke-dasharray="`${(contextRatio * CTX_RING_CIRCUMFERENCE).toFixed(2)} ${CTX_RING_CIRCUMFERENCE.toFixed(2)}`"/></svg><span class="ctx-value">{{ fmtK(contextUsage.tokens) }}</span><div class="ctx-tip" role="tooltip"><strong>{{ t('agent.page.contextUsage') }}</strong><div class="ctx-used"><b>{{ fmtK(contextUsage.tokens) }}</b><span>/ {{ fmtK(contextUsage.window) }}</span><i v-if="contextRatio !== null">{{ Math.round(contextRatio * 100) }}%</i></div><div class="ctx-row" v-for="row in ctxRows" :key="row.key"><span>{{ row.label }}</span><span>{{ row.value }}</span></div></div></div>
-            <span class="connection-hint"><span v-if="active?.kind === 'compact'" class="tree-spin small" aria-hidden="true" /><i v-else :class="{online:store.onlineCount>0}" />{{ active?.kind === 'compact' ? t('agent.page.compacting') : store.onlineCount ? t('agent.page.executorOnline') : t('agent.page.executorOffline') }}</span>
+            <span class="connection-hint"><LoadingIndicator v-if="active?.kind === 'compact'" :size="24" /><i v-else :class="{online:store.onlineCount>0}" />{{ active?.kind === 'compact' ? t('agent.page.compacting') : store.onlineCount ? t('agent.page.executorOnline') : t('agent.page.executorOffline') }}</span>
           </div>
           <div class="footer-actions">
             <!-- One ButtonGroup for the three execution strategies. The old buttons kept
@@ -4267,12 +4272,12 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
       </div>
       <div class="tree-body">
         <div class="tree-list" role="tree">
-          <div v-if="treeLoading" class="tree-state"><span class="tree-spin" aria-hidden="true"></span>{{ t('agent.page.loading') }}</div>
+          <div v-if="treeLoading" class="tree-state"><LoadingIndicator :size="24" />{{ t('agent.page.loading') }}</div>
           <div v-else-if="treeError" class="tree-state error">{{ treeError }}</div>
           <template v-else>
             <button v-for="row in treeRows" :key="row.path" type="button" class="tree-row md-state-layer" :class="{dir:row.dir,sel:fileData?.path===row.path}" :style="{ paddingLeft: (10 + row.depth * 16) + 'px' }" :title="row.path" @click="treeToggle(row)">
               <span class="tree-chev" :class="{open:row.expanded}">
-                <span v-if="row.loading" class="tree-spin small" aria-hidden="true"></span>
+                <LoadingIndicator v-if="row.loading" :size="24" />
                 <svg v-else-if="row.dir" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
               <span class="tree-icon" :class="fileKind(row.name, row.dir)">
@@ -4421,7 +4426,7 @@ onUnmounted(() => {stopFileFollow();cancelAutoClose();rememberEditor();closeBrow
       <div ref="termBody" class="term-body">
         <p v-if="!termLines.length" class="term-hint">{{ t('agent.page.terminalHint') }}</p>
         <div v-for="(line, index) in termLines" :key="index" class="term-line" :class="line.kind">{{ line.text }}</div>
-        <div v-if="termBusy" class="term-line note term-running"><span class="tree-spin small" aria-hidden="true"></span>{{ t('agent.page.terminalRunning') }}</div>
+        <div v-if="termBusy" class="term-line note term-running"><LoadingIndicator :size="24" />{{ t('agent.page.terminalRunning') }}</div>
       </div>
       <form class="term-input" @submit.prevent="termRun">
         <span class="term-prompt" aria-hidden="true">❯</span>

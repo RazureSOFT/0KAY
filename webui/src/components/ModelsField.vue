@@ -50,12 +50,12 @@ function move(index: number, delta: number) {
 <style scoped>
 .models-field{display:flex;flex-direction:column;gap:8px}
 .models-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.models-list li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--md-surface-container-high)}
-.models-rank{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:var(--md-primary);color:var(--md-on-primary);font-size:11px;font-weight:700}
-.models-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.models-list li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius: var(--md-shape-medium);background:var(--md-surface-container-high)}
+.models-rank{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius: var(--md-shape-full);background:var(--md-primary);color:var(--md-on-primary);font-size:11px;font-weight: var(--md-type-weight-bold)}
+.models-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--font-size-base)}
 .models-actions{display:inline-flex;gap:4px}
-.models-actions button{width:28px;height:28px;border:0;border-radius:8px;background:var(--md-surface-container-lowest);color:var(--md-on-surface-variant);cursor:pointer}
+.models-actions button{width:28px;height:28px;border:0;border-radius: var(--md-shape-small);background:var(--md-surface-container-lowest);color:var(--md-on-surface-variant);cursor:pointer}
 .models-actions button:disabled{opacity:.35;cursor:not-allowed}
 .models-actions button:hover:not(:disabled){background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
-.models-empty{margin:0;color:var(--md-on-surface-variant);font-size:12.5px}
+.models-empty{margin:0;color:var(--md-on-surface-variant);font-size:var(--font-size-sm)}
 </style>

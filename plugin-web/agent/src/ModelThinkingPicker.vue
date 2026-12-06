@@ -138,49 +138,48 @@ onUnmounted(()=>{document.removeEventListener('pointerdown',outside,true);window
 </template>
 <style scoped>
 .mtp{min-width:130px;flex:1;display:flex;flex-direction:column;gap:5px}
-.mtp-caption{font-size:var(--md-type-label-medium-size);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--md-on-surface-variant)}
+.mtp-caption{font:var(--md-type-label-medium-emphasized-font);letter-spacing:.05em;text-transform:uppercase;color:var(--md-on-surface-variant)}
 
-#app .execution-options .mtp-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 14px 0 16px;border:1px solid transparent;border-radius:var(--md-shape-large);background:var(--md-surface-container-high);color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size);font-weight: 500;text-align:left;text-transform:none;letter-spacing:0.1px;cursor:pointer;box-shadow:none;transition:background-color var(--duration-short) var(--ease-out),border-color var(--duration-short) var(--ease-out),box-shadow var(--duration-medium) var(--ease-out)}
+#app .execution-options .mtp-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 14px 0 16px;border:1px solid transparent;border-radius:var(--md-shape-large);background:var(--md-surface-container-high);color:var(--md-on-surface);font:var(--md-type-label-medium-font);text-align:left;text-transform:none;letter-spacing:0.1px;cursor:pointer;box-shadow:none;transition:background-color var(--duration-short) var(--ease-out),border-color var(--duration-short) var(--ease-out),box-shadow var(--duration-medium) var(--ease-out)}
 #app .execution-options .mtp-trigger:hover:not(:disabled){background:var(--md-surface-container-highest)}
 #app .execution-options .mtp-trigger[aria-expanded="true"],#app .execution-options .mtp-trigger:focus-visible{border-color:var(--md-primary);background:var(--md-surface-container-lowest);box-shadow:0 0 0 3px color-mix(in srgb,var(--md-primary) 16%,transparent);outline:none}
 #app .execution-options .mtp-trigger:disabled{opacity:.5;cursor:not-allowed}
 .mtp-model{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
-.mtp-effort{flex:none;font-size:var(--md-type-label-medium-size);color:var(--md-primary);white-space:nowrap}
+.mtp-effort{flex:none;font:var(--md-type-label-medium-font);color:var(--md-primary);white-space:nowrap}
 .mtp-caret{flex-shrink:0;width:26px;height:26px;display:grid;place-items:center;border-radius:var(--md-shape-full);color:var(--md-on-surface-variant);transition:background-color var(--duration-short) var(--ease-out)}
 .mtp-caret svg{transition:transform var(--duration-medium) var(--ease-spring)}
 .mtp-caret svg.is-open{transform:rotate(180deg)}
 #app .execution-options .mtp-trigger:hover:not(:disabled) .mtp-caret{background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}
 .mtp-popover{position:fixed;z-index:var(--z-popover,5000);display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--md-shape-large-increased);background:var(--md-surface-container-lowest);border:1px solid var(--md-outline-variant);box-shadow:0 10px 32px #16244026;color:var(--md-on-surface);overflow:auto}
 .mtp-divider{height:1px;background:var(--md-outline-variant);margin:2px 0}
-.mtp-search{width:100%;padding:8px 11px;border:1px solid var(--md-outline-variant);border-radius: var(--md-shape-medium);background:var(--md-surface-container-low);color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size)}
+.mtp-search{width:100%;padding:8px 11px;border:1px solid var(--md-outline-variant);border-radius: var(--md-shape-medium);background:var(--md-surface-container-low);color:var(--md-on-surface);font:var(--md-type-label-medium-font)}
 .mtp-search:focus{outline:2px solid var(--md-primary);outline-offset:1px}
 .mtp-list{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}
-.mtp-option{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:var(--md-shape-small);background:transparent;color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size);text-align:left;cursor:pointer}
+.mtp-option{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:var(--md-shape-small);background:transparent;color:var(--md-on-surface);font:var(--md-type-label-medium-font);text-align:left;cursor:pointer}
 .mtp-option:hover{background:var(--md-surface-container-high)}
 .mtp-option.active{background:var(--md-surface-container-high)}
-.mtp-option.sel{background:var(--md-primary-container);color:var(--md-on-primary-container);font-weight: 500}
+.mtp-option.sel{background:var(--md-primary-container);color:var(--md-on-primary-container);font-weight: var(--md-type-weight-medium)}
 .mtp-option-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Tabular numerals and a fixed slot so the sizes form a column the eye can compare; a
    ragged list of numbers is read one at a time instead of scanned. */
-.mtp-option-window{flex:none;font-size:var(--md-type-label-medium-size);font-variant-numeric:tabular-nums;color:var(--md-on-surface-variant);white-space:nowrap}
+.mtp-option-window{flex:none;font:var(--md-type-label-medium-font);font-variant-numeric:tabular-nums;color:var(--md-on-surface-variant);white-space:nowrap}
 .mtp-option-window.estimated{opacity:.6}
 .mtp-option.sel .mtp-option-window{color:var(--md-on-primary-container)}
 .mtp-check{flex:none;color:var(--md-primary)}
-.mtp-empty{padding:14px;text-align:center;color:var(--md-on-surface-variant);font-size:var(--md-type-label-medium-size)}
-.mtp-menu-enter-active{transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out)}
-.mtp-menu-leave-active{transition:opacity 120ms var(--ease-out),transform 120ms var(--ease-out)}
+.mtp-empty{padding:14px;text-align:center;color:var(--md-on-surface-variant);font:var(--md-type-label-medium-font)}
+.mtp-menu-enter-active{transition:opacity var(--spring-effects),transform var(--spring-spatial)}
+.mtp-menu-leave-active{transition:opacity var(--spring-effects),transform var(--spring-spatial)}
 .mtp-menu-enter-from,.mtp-menu-leave-to{opacity:0;transform:translateY(-6px)}
-@media (prefers-reduced-motion: reduce){.mtp-menu-enter-active,.mtp-menu-leave-active{transition-duration:1ms}.mtp-menu-enter-from,.mtp-menu-leave-to{transform:none}}
+@media (prefers-reduced-motion: reduce){.mtp-menu-enter-active,.mtp-menu-leave-active{transition-duration:var(--duration-short)}.mtp-menu-enter-from,.mtp-menu-leave-to{transform:none}}
 
 .mtp.compact{min-width:0;flex:none;flex-direction:row;align-items:center}
-/* The compact trigger in the composer row: 30px is its drawn height, so the touch target is
-   restored with padding rather than by growing the chip, which would change the row's
-   rhythm. */
-#app .composer-footer .mtp-trigger{position:relative;display:inline-flex;align-items:center;gap:7px;width:auto;max-width:260px;min-height:44px;height:30px;padding:0 8px 0 11px;border:1px solid transparent;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);color:var(--md-on-surface);font:inherit;font-size:var(--md-type-label-medium-size);font-weight: 500;cursor:pointer;box-shadow:none;transition:background-color 160ms var(--ease-out),border-color 160ms var(--ease-out)}
+/* The compact trigger in the composer row: the pill is 48dp tall (min-height wins over the
+   component's 30px height), which is the touch floor and still one row of the footer. */
+#app .composer-footer .mtp-trigger{position:relative;display:inline-flex;align-items:center;gap:7px;width:auto;max-width:260px;min-height:48px;height:30px;padding:0 8px 0 11px;border:1px solid transparent;border-radius:var(--md-shape-full);background:var(--md-surface-container-high);color:var(--md-on-surface);font:var(--md-type-label-medium-font);cursor:pointer;box-shadow:none;transition:background-color 160ms var(--ease-out),border-color 160ms var(--ease-out)}
 #app .composer-footer .mtp-trigger:hover:not(:disabled){background:var(--md-secondary-container)}
 #app .composer-footer .mtp-trigger[aria-expanded="true"]{border-color:var(--md-primary);background:var(--md-surface-container-lowest)}
 #app .composer-footer .mtp-trigger:disabled{opacity:.5;cursor:not-allowed}
 #app .composer-footer .mtp-model{max-width:150px}
-#app .composer-footer .mtp-effort{font-size:var(--md-type-label-small-size);opacity:.85}
+#app .composer-footer .mtp-effort{font:var(--md-type-label-small-font);opacity:.85}
 #app .composer-footer .mtp-caret{width:18px;height:18px}
 </style>

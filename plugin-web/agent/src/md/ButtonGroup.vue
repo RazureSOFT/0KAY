@@ -55,6 +55,8 @@ const props = withDefaults(defineProps<{
   /** Selected ids for multi-select groups (v-model). Takes precedence over modelValue. */
   modelValues?: string[]
   variant?: Variant
+  /** Expressive size tier. The group's height is the button height at that tier. */
+  size?: Size
   /**
    * Fill the parent's width, splitting it between the items.
    *
@@ -72,6 +74,7 @@ const props = withDefaults(defineProps<{
   label?: string
 }>(), {
   variant: 'connected',
+  size: 's',
   stretch: false,
   shape: 'round',
   multiple: false,
@@ -84,51 +87,60 @@ const emit = defineEmits<{
 }>()
 
 /**
- * The single official token set.
+ * The Expressive size ramp.
  *
- * `ButtonGroup.kt` has **no size-tier parameter**: it hard-wires
- * `ButtonGroupSmallTokens` and `ConnectedButtonGroupSmallTokens`, and the only literal
- * dp in the file is `0.dp` for a default compression limit. So there is one button
- * group size, and an `xs`/`l`/`xl` ladder — which the first version invented — is not a
- * thing the specification offers.
+ * The current specification has five tiers, not the single 40dp group an earlier
+ * Compose token file hard-wired. Standard groups pad *between* buttons by size
+ * (XS 18 / S 12 / M, L, XL 8), connected groups always sit 2dp apart, and the inner
+ * corner grows with the tier (4 / 8 / 8 / 16 / 20). XS and S keep a 48dp target even
+ * though the painted box is 32 and 40.
  *
- *   ContainerHeight                40dp   (both variants)
- *   Connected: BetweenSpace         2dp
- *   Connected: InnerCorner          8dp   (CornerValueSmall)
- *   Connected: PressedInnerCorner   4dp   (CornerValueExtraSmall)
- *   Connected: SelectedInnerCorner  50%   (the segment becomes a pill)
- *   Standard:  BetweenSpace        12dp
+ *   tier  height  standard gap  inner  pressed  pad-x  type
+ *   xs      32        18          4      4       12    label-large
+ *   s       40        12          8      4       16    label-large
+ *   m       56         8          8      8       24    title-medium
+ *   l       96         8         16     12       48    headline-small
+ *   xl     136         8         20     16       64    headline-large
  */
-const TOKENS = {
-  height: 40,
-  connectedGap: 2,
-  standardGap: 12,
-  innerCorner: 8,
-  pressedInnerCorner: 4,
-  padX: 16,
-} as const
+const METRICS: Record<Size, {
+  height: number
+  standardGap: number
+  inner: number
+  pressed: number
+  padX: number
+  font: string
+  target: number
+}> = {
+  xs: { height: 32, standardGap: 18, inner: 4, pressed: 4, padX: 12, font: 'label-large', target: 48 },
+  s: { height: 40, standardGap: 12, inner: 8, pressed: 4, padX: 16, font: 'label-large', target: 48 },
+  m: { height: 56, standardGap: 8, inner: 8, pressed: 8, padX: 24, font: 'title-medium', target: 56 },
+  l: { height: 96, standardGap: 8, inner: 16, pressed: 12, padX: 48, font: 'headline-small', target: 96 },
+  xl: { height: 136, standardGap: 8, inner: 20, pressed: 16, padX: 64, font: 'headline-large', target: 136 },
+}
 
-/* `size` is still accepted from callers for API compatibility, but upstream has one
-   size, so it no longer selects anything. Declaring it keeps existing call sites
-   compiling while the value stops having an effect — better than silently honouring a
-   tier that the specification does not define. */
+const metric = computed(() => METRICS[props.size])
 
 const style = computed(() => {
-  const { height, connectedGap, standardGap, innerCorner, pressedInnerCorner, padX } = TOKENS
+  const { height, standardGap, inner, pressed, padX, font, target } = metric.value
   return {
-    '--md-bg-gap': `${props.variant === 'connected' ? connectedGap : standardGap}px`,
+    '--md-bg-gap': `${props.variant === 'connected' ? 2 : standardGap}px`,
     '--md-bg-height': `${height}px`,
-    '--md-bg-inner': `${innerCorner}px`,
-    '--md-bg-inner-pressed': `${pressedInnerCorner}px`,
+    '--md-bg-inner': `${inner}px`,
+    '--md-bg-inner-pressed': `${pressed}px`,
     '--md-bg-padx': `${padX}px`,
-    '--md-bg-outer': `${props.shape === 'square' ? innerCorner : 0}px`,
+    '--md-bg-target': `${target}px`,
+    '--md-bg-font': `var(--md-type-${font}-font)`,
+    '--md-bg-tracking': `var(--md-type-${font}-tracking)`,
+    '--md-bg-font-emph': `var(--md-type-${font}-emphasized-font)`,
+    '--md-bg-tracking-emph': `var(--md-type-${font}-emphasized-tracking)`,
+    '--md-bg-outer': `${props.shape === 'square' ? inner : 0}px`,
   } as Record<string, string>
 })
 
 const classes = computed(() => [
   'md-button-group',
-  'md-button-group',
   `md-button-group--${props.variant}`,
+  `md-button-group--${props.size}`,
   { 'is-stretched': props.stretch },
   `md-button-group--${props.shape}`,
 ])
@@ -136,7 +148,7 @@ const classes = computed(() => [
 /**
  * Radius for one item, written inline.
  *
- * The host sets `#app button { border-radius: 18px }` at (1,0,1). A scoped component
+ * The host forces an 18px radius on `#app button` at (1,0,1). A scoped component
  * class is (0,2,0) and loses to it, so a CSS rule here cannot win — the exemption
  * tricks that look like they should (`revert-layer`, `unset`) either fall back to the
  * browser default 0 or are not applicable at all. A computed radius is data, and inline
@@ -147,14 +159,19 @@ const classes = computed(() => [
  * are not attached.
  */
 function itemRadius(index: number): string {
-  const outer = props.shape === 'square' ? `${TOKENS.innerCorner}px` : 'var(--md-shape-full)'
-  const inner = `${TOKENS.innerCorner}px`
+  const outer = props.shape === 'square' ? `${metric.value.inner}px` : 'var(--md-shape-full)'
+  const inner = `${metric.value.inner}px`
   /* Connected segments that are *selected* go fully round on their inner corners too:
      `SelectedInnerCornerCornerSizePercent = 50`. That is what makes the chosen segment
-     read as a pill inside the group rather than as a coloured square. */
+     read as a pill inside the group rather than as a coloured square. A square group
+     keeps its corners: the shape option is the contract there. */
   const innerFor = (boundary: 'first' | 'last' | 'middle') => {
     if (props.variant === 'standard') return outer
-    if (boundary === 'middle') return isSelected(props.items[index].id) ? 'var(--md-shape-full)' : inner
+    if (boundary === 'middle') {
+      return isSelected(props.items[index].id) && props.shape === 'round'
+        ? 'var(--md-shape-full)'
+        : inner
+    }
     return inner
   }
 
@@ -255,8 +272,8 @@ function choose(item: ButtonGroupItem): void {
   border-radius: var(--md-bg-inner);
   background: transparent;
   color: var(--md-on-surface-variant);
-  font: var(--md-type-label-large-font);
-  letter-spacing: var(--md-type-label-large-tracking);
+  font: var(--md-bg-font);
+  letter-spacing: var(--md-bg-tracking);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -273,7 +290,7 @@ function choose(item: ButtonGroupItem): void {
   inset-block-start: 50%;
   inset-inline-start: 0;
   inset-inline-end: 0;
-  block-size: 44px;
+  block-size: var(--md-bg-target);
   /* Centred on the item, so the extra height extends equally above and below rather
      than being clamped by the parent's box. */
   translate: 0 -50%;
@@ -312,7 +329,11 @@ function choose(item: ButtonGroupItem): void {
   color: var(--md-on-secondary-container);
 }
 .md-button-group__item.is-selected .md-button-group__label {
-  font-weight: 700;
+  /* The filled role's emphasized counterpart: Bold for Label/Title, Medium for
+     Headline. Naming the role keeps the 96/136dp tiers from turning into 700-weight
+     display type, which is not what Expressive's scale says. */
+  font: var(--md-bg-font-emph);
+  letter-spacing: var(--md-bg-tracking-emph);
 }
 
 /* Corner geometry is written inline by `itemRadius()` — see the note there for why a

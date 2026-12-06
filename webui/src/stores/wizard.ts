@@ -3,6 +3,22 @@ import { ref, computed } from 'vue'
 import type { PersonaConfig, Live2DConfig, ProviderConfig } from '../composables/wizard'
 import { DEFAULT_LIVE2D_MODEL_URL } from '../composables/wizard'
 
+/**
+ * Is a provider from `GET /api/providers` evidence that setup is already done?
+ *
+ * Core never returns the plaintext key: it returns `api_key: ""` plus
+ * `api_key_masked`. The old check looked only at `api_key`, so every provider
+ * looked unusable and a fresh browser profile (or the desktop shell's new
+ * profile) re-ran the eight-step wizard even though the server was configured.
+ * A masked key is the signal that a key exists; an empty `api_key` alone is not.
+ */
+export function providerIsUsable(provider: any): boolean {
+  if (!provider || provider.enabled === false) return false
+  return Boolean(
+    String(provider.api_key ?? '').trim() || String(provider.api_key_masked ?? '').trim(),
+  )
+}
+
 export const useWizardStore = defineStore('wizard', () => {
   const isCompleted = ref(false)
   const currentStep = ref(1)
@@ -132,7 +148,7 @@ export const useWizardStore = defineStore('wizard', () => {
       if (!res.ok) return
       const body = await res.json()
       const providers = Array.isArray(body?.providers) ? body.providers : []
-      const usable = providers.filter((p: any) => p && (p.enabled !== false) && String(p.api_key || '').trim())
+      const usable = providers.filter(providerIsUsable)
       if (!usable.length) return
       const first = usable[0]
       provider.value = provider.value || first.provider || first.id || ''

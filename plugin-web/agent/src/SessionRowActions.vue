@@ -279,10 +279,10 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--md-error) 12%, transparent);
 }
 .row-menu-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.row-menu-missing { flex: none; font-style: normal; font-weight: 500; color: var(--md-error) }
+.row-menu-missing { flex: none; font-style: normal; font-weight: var(--md-type-weight-medium); color: var(--md-error) }
 .row-menu-empty { margin: 0; padding: 4px 9px 8px; font: var(--md-type-label-small-font); color: var(--md-on-surface-variant) }
 
-.row-menu-enter-active { transition: opacity 140ms var(--ease-out), transform 140ms var(--ease-out) }
+.row-menu-enter-active { transition: opacity var(--spring-effects), transform var(--spring-spatial) }
 .row-menu-leave-active { transition: opacity 100ms var(--ease-out) }
 .row-menu-enter-from, .row-menu-leave-to { opacity: 0; transform: translateY(-4px) }
 @media (prefers-reduced-motion: reduce) {

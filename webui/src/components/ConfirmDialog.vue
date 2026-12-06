@@ -80,7 +80,7 @@ const cancelLabel = computed(() => confirmState.value?.options.cancelLabel || t(
   width: 52px;
   height: 52px;
   flex-shrink: 0;
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   object-fit: cover;
   background: var(--md-surface-container, #f3edf7);
 }
@@ -90,21 +90,21 @@ const cancelLabel = computed(() => confirmState.value?.options.cancelLabel || t(
 .confirm-dialog h2 {
   margin: 0 0 10px;
   font-size: 22px;
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
 }
 .confirm-headtext h2 {
   margin-bottom: 2px;
 }
 .confirm-desc {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   color: var(--md-on-surface-variant);
   overflow-wrap: anywhere;
 }
 .confirm-readme {
   margin-top: 14px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   background: var(--md-surface-container-low, var(--md-surface-container, #f3edf7));
   overflow-y: auto;
   min-height: 0;
@@ -121,10 +121,10 @@ const cancelLabel = computed(() => confirmState.value?.options.cancelLabel || t(
   margin: 14px 0 0;
   padding: 12px 14px 12px 30px;
   list-style: disc;
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   background: var(--md-surface-container, var(--md-surface-container-high, #f3edf7));
   color: var(--md-on-surface);
-  font-size: 13px;
+  font-size: var(--font-size-base);
   line-height: 1.7;
   overflow-wrap: anywhere;
   max-height: 40vh;
@@ -141,10 +141,10 @@ const cancelLabel = computed(() => confirmState.value?.options.cancelLabel || t(
 }
 .confirm-dialog footer button {
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--md-shape-full);
   padding: 12px 22px;
   font: inherit;
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   cursor: pointer;
   background: var(--md-secondary-container, #e7e0ec);
   color: var(--md-on-secondary-container, #1d1b20);

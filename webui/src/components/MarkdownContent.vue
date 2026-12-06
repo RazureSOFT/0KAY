@@ -16,8 +16,8 @@ const html = computed(() => DOMPurify.sanitize(marked.parse(props.content, { asy
 <template><div class="markdown-content" v-html="html" /></template>
 <style scoped>
 .markdown-content{line-height:1.75;overflow-wrap:anywhere;font-size:14px}
-.markdown-content :deep(pre){padding:16px;background:var(--md-surface-container);border-radius:8px;overflow:auto;white-space:pre;line-height:1.5}
-.markdown-content :deep(code){font-family:monospace;background:var(--md-surface-container);padding:2px 4px;border-radius:4px}
+.markdown-content :deep(pre){padding:16px;background:var(--md-surface-container);border-radius: var(--md-shape-small);overflow:auto;white-space:pre;line-height:1.5}
+.markdown-content :deep(code){font-family:monospace;background:var(--md-surface-container);padding:2px 4px;border-radius: var(--md-shape-xs)}
 .markdown-content :deep(pre code){padding:0;background:none}
 .markdown-content :deep(table){display:block;overflow:auto;border-collapse:collapse;margin:12px 0}
 .markdown-content :deep(th),.markdown-content :deep(td){border:1px solid var(--md-outline-variant);padding:8px 12px}

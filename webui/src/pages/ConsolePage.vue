@@ -501,15 +501,15 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
+  min-height: 48px;
   padding: 0 14px;
   border: 0;
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--md-on-surface-variant);
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-base);
+  font-weight: var(--md-type-weight-medium);
   cursor: pointer;
   transition: background var(--transition-fast), color var(--transition-fast);
 }
@@ -535,7 +535,7 @@ onBeforeUnmount(() => {
   background: var(--md-error-container);
   color: var(--md-on-error-container);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: var(--md-type-weight-bold);
   text-align: center;
 }
 
@@ -560,21 +560,21 @@ onBeforeUnmount(() => {
 
 .field-label {
   font-size: 11px;
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--md-on-surface-variant);
 }
 
 .input {
-  min-height: 34px;
+  min-height: 48px;
   padding: 0 10px;
   border: 1px solid var(--md-outline-variant);
   border-radius: var(--radius-sm);
   background: var(--md-surface-container-lowest);
   color: inherit;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-size-base);
 }
 
 .input:focus-visible {
@@ -586,22 +586,22 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 34px;
+  min-height: 48px;
   font-size: 12px;
   color: var(--md-on-surface-variant);
   white-space: nowrap;
 }
 
 .btn {
-  min-height: 34px;
+  min-height: 48px;
   padding: 0 14px;
   border: 1px solid var(--md-outline-variant);
   border-radius: var(--radius-full);
   background: var(--md-surface-container-lowest);
   color: var(--md-on-surface);
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-base);
+  font-weight: var(--md-type-weight-medium);
   cursor: pointer;
   transition: background var(--transition-fast);
 }
@@ -626,7 +626,7 @@ onBeforeUnmount(() => {
   gap: 6px;
   min-height: 34px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   color: var(--md-on-surface-variant);
   white-space: nowrap;
 }
@@ -634,7 +634,7 @@ onBeforeUnmount(() => {
 .status .dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   background: var(--md-outline);
 }
 
@@ -656,7 +656,7 @@ onBeforeUnmount(() => {
   padding: var(--space-sm) var(--space-lg);
   background: var(--md-error-container);
   color: var(--md-on-error-container);
-  font-size: 13px;
+  font-size: var(--font-size-base);
 }
 
 .banner code {
@@ -677,7 +677,7 @@ onBeforeUnmount(() => {
 .empty {
   padding: var(--space-xl);
   color: var(--md-on-surface-variant);
-  font-size: 13px;
+  font-size: var(--font-size-base);
 }
 
 .rows {
@@ -707,7 +707,7 @@ onBeforeUnmount(() => {
   width: 3px;
   align-self: stretch;
   margin: 1px 0;
-  border-radius: 2px;
+  border-radius: var(--md-shape-xs);
   background: var(--md-outline);
 }
 
@@ -725,7 +725,7 @@ onBeforeUnmount(() => {
 
 .lvl {
   min-width: 46px;
-  font-weight: 700;
+  font-weight: var(--md-type-weight-bold);
   color: var(--md-on-surface-variant);
   white-space: nowrap;
 }
@@ -816,6 +816,6 @@ onBeforeUnmount(() => {
   }
 }
 
-#app .console :is(.tab, .btn) { min-height: 34px; border-radius: var(--radius-full); }
-#app .console .input { min-height: 34px; border-radius: var(--radius-sm); }
+#app .console :is(.tab, .btn) { min-height: 48px; border-radius: var(--radius-full); }
+#app .console .input { min-height: 48px; border-radius: var(--radius-sm); }
 </style>

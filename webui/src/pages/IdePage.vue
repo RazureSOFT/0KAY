@@ -531,28 +531,28 @@ onBeforeUnmount(() => {
 <style scoped>
 .ide { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--md-surface); }
 .ide-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--md-outline-variant); }
-.ide-bar strong { font-size: 13px; letter-spacing: .02em; }
+.ide-bar strong { font-size: var(--font-size-base); letter-spacing: .02em; }
 .ide-bar .path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--md-on-surface-variant); font-size: 12px; }
 
 /* Wider than the chat-only layout: a diff needs columns and a map needs names,
    and both are unreadable at the width one line of chat was happy with. */
 .ide-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 210px minmax(0, 1fr) minmax(300px, 420px); }
-.ide-tree { border-right: 1px solid var(--md-outline-variant); overflow: auto; padding: 8px; font-size: 12.5px; }
+.ide-tree { border-right: 1px solid var(--md-outline-variant); overflow: auto; padding: 8px; font-size: var(--font-size-sm); }
 .ide-code { overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
 .ide-chat { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 /* The side pane is a tab host: the border belongs to the pane, not to whichever
    view happens to be selected, so switching tabs does not move the edge. */
 .ide-side { border-left: 1px solid var(--md-outline-variant); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 .side-tabs { display: flex; gap: 2px; padding: 5px 6px 0; border-bottom: 1px solid var(--md-outline-variant); flex: none; }
-.side-tab { border: 0; background: transparent; padding: 4px 9px; font-size: 11.5px; cursor: pointer; color: var(--md-on-surface-variant); border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; }
+.side-tab { border: 0; background: transparent; padding: 4px 9px; font-size: var(--font-size-xs); cursor: pointer; color: var(--md-on-surface-variant); border-bottom: 2px solid transparent; border-radius: var(--md-shape-small) var(--md-shape-small) var(--md-shape-none) var(--md-shape-none); }
 .side-tab:hover { color: var(--md-on-surface); }
 .side-tab.active { color: var(--md-primary); border-bottom-color: var(--md-primary); }
 
 .tree-roots { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.chip { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: 7px; padding: 2px 7px; font-size: 11.5px; cursor: pointer; color: var(--md-on-surface-variant); }
+.chip { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: var(--md-shape-small); padding: 2px 7px; font-size: var(--font-size-xs); cursor: pointer; color: var(--md-on-surface-variant); }
 .ide-tree ul { list-style: none; margin: 0; padding: 0; }
 .nested { padding-left: 12px !important; }
-.dir, .file { width: 100%; text-align: left; border: 0; background: transparent; padding: 3px 4px; border-radius: 6px; cursor: pointer; font: inherit; color: var(--md-on-surface); }
+.dir, .file { width: 100%; text-align: left; border: 0; background: transparent; padding: 3px 4px; border-radius: var(--md-shape-small); cursor: pointer; font: inherit; color: var(--md-on-surface); }
 .dir:hover, .file:hover { background: color-mix(in srgb, var(--md-primary) 9%, transparent); }
 .caret { display: inline-block; width: 12px; color: var(--md-on-surface-variant); }
 
@@ -562,16 +562,16 @@ onBeforeUnmount(() => {
 .code .ln { display: inline-block; width: 44px; margin-right: 12px; text-align: right; color: var(--md-on-surface-variant); opacity: .55; user-select: none; }
 
 .chat-log { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.turn { margin: 0; font-size: 12.5px; line-height: 1.5; overflow-wrap: anywhere; padding: 7px 10px; border-radius: 12px; }
+.turn { margin: 0; font-size: var(--font-size-sm); line-height: 1.5; overflow-wrap: anywhere; padding: 7px 10px; border-radius: var(--md-shape-medium); }
 .turn.you { align-self: flex-end; background: color-mix(in srgb, var(--md-primary) 12%, transparent); }
 .turn.her { align-self: flex-start; background: var(--md-surface-container); }
 
 /* The plan handoff: a card, not a chat bubble, because the next move is a
    decision (build it) rather than a reply. */
-.plan-card { margin: 0 12px 10px; border: 1px solid var(--md-outline-variant); border-left: 3px solid var(--md-primary); border-radius: 12px; background: var(--md-surface-container-lowest); display: flex; flex-direction: column; min-height: 0; }
+.plan-card { margin: 0 12px 10px; border: 1px solid var(--md-outline-variant); border-left: 3px solid var(--md-primary); border-radius: var(--md-shape-medium); background: var(--md-surface-container-lowest); display: flex; flex-direction: column; min-height: 0; }
 .plan-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
-.plan-badge { flex: none; padding: 1px 6px; border-radius: 999px; background: color-mix(in srgb, var(--md-primary) 15%, transparent); color: var(--md-primary); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
-.plan-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.plan-badge { flex: none; padding: 1px 6px; border-radius: var(--md-shape-full); background: color-mix(in srgb, var(--md-primary) 15%, transparent); color: var(--md-primary); font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: .04em; }
+.plan-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-sm); }
 .plan-steps { flex: none; color: var(--md-on-surface-variant); font-size: 11px; }
 .plan-body { max-height: 260px; overflow: auto; border-top: 1px solid var(--md-outline-variant); }
 .plan-md { margin: 0; padding: 10px; font: 12px/1.55 ui-monospace, Consolas, "Cascadia Mono", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -583,27 +583,27 @@ onBeforeUnmount(() => {
 /* One chip per reference in the draft. The chip and the text are two views of
    the same thing, so removing the chip edits the text. */
 .ref-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.ref-chip { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 6px 3px 8px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: var(--md-surface-container); font-size: 11.5px; }
+.ref-chip { position: relative; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 6px 3px 8px; border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-full); background: var(--md-surface-container); font-size: var(--font-size-xs); }
 .ref-chip.missing { border-color: var(--md-error); border-style: dashed; }
-.ref-kind { color: var(--md-on-surface-variant); text-transform: uppercase; letter-spacing: .04em; font-size: 10px; }
+.ref-kind { color: var(--md-on-surface-variant); text-transform: uppercase; letter-spacing: .04em; font-size: var(--font-size-xs); }
 .ref-name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ref-drop { border: 0; background: transparent; color: var(--md-on-surface-variant); cursor: pointer; font-size: 13px; line-height: 1; padding: 0 1px; }
+.ref-drop { border: 0; background: transparent; color: var(--md-on-surface-variant); cursor: pointer; font-size: var(--font-size-base); line-height: 1; padding: 0 1px; }
 .ref-drop:hover { color: var(--md-error); }
 /* Hover preview. Kept in the DOM and revealed with visibility so it does not
    take part in layout and cannot be hovered into by accident. */
-.ref-preview { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 20; visibility: hidden; opacity: 0; transition: opacity .12s ease; padding: 6px; border: 1px solid var(--md-outline-variant); border-radius: 12px; background: var(--md-surface); box-shadow: 0 8px 24px rgb(0 0 0 / 18%); }
+.ref-preview { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 20; visibility: hidden; opacity: 0; transition: opacity .12s ease; padding: 6px; border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-medium); background: var(--md-surface); box-shadow: 0 8px 24px rgb(0 0 0 / 18%); }
 .ref-chip:hover .ref-preview, .ref-chip:focus-within .ref-preview { visibility: visible; opacity: 1; }
-.ref-preview img { display: block; max-width: 240px; max-height: 180px; border-radius: 6px; }
-.ref-preview-text { display: block; max-width: 260px; overflow-wrap: anywhere; font-size: 11.5px; color: var(--md-on-surface-variant); }
+.ref-preview img { display: block; max-width: 240px; max-height: 180px; border-radius: var(--md-shape-small); }
+.ref-preview-text { display: block; max-width: 260px; overflow-wrap: anywhere; font-size: var(--font-size-xs); color: var(--md-on-surface-variant); }
 
-.chat-form textarea { width: 100%; resize: vertical; border: 1px solid var(--md-outline-variant); border-radius: 12px; padding: 8px 10px; font: inherit; font-size: 12.5px; background: var(--md-surface-container-lowest); color: var(--md-on-surface); }
+.chat-form textarea { width: 100%; resize: vertical; border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-medium); padding: 8px 10px; font: inherit; font-size: var(--font-size-sm); background: var(--md-surface-container-lowest); color: var(--md-on-surface); }
 .chat-actions { display: flex; align-items: center; gap: 8px; }
-.attach { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--md-outline-variant); border-radius: 8px; background: transparent; color: var(--md-on-surface-variant); cursor: pointer; }
+.attach { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-small); background: transparent; color: var(--md-on-surface-variant); cursor: pointer; }
 .attach:hover:not(:disabled) { color: var(--md-primary); border-color: var(--md-primary); }
 .attach:disabled { opacity: .45; cursor: not-allowed; }
-.primary { margin-left: auto; border: 0; border-radius: 9px; padding: 6px 14px; background: var(--md-primary); color: var(--md-on-primary); font-weight: 500; font-size: 12.5px; cursor: pointer; }
+.primary { margin-left: auto; border: 0; border-radius: var(--md-shape-medium); padding: 6px 14px; background: var(--md-primary); color: var(--md-on-primary); font-weight: var(--md-type-weight-medium); font-size: var(--font-size-sm); cursor: pointer; }
 .primary:disabled { opacity: .45; cursor: not-allowed; }
-.ghost { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: 8px; padding: 3px 9px; font-size: 11.5px; cursor: pointer; color: var(--md-on-surface-variant); }
+.ghost { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: var(--md-shape-small); padding: 3px 9px; font-size: var(--font-size-xs); cursor: pointer; color: var(--md-on-surface-variant); }
 .hint { margin: 8px 12px; color: var(--md-on-surface-variant); font-size: 12px; }
 .hint.bad { color: var(--md-error); }
 .hint.inline { margin: 0; }

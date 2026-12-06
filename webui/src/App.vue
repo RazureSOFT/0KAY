@@ -118,6 +118,33 @@ function navLabel(item: { labelKey?: string; label?: string; id: string }) {
   return item.label || item.id
 }
 
+/**
+ * The glyph for one nav item.
+ *
+ * Two items in one rail drawing the same glyph are indistinguishable at a
+ * glance, and the rail is the only place a page is identified — the label is
+ * under the icon and often elided. Three entries ended up on the plugins glyph
+ * because each declares its icon independently: two are built in, and a plugin
+ * registers its own through a patch the host does not read at build time.
+ *
+ * So the rule is applied where the icons meet: the first item to claim a glyph
+ * keeps it, and a later item that would repeat one falls back to its own id.
+ * Adding `skills` and `marketplace` to `NavIcon` gives both a distinct shape to
+ * fall back to; an id with no glyph gets the generic mark, which is still
+ * distinguishable from the one it was colliding with.
+ */
+const navIcon = computed(() => {
+  const taken = new Set<string>()
+  const resolved = new Map<string, string>()
+  for (const item of ui.navItems) {
+    const preferred = item.icon || item.id
+    const name = taken.has(preferred) ? item.id : preferred
+    taken.add(name)
+    resolved.set(item.id, name)
+  }
+  return (item: { id: string }) => resolved.get(item.id) || item.id
+})
+
 function navBadge(item: { badgeFrom?: string; badge?: number | string | null; id: string }): number | string | null {
   if (item.badgeFrom?.startsWith('life.')) {
     const key = item.badgeFrom.slice(5) as keyof typeof life
@@ -479,7 +506,7 @@ async function onSetupSubmit() {
           @click="!(item.to && !item.external && !item.href) && onNav(item)"
         >
           <span class="nav-icon">
-            <NavIcon :name="item.icon || item.id" />
+            <NavIcon :name="navIcon(item)" />
           </span>
           <span class="nav-label">{{ navLabel(item) }}</span>
           <span v-if="navBadge(item) != null" class="badge">{{ navBadge(item) }}</span>
@@ -535,7 +562,7 @@ async function onSetupSubmit() {
 .conn-dot {
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   background: var(--md-outline);
   margin-right: 4px;
   transition: background-color var(--duration-medium, 220ms) var(--ease-out, ease-out),
@@ -550,8 +577,8 @@ async function onSetupSubmit() {
   padding: 0 12px;
   border: none;
   color: var(--md-on-surface-variant);
-  font-weight: 500;
-  font-size: 13px;
+  font-weight: var(--md-type-weight-medium);
+  font-size: var(--font-size-base);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -567,12 +594,12 @@ async function onSetupSubmit() {
   flex-shrink: 0;
 }
 #app .lang-select :deep(.app-select-trigger) {
-  min-height: 44px;
-  border-radius: 20px;
+  min-height: 48px;
+  border-radius: var(--md-shape-large-increased);
   background-color: var(--md-surface-container-lowest);
   padding: 0 10px 0 14px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-base);
+  font-weight: var(--md-type-weight-medium);
 }
 #app .lang-select :deep(.app-select-chevron) {
   width: 22px;
@@ -600,7 +627,7 @@ async function onSetupSubmit() {
   align-items: center;
   color: var(--md-on-surface-variant);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -628,7 +655,7 @@ async function onSetupSubmit() {
   background: var(--md-primary);
   color: var(--md-on-primary);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: var(--md-type-weight-bold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -692,7 +719,7 @@ async function onSetupSubmit() {
   flex-direction: column;
   gap: 12px;
   padding: 28px;
-  border-radius: 28px;
+  border-radius: var(--md-shape-xl);
   background: var(--md-surface);
   color: var(--md-on-surface);
   box-shadow: var(--shadow-4, 0 22px 60px #30205724);
@@ -715,13 +742,13 @@ async function onSetupSubmit() {
 
 .auth-hint {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   color: var(--md-on-surface-variant);
 }
 
 .auth-label {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   color: var(--md-on-surface-variant);
 }
 
@@ -730,7 +757,7 @@ async function onSetupSubmit() {
 .auth-input {
   width: 100%;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container-low);
   color: inherit;
@@ -744,7 +771,7 @@ async function onSetupSubmit() {
 
 .auth-error {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-size-base);
   color: var(--md-error, #b3261e);
 }
 
@@ -756,12 +783,12 @@ async function onSetupSubmit() {
 }
 
 .auth-actions button {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 20px;
   border: 0;
   border-radius: var(--radius-full);
   font: inherit;
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   cursor: pointer;
 }
 

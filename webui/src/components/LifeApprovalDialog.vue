@@ -87,33 +87,33 @@ onUnmounted(() => { if (timer) window.clearInterval(timer) })
   width: min(460px, 100%);
   background: var(--md-surface-container-low); color: var(--md-on-surface);
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
-  border-radius: 32px; padding: 28px; box-shadow: var(--shadow-4, 0 24px 70px #18132d33);
+  border-radius: var(--md-shape-xl-increased); padding: 28px; box-shadow: var(--shadow-4, 0 24px 70px #18132d33);
   display: flex; flex-direction: column; gap: 14px;
   animation: la-pop 380ms var(--ease-spring, cubic-bezier(.22,1.3,.36,1)) both;
 }
 .la-icon {
-  width: 56px; height: 56px; border-radius: 22px 22px 22px 8px;
+  width: 56px; height: 56px; border-radius: var(--md-shape-xl) var(--md-shape-xl) var(--md-shape-xl) var(--md-shape-small);
   display: grid; place-items: center;
   background: var(--md-primary-container); color: var(--md-on-primary-container);
 }
-.la-dialog h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
-.la-desc { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--md-on-surface-variant); }
+.la-dialog h2 { margin: 0; font-size: var(--font-size-lg); font-weight: var(--md-type-weight-bold); letter-spacing: -.01em; }
+.la-desc { margin: 0; font-size: var(--font-size-base); line-height: 1.6; color: var(--md-on-surface-variant); }
 .la-tool {
-  align-self: flex-start; padding: 8px 16px; border-radius: 999px;
+  align-self: flex-start; padding: 8px 16px; border-radius: var(--md-shape-full);
   background: var(--md-secondary-container); color: var(--md-on-secondary-container);
-  font-size: 13.5px; font-weight: 700;
+  font-size: var(--font-size-base); font-weight: var(--md-type-weight-bold);
 }
 .la-detail {
-  margin: 0; max-height: 180px; overflow: auto; padding: 12px 14px; border-radius: 16px;
+  margin: 0; max-height: 180px; overflow: auto; padding: 12px 14px; border-radius: var(--md-shape-large);
   background: var(--md-surface-container); color: var(--md-on-surface-variant);
   font: 12px/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .la-more { margin: 0; font-size: 12px; color: var(--md-on-surface-variant); }
-.la-error { margin: 0; font-size: 13px; color: var(--md-error); }
+.la-error { margin: 0; font-size: var(--font-size-base); color: var(--md-error); }
 .la-dialog footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
 .la-btn {
-  height: 46px; padding: 0 26px; border: 0; border-radius: 999px; cursor: pointer;
-  font: 700 14px/1 inherit;
+  height: 46px; padding: 0 26px; border: 0; border-radius: var(--md-shape-full); cursor: pointer;
+  font: var(--md-type-weight-bold) 14px/1 inherit;
   transition: transform 220ms var(--ease-spring, cubic-bezier(.22,1.3,.36,1)), box-shadow 200ms;
 }
 .la-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-1); }

@@ -158,7 +158,7 @@ onMounted(load)
   flex-wrap: wrap;
   margin-bottom: 22px;
   padding: clamp(22px, 2.4vw, 32px);
-  border-radius: 32px;
+  border-radius: var(--md-shape-xl-increased);
   background:
     radial-gradient(520px 260px at 100% 0%, color-mix(in srgb, var(--md-tertiary) 16%, transparent), transparent 70%),
     linear-gradient(135deg, var(--md-primary-container), color-mix(in srgb, var(--md-primary-container) 45%, var(--md-surface-container-low)));
@@ -171,22 +171,22 @@ onMounted(load)
   display: inline-block;
   margin: 0 0 10px;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: var(--md-shape-full);
   background: color-mix(in srgb, var(--md-on-primary-container) 10%, transparent);
-  font: 800 12px/1 ui-monospace, monospace;
+  font: var(--md-type-weight-bold) 12px/1 ui-monospace, monospace;
   letter-spacing: .16em;
 }
-.ls-hero h2 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; letter-spacing: -.02em; }
+.ls-hero h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; }
 .ls-sub { margin: 10px 0 0; font-size: 14px; line-height: 1.6; opacity: .82; max-width: 60ch; }
 
 #app .ls-save {
   min-height: 52px;
   padding: 0 26px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--md-shape-full);
   background: var(--md-primary);
   color: var(--md-on-primary);
-  font: 700 15px/1 inherit;
+  font: var(--md-type-weight-bold) 14px/1 inherit;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -205,7 +205,7 @@ onMounted(load)
   position: relative;
   background: var(--md-surface-container-low);
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 52%, transparent);
-  border-radius: 28px;
+  border-radius: var(--md-shape-xl);
   padding: 22px;
   display: flex;
   flex-direction: column;
@@ -224,10 +224,10 @@ onMounted(load)
 .ls-grid > .ls-card:nth-child(5) { animation-delay: 240ms; }
 .ls-card-wide { grid-column: 1 / -1; }
 .ls-card-head { display: flex; align-items: center; gap: 12px; }
-.ls-card-head h3 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.ls-card-head h3 { margin: 0; font-size: 16px; font-weight: var(--md-type-weight-bold); letter-spacing: -.01em; }
 .ls-ic {
   width: 38px; height: 38px;
-  border-radius: 16px 16px 16px 6px;
+  border-radius: var(--md-shape-large) var(--md-shape-large) var(--md-shape-large) var(--md-shape-small);
   display: grid; place-items: center;
   font-size: 16px; flex-shrink: 0;
 }
@@ -239,16 +239,16 @@ onMounted(load)
 
 .ls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ls-note { margin: -4px 0 0; font-size: 12px; color: var(--md-on-surface-variant); }
-.ls-label { margin: 4px 0 -4px; font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--md-on-surface-variant); }
-.ls-empty { font-size: 13px; color: var(--md-on-surface-variant); padding: 8px 2px; }
+.ls-label { margin: 4px 0 -4px; font-size: 12px; font-weight: var(--md-type-weight-bold); letter-spacing: .09em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+.ls-empty { font-size: var(--font-size-base); color: var(--md-on-surface-variant); padding: 8px 2px; }
 
 .ls-field { display: flex; flex-direction: column; gap: 6px; }
-.ls-field > span { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+.ls-field > span { font-size: 12px; font-weight: var(--md-type-weight-bold); letter-spacing: .07em; text-transform: uppercase; color: var(--md-on-surface-variant); }
 #app .ls-field input {
   width: 100%; min-height: 52px; padding: 0 17px;
-  border: 1px solid transparent; border-radius: 16px;
+  border: 1px solid transparent; border-radius: var(--md-shape-large);
   background-color: var(--md-surface-container-high); color: var(--md-on-surface);
-  font: 400 15px/1.4 inherit; outline: none;
+  font: var(--md-type-weight-regular) 14px/1.4 inherit; outline: none;
   transition: background-color 180ms, border-color 180ms, box-shadow 200ms, border-radius 340ms var(--ls-spring);
 }
 #app .ls-field input:hover { background-color: var(--md-surface-container-highest); }
@@ -262,7 +262,7 @@ onMounted(load)
 #app .ls-switch {
   display: flex; align-items: center; gap: 14px; padding: 14px 16px;
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 60%, transparent);
-  border-radius: 20px;
+  border-radius: var(--md-shape-large-increased);
   background: var(--md-surface-container-lowest);
   cursor: pointer;
   transition: background-color 200ms, border-color 200ms, box-shadow 220ms, transform 260ms var(--ls-spring);
@@ -274,11 +274,11 @@ onMounted(load)
 }
 .ls-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
 .ls-switch-text { display: flex; flex-direction: column; gap: 2px; }
-.ls-switch-text b { font-size: 14px; font-weight: 700; }
+.ls-switch-text b { font-size: 14px; font-weight: var(--md-type-weight-bold); }
 .ls-switch-text small { font-size: 12px; color: var(--md-on-surface-variant); }
 .ls-track {
   position: relative;
-  width: 54px; height: 32px; flex-shrink: 0; border-radius: 999px;
+  width: 54px; height: 32px; flex-shrink: 0; border-radius: var(--md-shape-full);
   background: var(--md-surface-container-highest);
   border: 2px solid var(--md-outline);
   transition: background-color var(--duration-medium) var(--ease-out), border-color var(--duration-medium) var(--ease-out);
@@ -287,8 +287,8 @@ onMounted(load)
   content: '✓';
   display: grid; place-items: center;
   position: absolute; top: 50%; left: 5px; width: 18px; height: 18px;
-  border-radius: 50%; background: var(--md-outline); color: transparent;
-  font-size: 12px; font-weight: 700; line-height: 1;
+  border-radius: var(--md-shape-full); background: var(--md-outline); color: transparent;
+  font-size: 12px; font-weight: var(--md-type-weight-bold); line-height: 1;
   transform: translateY(-50%) translateX(0) scale(1);
   transition: transform var(--duration-medium) var(--ease-spring-soft), background-color var(--duration-medium) var(--ease-out), color var(--duration-medium) var(--ease-out);
 }
@@ -301,7 +301,7 @@ onMounted(load)
   position: relative;
   display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
   padding: 13px 15px;
-  border: 2px solid var(--md-outline-variant); border-radius: 20px;
+  border: 2px solid var(--md-outline-variant); border-radius: var(--md-shape-large-increased);
   background: var(--md-surface-container-lowest); color: var(--md-on-surface); cursor: pointer;
   transition: border-color 240ms var(--ls-spring), background-color 240ms var(--ls-spring), transform 260ms var(--ls-spring), border-radius 360ms var(--ls-spring);
 }
@@ -312,25 +312,25 @@ onMounted(load)
   border-color: var(--md-primary);
   background: var(--md-primary-container);
   color: var(--md-on-primary-container);
-  border-radius: 20px 20px 20px 8px;
+  border-radius: var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-small);
 }
 .ls-model.selected::after {
   content: '✓';
   position: absolute; top: 10px; right: 12px;
-  width: 20px; height: 20px; border-radius: 50%;
+  width: 20px; height: 20px; border-radius: var(--md-shape-full);
   display: grid; place-items: center;
   background: var(--md-primary); color: var(--md-on-primary);
-  font-size: 12px; font-weight: 700;
+  font-size: 12px; font-weight: var(--md-type-weight-bold);
 }
 
-#app .ls-model { border-radius: 20px; }
-#app .ls-model.selected { border-radius: 20px 20px 20px 8px; }
-.ls-model b { font-size: 13px; word-break: break-all; }
+#app .ls-model { border-radius: var(--md-shape-large-increased); }
+#app .ls-model.selected { border-radius: var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-small); }
+.ls-model b { font-size: var(--font-size-base); word-break: break-all; }
 .ls-model span { font-size: 12px; color: var(--md-on-surface-variant); }
 
 .ls-hint {
   margin: 12px 0 0;
-  font-size: 12.5px;
+  font-size: var(--font-size-sm);
   line-height: 1.6;
   color: var(--md-on-surface-variant);
 }
@@ -338,11 +338,11 @@ onMounted(load)
 .ls-state {
   margin: 18px 0 0;
   padding: 14px 18px;
-  border-radius: 20px;
+  border-radius: var(--md-shape-large-increased);
   background: var(--md-secondary-container);
   color: var(--md-on-secondary-container);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--font-size-base);
+  font-weight: var(--md-type-weight-medium);
   animation: ls-rise 320ms var(--ls-spring) both;
 }
 

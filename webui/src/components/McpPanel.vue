@@ -322,12 +322,12 @@ onMounted(() => { void load(); void loadGithubProfile() })
   flex-wrap: wrap;
   margin-bottom: var(--space-lg);
 }
-.mcp-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; letter-spacing: -.02em; }
+.mcp-head h2 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; }
 .subtitle { margin: 8px 0 0; color: var(--md-on-surface-variant); font-size: 14px; line-height: 1.6; max-width: 60ch; }
 .mcp-actions { display: flex; gap: 10px; }
 
-.error-banner { padding: 14px 18px; border-radius: 16px; background: var(--md-error-container); color: var(--md-on-error-container); margin-bottom: var(--space-lg); }
-.notice-banner { padding: 14px 18px; border-radius: 16px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); margin-bottom: var(--space-lg); }
+.error-banner { padding: 14px 18px; border-radius: var(--md-shape-large); background: var(--md-error-container); color: var(--md-on-error-container); margin-bottom: var(--space-lg); }
+.notice-banner { padding: 14px 18px; border-radius: var(--md-shape-large); background: var(--md-secondary-container); color: var(--md-on-secondary-container); margin-bottom: var(--space-lg); }
 .hint { color: var(--md-on-surface-variant); font-size: 14px; }
 
 .mcp-list { display: flex; flex-direction: column; gap: var(--space-md, 16px); }
@@ -336,7 +336,7 @@ onMounted(() => { void load(); void loadGithubProfile() })
   flex-direction: column;
   gap: 12px;
   padding: 18px;
-  border-radius: 22px;
+  border-radius: var(--md-shape-xl);
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
   background: var(--md-surface-container-low);
 }
@@ -347,41 +347,41 @@ onMounted(() => { void load(); void loadGithubProfile() })
 .mcp-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .mcp-field { display: flex; flex-direction: column; gap: 6px; min-width: 160px; }
 .mcp-field.grow { flex: 1; }
-.mcp-field > span { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--md-on-surface-variant); }
+.mcp-field > span { font-size: 12px; font-weight: var(--md-type-weight-bold); letter-spacing: .04em; color: var(--md-on-surface-variant); }
 .mcp-field input, .mcp-field select, .mcp-field textarea {
   font: inherit;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--md-shape-medium);
   border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container-high);
   color: var(--md-on-surface);
   outline: none;
 }
 .mcp-field input[readonly] { opacity: .7; }
-.mcp-field textarea { resize: vertical; font-family: ui-monospace, monospace; font-size: 13px; }
+.mcp-field textarea { resize: vertical; font-family: ui-monospace, monospace; font-size: var(--font-size-base); }
 .mcp-field input:focus, .mcp-field select:focus, .mcp-field textarea:focus {
   border-color: var(--md-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 14%, transparent);
 }
-.mcp-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--md-on-surface-variant); user-select: none; }
+.mcp-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-base); font-weight: var(--md-type-weight-medium); color: var(--md-on-surface-variant); user-select: none; }
 .mcp-remove {
   margin-left: auto;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--md-shape-full);
   padding: 10px 16px;
-  font-weight: 500;
+  font-weight: var(--md-type-weight-medium);
   cursor: pointer;
   background: var(--md-error-container);
   color: var(--md-on-error-container);
 }
 
-.builtin-note { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--md-on-surface-variant); }
+.builtin-note { margin: 0; font-size: var(--font-size-sm); line-height: 1.6; color: var(--md-on-surface-variant); }
 .builtin-note code { font-family: ui-monospace, monospace; }
 .mail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .mail-col { display: flex; flex-direction: column; gap: 10px; }
 .mail-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .mail-label {
-  margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .09em;
+  margin: 0; font-size: 12px; font-weight: var(--md-type-weight-bold); letter-spacing: .09em;
   text-transform: uppercase; color: var(--md-on-surface-variant);
 }
 
@@ -389,8 +389,8 @@ onMounted(() => { void load(); void loadGithubProfile() })
   height: 44px;
   padding: 0 20px;
   border: 1px solid transparent;
-  border-radius: 999px;
-  font-weight: 700;
+  border-radius: var(--md-shape-full);
+  font-weight: var(--md-type-weight-bold);
   font-size: 14px;
   cursor: pointer;
   background: var(--md-surface-container-high);
@@ -400,14 +400,14 @@ onMounted(() => { void load(); void loadGithubProfile() })
 .btn.primary { background: var(--md-primary); color: var(--md-on-primary); }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
 
-#app .mcp-panel :is(.btn, .mcp-remove) { border-radius: 999px; }
-#app .mcp-panel .mcp-field :is(input, select, textarea) { border-radius: 12px; }
+#app .mcp-panel :is(.btn, .mcp-remove) { border-radius: var(--md-shape-full); }
+#app .mcp-panel .mcp-field :is(input, select, textarea) { border-radius: var(--md-shape-medium); }
 
 @media (max-width: 720px) {
   .mail-grid { grid-template-columns: 1fr; }
 }
 
 .github-user { display: flex; align-items: center; gap: 8px; margin-right: 4px; }
-.github-user img { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--md-outline-variant); }
-.github-user span { font-size: 13px; color: var(--md-on-surface-variant); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.github-user img { width: 26px; height: 26px; border-radius: var(--md-shape-full); border: 1px solid var(--md-outline-variant); }
+.github-user span { font-size: var(--font-size-base); color: var(--md-on-surface-variant); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

@@ -173,6 +173,9 @@ const style = computed(() => ({
      an invalid -box value previously let it grow to fill the row. */
   box-sizing: border-box;
   flex: none;
+  /* Inline uses (a tree row, a status line) need the box centred on the text rather
+     than sitting on its baseline, which would push 24dp down into the next line. */
+  vertical-align: middle;
   /* The active indicator is the shape; `currentColor` keeps one switch for both
      colour roles. */
   color: var(--md-primary);

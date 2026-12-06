@@ -66,7 +66,7 @@ const icons: Record<string, string> = {
   gap: 10px;
   max-width: min(480px, calc(100vw - 32px));
   padding: 12px 18px;
-  border-radius: 16px;
+  border-radius: var(--md-shape-large);
   background: var(--md-inverse-surface, #322f35);
   color: var(--md-inverse-on-surface, #f5eff7);
   font-size: 14px;
@@ -95,7 +95,7 @@ const icons: Record<string, string> = {
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--md-shape-small);
   background: transparent;
   color: inherit;
   cursor: pointer;

@@ -180,30 +180,30 @@ watch(() => props.path, () => { void load() })
 <style scoped>
 .arch-panel { display: flex; flex-direction: column; min-height: 0; height: 100%; }
 .arch-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--md-outline-variant); }
-.arch-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; color: var(--md-on-surface-variant); }
+.arch-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-xs); color: var(--md-on-surface-variant); }
 .arch-scroll { flex: 1; overflow: auto; padding: 8px; }
 .graph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
-.graph-node { display: flex; flex-direction: column; gap: 1px; padding: 5px 7px; border: 1px solid var(--md-outline-variant); border-radius: 8px; background: var(--md-surface-container-lowest); min-width: 0; }
+.graph-node { display: flex; flex-direction: column; gap: 1px; padding: 5px 7px; border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-small); background: var(--md-surface-container-lowest); min-width: 0; }
 .graph-node.orphan { border-style: dashed; border-color: color-mix(in srgb, #d97706 60%, var(--md-outline-variant)); }
-.node-label { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.node-meta { font-size: 10px; color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; }
+.node-label { font-size: var(--font-size-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node-meta { font-size: var(--font-size-xs); color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; }
 .graph-links { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
 .graph-links li { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .graph-links code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .graph-links .arrow { color: var(--md-primary); flex: none; }
 .graph-links .weight { flex: none; color: var(--md-on-surface-variant); font-variant-numeric: tabular-nums; }
-.arch-source-box { margin-top: 10px; font-size: 11.5px; }
+.arch-source-box { margin-top: 10px; font-size: var(--font-size-xs); }
 .arch-source-box summary { cursor: pointer; color: var(--md-on-surface-variant); }
 .source-actions { display: flex; justify-content: flex-end; margin: 4px 0; }
-.arch-source { margin: 0; font: 11px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--md-on-surface-variant); background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant); border-radius: 8px; padding: 6px; }
-.drift { margin: 0; padding: 5px 8px; font-size: 11.5px; background: color-mix(in srgb, #d97706 14%, transparent); color: var(--md-on-surface); border-bottom: 1px solid var(--md-outline-variant); }
+.arch-source { margin: 0; font: 11px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--md-on-surface-variant); background: var(--md-surface-container-lowest); border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-small); padding: 6px; }
+.drift { margin: 0; padding: 5px 8px; font-size: var(--font-size-xs); background: color-mix(in srgb, #d97706 14%, transparent); color: var(--md-on-surface); border-bottom: 1px solid var(--md-outline-variant); }
 .drift.clean { background: color-mix(in srgb, var(--md-primary) 8%, transparent); color: var(--md-on-surface-variant); }
-.arch-orphans { border-top: 1px solid var(--md-outline-variant); padding: 6px 8px; font-size: 11.5px; }
+.arch-orphans { border-top: 1px solid var(--md-outline-variant); padding: 6px 8px; font-size: var(--font-size-xs); }
 .arch-orphans summary { cursor: pointer; color: var(--md-on-surface-variant); }
 .arch-orphans ul { margin: 6px 0 0; padding-left: 18px; }
 .arch-orphans code { font-size: 11px; }
 .hint { margin: 8px; color: var(--md-on-surface-variant); font-size: 12px; }
 .hint.bad { color: var(--md-error); }
-.ghost { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: 8px; padding: 2px 8px; font-size: 11px; cursor: pointer; color: var(--md-on-surface-variant); }
+.ghost { border: 1px solid var(--md-outline-variant); background: transparent; border-radius: var(--md-shape-small); padding: 2px 8px; font-size: 11px; cursor: pointer; color: var(--md-on-surface-variant); }
 .ghost:disabled { opacity: .45; cursor: not-allowed; }
 </style>

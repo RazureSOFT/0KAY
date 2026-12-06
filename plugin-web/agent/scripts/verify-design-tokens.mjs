@@ -85,7 +85,10 @@ const LEGAL_WEIGHTS = new Set(['400', '500', '600', '700'])
  * putting the UI on a value no token defines. So the set is checked as well as the size —
  * every number must be a step that exists, which is what "use a token" actually means.
  */
-const RADIUS_STEPS = new Set(['4', '8', '12', '16', '20', '28', '32', '48', '999', '50%'])
+// `0` is a real step: `--md-shape-none` resolves to 0, and a square corner is a
+// deliberate shape decision, not drift. It was missing from this whitelist, so any
+// component that (correctly) used the none token failed the check.
+const RADIUS_STEPS = new Set(['0', '4', '8', '12', '16', '20', '28', '32', '48', '999', '50%'])
 const FONT_STEPS = new Set(['11', '12', '14', '16', '22', '32', '45'])
 
 /**

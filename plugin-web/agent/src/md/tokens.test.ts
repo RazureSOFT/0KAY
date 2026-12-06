@@ -22,7 +22,13 @@ const springPath = resolve(__dirname, '../../../../webui/src/styles/spring-token
 
 const theme = readFileSync(themePath, 'utf8')
 const spring = readFileSync(springPath, 'utf8')
-const all = `${spring}\n${theme}`
+/**
+ * Comments are prose, not declarations: the theme documents its own token families as
+ * `var(--md-type-weight-*)`, and scanning that text yields the truncated name
+ * `--md-type-weight-`, which is not a token anyone can declare. Strip comments first so
+ * the check stays strict about real references instead of failing on documentation.
+ */
+const all = `${spring}\n${theme}`.replace(/\/\*[\s\S]*?\*\//g, '')
 
 /** Every custom property this file declares. */
 const declared = new Set([...all.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]))
@@ -128,11 +134,36 @@ describe('design tokens', () => {
     }
   })
 
-  it('keeps the legacy radius scale separate from the MD3 shape scale', () => {
-    // Both exist during the migration; the legacy values are used by existing
-    // components and must not silently become the Expressive ones.
+  it('routes the legacy radius aliases through the MD3 shape scale', () => {
+    /* The old names stay because call sites still use them, but they are aliases now,
+       not a second scale. Before this, `--radius-md: 22px` and `--radius-xl: 36px` were
+       values Material does not define, so two components could look the same size while
+       sitting on different curves. Every alias must resolve to a shape token, and no
+       alias may carry a raw pixel value again. */
     const legacy = (name) => new RegExp(`${name}\\s*:\\s*([^;]+);`).exec(theme)?.[1].trim()
-    expect(legacy('--radius-lg')).toBe('28px')
-    expect(legacy('--radius-xl')).toBe('36px')
+    expect(legacy('--radius-xs')).toBe('var(--md-shape-medium)')
+    expect(legacy('--radius-sm')).toBe('var(--md-shape-large)')
+    expect(legacy('--radius-md')).toBe('var(--md-shape-large-increased)')
+    expect(legacy('--radius-lg')).toBe('var(--md-shape-xl)')
+    expect(legacy('--radius-xl')).toBe('var(--md-shape-xl-increased)')
+    expect(legacy('--radius-full')).toBe('var(--md-shape-full)')
+    for (const name of ['--radius-xs', '--radius-sm', '--radius-md', '--radius-lg', '--radius-xl']) {
+      expect(legacy(name), `${name} must not be a raw pixel value`).not.toMatch(/^\d+(\.\d+)?px$/)
+    }
+  })
+
+  it('draws every rectangle from the shape scale, not a one-off radius', () => {
+    /* `border-radius: 18px 18px 18px 6px` is the failure this guards: it renders, it
+       looks deliberate, and it is not a step on the scale. Circles (50%) and the
+       decorative blob are the two allowed exceptions; everything else must be a token. */
+    const withoutComments = theme.replace(/\/\*[\s\S]*?\*\//g, '')
+    const radii = [...withoutComments.matchAll(/border-radius\s*:\s*([^;}{]+)/g)]
+      .map((m) => m[1].trim())
+      .filter((value) => !/^(inherit|unset|initial)$/.test(value))
+      .filter((value) => !/(^|\s)0(px)?(\s|$)/.test(value))
+      .filter((value) => !/^50%$/.test(value))
+      .filter((value) => !/^[\d.]+%\s+[\d.]+%/.test(value))
+    const offenders = radii.filter((value) => !value.includes('var(--md-shape-'))
+    expect(offenders).toEqual([])
   })
 })

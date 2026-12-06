@@ -23,7 +23,7 @@
  * selection is not decoration — it is how the component says "pressed" and "on"
  * without moving, which keeps a toolbar row from reflowing.
  *
- * Geometry is inline because the host sets `#app button { border-radius: 18px }` at
+ * Geometry is inline because the host forces an 18px radius on `#app button` at
  * (1,0,1), which outranks a scoped component class. See the note in theme.css.
  */
 import { computed } from 'vue'

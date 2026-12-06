@@ -16,6 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@pixi/unsafe-eval": "6.5.10",
     "dompurify": "^3.4.16",
     "live2d-widget": "3.1.4",
     "marked": "^18.0.14",

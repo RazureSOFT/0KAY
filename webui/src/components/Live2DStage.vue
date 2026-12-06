@@ -827,7 +827,7 @@ watch(mood, (value) => {
 .live2d-stage.bare .stage-viewport {
   background: none !important;
   border: 0 !important;
-  border-radius: 0 !important;
+  border-radius: var(--md-shape-none) !important;
   min-height: 0;
 }
 .live2d-stage.bare .stage-gradient,
@@ -909,7 +909,7 @@ watch(mood, (value) => {
   height: 34px;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--md-on-surface) 10%, transparent);
-  border-radius: 50%;
+  border-radius: var(--md-shape-full);
   background: color-mix(in srgb, var(--md-surface) 55%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);

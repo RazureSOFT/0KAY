@@ -248,12 +248,12 @@ function toggleChat() {
   width: 100%;
   height: 100%;
   border: none;
-  border-radius: 0;
+  border-radius: var(--md-shape-none);
 }
 
 .slot-note {
   padding: var(--space-md);
-  font-size: var(--font-size-sm);
+  font: var(--md-type-body-small-font);
   color: var(--neutral-gray-40);
   background: var(--neutral-gray-4);
   border-radius: var(--radius-md);

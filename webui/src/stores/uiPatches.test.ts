@@ -1,5 +1,18 @@
 import { describe, expect, it, vi } from 'vitest'
-import { isPluginAssetURL, isSafePageURL, sanitizePatchOps } from './uiPatches'
+import { BUILTIN_NAV, isPluginAssetURL, isSafePageURL, sanitizePatchOps } from './uiPatches'
+
+describe('built-in marketplace nav', () => {
+  it('owns an i18n-labelled marketplace destination', () => {
+    // The page moved from an installed patch into the host. Its nav item must be
+    // built in, and its label must be a key (`nav.marketplace`) rather than the
+    // hardcoded Chinese label the old patch carried.
+    const item = BUILTIN_NAV.find((n) => n.id === 'marketplace')
+    expect(item).toBeTruthy()
+    expect(item?.to).toBe('/marketplace')
+    expect(item?.labelKey).toBe('nav.marketplace')
+    expect(item?.label).toBeUndefined()
+  })
+})
 
 describe('isPluginAssetURL', () => {
   it('accepts same-origin plugin asset paths with query strings', () => {

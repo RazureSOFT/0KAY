@@ -163,33 +163,33 @@ async function nativePick() {
 
 <style scoped>
 .pp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pp-head h2 { margin: 0; font-size: 18px; }
+.pp-head h2 { margin: 0; font-size: var(--font-size-md); }
 .pp-icon {
-  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--md-outline-variant);
-  background: var(--md-surface-container); color: var(--md-on-surface); font-size: 15px; cursor: pointer;
+  width: 32px; height: 32px; border-radius: var(--md-shape-full); border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container); color: var(--md-on-surface); font-size: var(--font-size-base); cursor: pointer;
 }
 .pp-icon:disabled { opacity: .45; cursor: not-allowed; }
 .pp-roots { display: flex; flex-wrap: wrap; gap: 6px; }
 .pp-root {
-  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--md-outline-variant);
+  padding: 4px 10px; border-radius: var(--md-shape-full); border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container); color: var(--md-on-surface-variant);
   font-size: 12px; font-family: monospace; cursor: pointer;
 }
 .pp-root.is-active { border-color: var(--md-primary); color: var(--md-primary); }
-.pp-path { font-family: monospace; font-size: 13px; }
+.pp-path { font-family: monospace; font-size: var(--font-size-base); }
 .pp-list {
   display: flex; flex-direction: column; gap: 2px; min-height: 180px; max-height: 42vh; overflow: auto;
-  padding: 6px; border-radius: 16px; border: 1px solid var(--md-outline-variant);
+  padding: 6px; border-radius: var(--md-shape-large); border: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container-lowest, var(--md-surface));
 }
 .pp-item {
-  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 0; border-radius: 12px;
-  background: none; color: var(--md-on-surface); font-size: 13px; text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 0; border-radius: var(--md-shape-medium);
+  background: none; color: var(--md-on-surface); font-size: var(--font-size-base); text-align: left; cursor: pointer;
 }
 .pp-item:hover, .pp-item:focus-visible { background: var(--md-surface-container-high); outline: none; }
-.pp-folder { color: var(--md-primary); font-size: 13px; line-height: 1; opacity: .85; }
+.pp-folder { color: var(--md-primary); font-size: var(--font-size-base); line-height: 1; opacity: .85; }
 .pp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pp-empty { margin: 0; padding: 24px 8px; text-align: center; font-size: 13px; color: var(--md-on-surface-variant); }
+.pp-empty { margin: 0; padding: 24px 8px; text-align: center; font-size: var(--font-size-base); color: var(--md-on-surface-variant); }
 .pp-error { color: var(--md-error, #b3261e); }
 .pp-current {
   margin: 0; font-family: monospace; font-size: 12px; color: var(--md-on-surface-variant);
