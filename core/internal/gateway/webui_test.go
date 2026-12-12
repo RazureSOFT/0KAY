@@ -171,3 +171,32 @@ func TestWebUIServesMatchingCSP(t *testing.T) {
 		}
 	}
 }
+
+// A comment is not markup. The scanner finds `<script` by substring, so a
+// comment that mentions the tag — "it used to be a deferred <script> here" —
+// became the opening tag of a block that ran to the next real </script>, and the
+// import map after it was never hashed. Its body was replaced in the policy by
+// the comment tail plus the importmap's own opening tag, which the browser then
+// refused to allow: the import map was blocked by the header the same request
+// had just written, and every plugin module died with
+// "Failed to resolve module specifier \"vue\"" while the document looked correct.
+func TestWebUICSPIgnoresScriptTagsInsideComments(t *testing.T) {
+	importMap := `<script type="importmap">{"imports":{"vue":"/vendor/vue-bridge.js"}}</script>`
+	want := inlineScriptHashes(importMap)
+	if len(want) != 1 {
+		t.Fatalf("baseline: got %d hashes, want 1: %v", len(want), want)
+	}
+
+	commented := "<html><head>" +
+		"<!-- the Cubism core used to be a deferred <script> in this document -->" +
+		importMap +
+		"</head><body></body></html>"
+	got := inlineScriptHashes(commented)
+
+	if len(got) != 1 || got[0] != want[0] {
+		t.Fatalf("the comment changed the hash set: got %v, want %v", got, want)
+	}
+	if policy := webuiCSP(commented); !strings.Contains(policy, want[0]) {
+		t.Fatalf("policy does not allow the import map it served: %s", policy)
+	}
+}

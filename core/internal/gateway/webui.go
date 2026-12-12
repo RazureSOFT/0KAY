@@ -138,18 +138,38 @@ func webuiCSP(html string) string {
 // inlineScriptHashes returns sha256-… for every <script> in the document that
 // has no src. A malformed or empty body is skipped: an empty hash would be a
 // hash of nothing, which is not a policy anyone asked for.
+//
+// Comments are consumed before tags, in document order. Searching for `<script`
+// by substring alone let a comment that merely mentions the tag become the
+// opening tag of a block running to the next real `</script>`, so the import map
+// after it was never hashed — and an unhashed import map is a blocked import map,
+// which surfaces as "Failed to resolve module specifier" in the app with nothing
+// wrong in the document. Script bodies are consumed by the tag branch, so a
+// `<!--` inside JavaScript is left alone; comments are consumed by the comment
+// branch, so a `<script` inside one is never opened.
 func inlineScriptHashes(html string) []string {
 	if html == "" {
 		return nil
 	}
 	var out []string
 	lower := strings.ToLower(html)
-	for cursor := 0; ; {
-		open := strings.Index(lower[cursor:], "<script")
-		if open < 0 {
+	for cursor := 0; cursor < len(lower); {
+		comment := strings.Index(lower[cursor:], "<!--")
+		script := strings.Index(lower[cursor:], "<script")
+		if comment >= 0 && (script < 0 || comment < script) {
+			// An unterminated comment swallows the rest of the document, which
+			// is also how a browser parses it.
+			rest := strings.Index(lower[cursor+comment+len("<!--"):], "-->")
+			if rest < 0 {
+				break
+			}
+			cursor += comment + len("<!--") + rest + len("-->")
+			continue
+		}
+		if script < 0 {
 			break
 		}
-		open += cursor
+		open := script + cursor
 		tagEnd := strings.IndexByte(lower[open:], '>')
 		if tagEnd < 0 {
 			break
