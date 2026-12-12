@@ -531,14 +531,11 @@ body { background: var(--md-surface-container); }
 .btn-ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
 
 .btn-danger { background: var(--md-error); color: var(--md-on-error); }
-/* Tonal danger: for a destructive action inside a list or toolbar, where a
-   filled alarm-red pill is too loud next to everything else. Three call sites
-   (usage clear, plugin uninstall, device disconnect) each hand-rolled this with
-   their own `#app .<page> .btn-danger` override before it existed here, so the
-   variant lives in the design system now rather than in each page.
-   Note .btn sets `border: none`, so a danger treatment must change the
-   background — setting only `border-color` paints a border that has no width. */
-.btn-danger-tonal { background: transparent; color: var(--md-error); border: 1px solid color-mix(in srgb, var(--md-error) 45%, transparent); }
+/* Tonal danger: error-container, not an outlined red border. M3 paints a
+   destructive action with a tonal colour role; an outline drawn over `.btn`'s
+   `border: none` was the dense-console vocabulary and read as disabled in the
+   settings forms. */
+.btn-danger-tonal { background: var(--md-error-container); color: var(--md-on-error-container); border: none; }
 .btn-danger-tonal:hover:not(:disabled) { box-shadow: var(--shadow-1); }
 
 /* ============ MD3 Inputs ============ */
@@ -889,22 +886,16 @@ body > :not(#app):not(script):not(style):not(link)
  * they are migrated to components the baseline can be deleted outright.
  */
 
-/* Minimum touch target, declared by the controls that are meant to be tapped.
- *
- * This is the inverted form of the old rule. Instead of a blanket floor that
- * every compact control had to escape, the target size is attached to the
- * semantic button classes — `.btn`, primary/submit buttons, segmented buttons.
- * Icon buttons, circular fly buttons and the other compact affordances have
- * their own boxes and are left alone, so none of them needs `min-height: 0`.
- *
- * 30px, because a console's controls are the size of its rows. At 40px every
- * toolbar button was taller than the list it filtered, and at 44px the primary
- * ones were taller than the input next to them. */
+/* M3 Expressive button ramp. The baseline `.btn` above already carries the
+ * 40dp height and full corner; these classes just keep bare submit buttons and
+ * variants on the same ramp. A 30px / 8px button was the console's density,
+ * not Material's — it made every settings action look like a table filter. */
 #app :is(.btn, .btn-primary, .btn-tonal, .btn-secondary, .btn-ghost, .btn-danger, .btn-danger-tonal) {
-  min-height: 30px;
-  padding-inline: 11px;
-  border-radius: var(--md-shape-small);
-  font-size: 12px;
+  min-height: 40px;
+  padding-inline: 20px;
+  border-radius: var(--md-shape-full);
+  font: var(--md-type-label-large-font);
+  letter-spacing: var(--md-type-label-large-tracking);
   font-weight: var(--md-type-weight-medium);
 }
 
@@ -923,12 +914,15 @@ body > :not(#app):not(script):not(style):not(link)
  * round.
  */
 #app :is(.btn-primary, button[type="submit"]):not(.icon-only):not(.fly) {
-  background: var(--md-on-surface);
-  color: var(--md-surface-container-lowest);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
   border-color: transparent;
-  padding-inline: 12px;
-  border-radius: var(--md-shape-small);
-  min-height: 30px;
+  padding-inline: 24px;
+  border-radius: var(--md-shape-full);
+  min-height: 48px;
+  /* Emphasized Label Large is the Expressive treatment for a primary action. */
+  font: var(--md-type-label-large-emphasized-font);
+  letter-spacing: var(--md-type-label-large-emphasized-tracking);
 }
 
 /* Icon-only buttons keep the filled role but none of the text affordance. */

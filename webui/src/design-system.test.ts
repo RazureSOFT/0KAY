@@ -116,6 +116,27 @@ const BUTTON_BEARING_SOURCES: Record<string, string> = {
   'UsagePage.vue': usagePage,
 }
 
+describe('buttons keep the Expressive ramp', () => {
+  // The dense-console pass made every .btn 30px/8px and filled primary with
+  // on-surface. That is still visible on the PIN and provider forms: a black
+  // primary next to tonal green. Material's filled action uses the primary
+  // colour role, a full corner and Emphasized Label Large.
+  it('fills primary with the primary colour, not on-surface', () => {
+    const primary = themeCss.match(/#app :is\(\.btn-primary, button\[type="submit"\]\):not\(\.icon-only\):not\(\.fly\)\s*\{([\s\S]*?)\}/)?.[1] ?? ''
+    expect(primary).toMatch(/background:\s*var\(--md-primary\)/)
+    expect(primary).toMatch(/border-radius:\s*var\(--md-shape-full\)/)
+    expect(primary).toMatch(/font:\s*var\(--md-type-label-large-emphasized-font\)/)
+    expect(primary).not.toMatch(/background:\s*var\(--md-on-surface\)/)
+  })
+
+  it('never reinstates the 30px / 8px console button floor', () => {
+    const shared = themeCss.match(/#app :is\(\.btn, \.btn-primary[^{]*\{([\s\S]*?)\}/)?.[1] ?? ''
+    expect(shared).toMatch(/min-height:\s*40px/)
+    expect(shared).toMatch(/border-radius:\s*var\(--md-shape-full\)/)
+    expect(settingsCss).not.toMatch(/\.btn\.sm\s*\{\s*min-height:\s*0;/)
+  })
+})
+
 describe('expressive progress reaches real pages', () => {
   // The wavy ProgressIndicator existed in the agent package but was only used
   // by the dev demo. Host pages hand-rolled a track/fill and a text-only

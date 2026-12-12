@@ -48,17 +48,16 @@
   max-width: 70ch;
 }
 
-/* Primary action: expressive filled pill with a lifted tonal shadow. */
+/* Primary action: M3 Expressive filled button — primary role, full corner,
+   Emphasized Label Large. The old near-black / 8px / 12px CTA belonged to the
+   dense console language; it was the only black thing on this page. */
 #app .settings-page :is(.btn-primary, button[type="submit"]) {
-  min-height: 52px;
-  padding-inline: 30px;
+  min-height: 48px;
+  padding-inline: 24px;
   border-radius: var(--md-shape-full);
-  font-weight: var(--md-type-weight-bold);
-  font-size: 16px;
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--md-primary) 30%, transparent);
-  /* The shell's primary button is filled with on-surface. On this page the
-     active destination and the language segment are both primary, so a near-black
-     CTA was the only black thing on screen. */
+  font: var(--md-type-label-large-emphasized-font);
+  letter-spacing: var(--md-type-label-large-emphasized-tracking);
+  box-shadow: none;
   background: var(--md-primary);
   color: var(--md-on-primary);
 }
@@ -699,10 +698,11 @@
 #app .settings-page .provider-card-actions { gap: 8px; }
 #app .settings-page .provider-card-actions .btn {
   position: relative;
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 16px;
   border-radius: var(--md-shape-full);
-  font-size: 14px;
+  font: var(--md-type-label-large-font);
+  letter-spacing: var(--md-type-label-large-tracking);
   font-weight: var(--md-type-weight-medium);
 }
 /* 38dp visual, 48dp target: the spec's minimum interactive size belongs to the
@@ -834,18 +834,13 @@
 
 /* ---------- Compact button variants (declared once, for every settings panel) ----------
  *
- * AboutPanel, UpdatesPanel and ProviderPanel each used to declare their own
- * `.btn.sm` / `.btn.xs` with different heights (34/30, 34/30, 32/28). All of
- * them lost twice over: to the platform's `#app button { min-height: 36px }`
- * (theme.css, (1,0,1)) and to this sheet's 52px primary-action rule above
- * ((1,2,1)). The visible result was a 52px `.btn-primary.xs` sitting next to a
- * 36px `.btn-tonal.xs` in the same row.
- *
- * Declared here at (1,3,0) — after every other button rule in this sheet — so
- * it wins regardless of which panel renders the button. `min-height: 0` is what
- * releases the platform floor; `height` then sets the size. */
-#app .settings-page .btn.sm { min-height: 0; height: 34px; padding-inline: 16px; font-size: 14px; }
-#app .settings-page .btn.xs { min-height: 0; height: 30px; padding-inline: 12px; font-size: 12px; }
+ * Two compact tiers remain on the Expressive ramp: 40dp and 36dp. Both keep the
+ * full corner and a label from the type scale; shrinking the radius or using a
+ * 12px primary next to a 14px tonal made a single action row look like three
+ * different design systems. Declared at (1,3,0) so panel-local rules cannot
+ * reinvent the sizes again. */
+#app .settings-page .btn.sm { min-height: 40px; padding-inline: 16px; font: var(--md-type-label-large-font); letter-spacing: var(--md-type-label-large-tracking); }
+#app .settings-page .btn.xs { min-height: 36px; padding-inline: 12px; font: var(--md-type-label-medium-font); letter-spacing: var(--md-type-label-medium-tracking); }
 
 /* ---------- Folder picker dialog (PathPicker) ----------
  * Teleported to <body>, so these cannot live in the component's scoped block.
