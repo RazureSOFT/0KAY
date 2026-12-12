@@ -46,10 +46,12 @@
         } catch (e) { /* ignore */ }
       })();
     </script>
-    <!-- Cubism runtime is a global the Live2D stage reads lazily after mount;
-         defer keeps it off the critical rendering path but still ordered
-         before the app's module scripts. -->
-    <script src="/vendor/live2dcubismcore.min.js" defer></script>
+    <!-- No Cubism runtime here. The 200KB Cubism 4 core used to be a deferred
+         script tag in this document, which meant every page downloaded it — the
+         settings page, the console, the plugin list — for a character that was
+         not on screen. `live2d-runtime.ts` now injects it on first use, before
+         `pixi-live2d-display` is imported, because that library decides whether
+         Cubism 4 support exists at import time. -->
     <!-- Plugin ESM: bare `vue` imports resolve to the host bridge (one runtime). -->
     <script type="importmap">
       {

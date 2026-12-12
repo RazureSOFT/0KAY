@@ -13,7 +13,7 @@ import { useWizardStore } from './stores/wizard'
 import { useUIPatchesStore } from './stores/uiPatches'
 import { applyThemePatches } from './theme'
 import { createBootstrapManager } from './bootstrap'
-import { buildLocaleBundles, fetchPluginStrings } from './pluginStrings'
+import { buildLocaleBundles, fetchPluginStrings, type PluginStringsResponse } from './pluginStrings'
 import './styles/spring-tokens.css'
 import './styles/theme.css'
 import './styles/settings.css'
@@ -60,11 +60,31 @@ async function installBootstrapModules() {
 }
 
 const mergedPluginStrings = new Set<string>()
+/**
+ * One request per plugin, not one per call.
+ *
+ * `loadPluginStrings` runs again whenever patches are re-applied, and a patch
+ * refresh during boot landed a second call while the first was still in flight —
+ * every plugin's strings endpoint was requested twice. Plugins without a strings
+ * resource answer 404, so a clean boot logged eight failures for four plugins and
+ * read like the app was broken. Keeping the promise means the second call joins
+ * the first.
+ */
+const pluginStringsRequests = new Map<string, Promise<PluginStringsResponse | null>>()
+function stringsForPlugin(name: string) {
+  let request = pluginStringsRequests.get(name)
+  if (!request) {
+    request = fetchPluginStrings(name)
+    pluginStringsRequests.set(name, request)
+  }
+  return request
+}
+
 async function loadPluginStrings() {
   const pending = ui.pluginNames.filter((name) => !mergedPluginStrings.has(name))
   if (!pending.length) return
   const entries = await Promise.all(
-    pending.map(async (name) => ({ name, response: await fetchPluginStrings(name) })),
+    pending.map(async (name) => ({ name, response: await stringsForPlugin(name) })),
   )
   for (const [locale, namespaces] of Object.entries(buildLocaleBundles(entries))) {
     for (const [namespace, messages] of Object.entries(namespaces)) {

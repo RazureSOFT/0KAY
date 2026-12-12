@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLifeStore } from '../stores/life'
 import { useWizardStore } from '../stores/wizard'
-import { live2dRuntimeReady } from '../live2d-runtime'
+import { loadLive2D } from '../live2d-runtime'
 
 const { t } = useI18n()
 const life = useLifeStore()
@@ -660,7 +660,7 @@ async function loadModel() {
   // `null` means the runtime could not start — a browser context whose CSP forbids
   // eval, which Pixi 6 needs to build its shaders. It says so in the stage instead
   // of throwing at the top level on every load.
-  const runtime = await live2dRuntimeReady.catch((error: any) => error)
+  const runtime = await loadLive2D().catch((error: any) => error)
   if (!runtime || runtime instanceof Error) {
     loadState.value = 'error'
     errorMsg.value = `Live2D runtime: ${runtime instanceof Error ? runtime.message : 'unavailable in this context'}`

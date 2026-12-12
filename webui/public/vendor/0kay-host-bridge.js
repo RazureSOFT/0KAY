@@ -16,7 +16,7 @@ export const {
   uid,
   THEME_STYLE_PREFIX, THEME_LINK_PREFIX, resolveTokenSets, buildThemeCSS,
   sortThemePatches, applyThemePatches, resetThemePatches,
-  live2dRuntimeReady,
+  loadLive2D,
   useChatStore, useLifeStore, useProvidersStore, useSettingsSectionsStore,
   useWizardStore, useUIPatchesStore,
   BUILTIN_NAV, BUILTIN_STATUS, BUILTIN_SETTINGS, BUILTIN_CHAT,

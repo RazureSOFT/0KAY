@@ -10,7 +10,7 @@ import {
   applyThemePatches,
   resetThemePatches,
 } from './theme'
-import { live2dRuntimeReady } from './live2d-runtime'
+import { loadLive2D } from './live2d-runtime'
 import { useChatStore } from './stores/chat'
 import { useLifeStore } from './stores/life'
 import { useProvidersStore } from './stores/providers'
@@ -35,7 +35,7 @@ const hostRuntime = {
   uid,
   THEME_STYLE_PREFIX, THEME_LINK_PREFIX, resolveTokenSets, buildThemeCSS,
   sortThemePatches, applyThemePatches, resetThemePatches,
-  live2dRuntimeReady,
+  loadLive2D,
   useChatStore, useLifeStore, useProvidersStore, useSettingsSectionsStore,
   useWizardStore, useUIPatchesStore,
   BUILTIN_NAV, BUILTIN_STATUS, BUILTIN_SETTINGS, BUILTIN_CHAT,
