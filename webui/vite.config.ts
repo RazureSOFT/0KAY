@@ -170,6 +170,10 @@ export default defineConfig({
     },
     ...(exposed ? { allowedHosts: true } : {}),
     proxy: {
+      // The header badge reads /health. Without this the dev server answers with
+      // the SPA shell (200 text/html): res.json() throws, the catch swallows it,
+      // and the build number is simply absent from the UI in dev.
+      '/health': { target: coreHttp, changeOrigin: true },
       '/live2d/models': { target: coreHttp },
       '/api': {
         target: coreHttp,
