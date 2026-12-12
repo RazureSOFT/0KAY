@@ -77,22 +77,36 @@ const lang = computed(() => getLanguage())
 // tree with uncommitted work is a claim that cannot be checked and is usually
 // wrong. The label comes from Core rather than the bundle, so the number on
 // screen always describes the process that is serving it.
-const build = ref<{ version: string; source: string } | null>(null)
+const build = ref<{ version: string; number: string; source: string } | null>(null)
 onMounted(() => {
   void fetch('/health', { signal: AbortSignal.timeout(4000) })
     .then((res) => (res.ok ? res.json() : null))
     .then((data) => {
-      if (data?.version) build.value = { version: String(data.version), source: String(data.version_source || '') }
+      if (!data?.version) return
+      build.value = {
+        version: String(data.version),
+        number: String(data.version_number || ''),
+        source: String(data.version_source || ''),
+      }
     })
     .catch(() => { })
 })
-// The commit is already the whole label; a tag keeps its leading v, which
-// version.String() puts there for a release and never for a commit.
-const buildLabel = computed(() => build.value?.version || '')
+// The number is the label; the commit rides along after it on a local build.
+// Showing only the commit answered "which build is this?" but never "which
+// version?" — and the version is what a person quotes in a bug report.
+const buildLabel = computed(() => {
+  const b = build.value
+  if (!b) return ''
+  if (b.source === 'tag') return b.version
+  return b.number || b.version
+})
+const buildCommit = computed(() => (build.value?.source === 'commit' ? build.value.version : ''))
 const buildHint = computed(() => {
   if (!build.value) return ''
   if (build.value.source === 'tag') return t('status.releaseBuild')
-  if (build.value.source === 'commit') return t('status.localBuild')
+  // The commit is what identifies a local build, and a narrow header drops it from
+  // the badge; keep it in the tooltip so it is never only 7 characters of memory.
+  if (build.value.source === 'commit') return `${t('status.localBuild')} ${build.value.version}`
   return ''
 })
 
@@ -446,7 +460,9 @@ async function onSetupSubmit() {
       <div class="brand">
         <span class="brand-mark" role="img" aria-label="0kay"></span>
         <span class="page-title">{{ pageTitle }}</span>
-        <span v-if="buildLabel" class="build-badge" :class="build?.source" :title="buildHint">{{ buildLabel }}</span>
+        <span v-if="buildLabel" class="build-badge" :class="build?.source" :title="buildHint">
+          {{ buildLabel }}<span v-if="buildCommit" class="build-commit">{{ buildCommit }}</span>
+        </span>
       </div>
 
       <div class="header-actions">

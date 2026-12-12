@@ -126,14 +126,12 @@ onUnmounted(() => clearInterval(timer))
 
 <style scoped>
 
-/* A section of the card it sits in, not a tinted box inside a white card: the
-   lavender block was the only coloured surface on the settings page. */
-.pairing-panel { margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--md-outline-variant); }
-.pairing-panel p { margin: 6px 0; color: var(--md-on-surface-variant); font-size: 12px; }
+.pairing-panel { margin: 24px 0; padding: 20px; background: var(--md-surface-container-low); border-radius: var(--md-shape-medium); }
+.pairing-panel p { margin: 12px 0; color: var(--md-on-surface-variant); }
 .pairing-panel .pairing-error { color: var(--md-error); }
-article { display: flex; align-items: center; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
-code { font-size: 16px; letter-spacing: 2px; }
-h4 { margin: 12px 0 0; font-size: 12px; font-weight: var(--md-type-weight-bold); }
+article { display: flex; align-items: center; gap: 14px; padding: 14px 0; flex-wrap: wrap; }
+code { font-size: 24px; letter-spacing: 4px; }
+h4 { margin: 18px 0 0; }
 .pairing-list { position: relative; }
 
 .pair-enter-active, .pair-leave-active { transition: opacity var(--duration-medium) var(--ease-out), transform var(--duration-medium) var(--ease-out); }

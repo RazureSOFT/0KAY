@@ -113,6 +113,39 @@ const BUTTON_BEARING_SOURCES: Record<string, string> = {
   'UsagePage.vue': usagePage,
 }
 
+describe('the rail keeps its own class names to itself', () => {
+  // `nav-item`, `nav-icon` and `nav-label` are the rail's class names, but the
+  // settings category list uses the same three. An unscoped `#app .nav-item::before`
+  // is (1,1,0) and painted the rail's secondary-container pill on top of every
+  // category row — one stray rounded rectangle per settings tab, on a page whose
+  // own highlight is a child element, so nothing in settings.css could out-cascade it.
+  function selectors(source: string): string[] {
+    const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, '')
+    const out: string[] = []
+    for (const m of withoutComments.matchAll(/([^{}]+)\{/g)) {
+      for (const part of m[1].split(',')) {
+        const sel = part.trim().replace(/\s+/g, ' ')
+        if (!sel || sel.startsWith('@') || sel.endsWith('%') || /^(from|to)$/.test(sel)) continue
+        out.push(sel)
+      }
+    }
+    return out
+  }
+
+  it('qualifies every rail rule with .nav-rail', () => {
+    const offenders = selectors(themeCss).filter((sel) => /^#app \.nav-(item|icon|label)\b/.test(sel))
+    expect(offenders).toEqual([])
+  })
+
+  it('still styles the rail pill and the settings rows it must not touch', () => {
+    // Without this the guard above passes on a theme that styles no nav at all.
+    const themeSelectors = selectors(themeCss)
+    expect(themeSelectors).toContain('#app .nav-rail .nav-item.active::before')
+    expect(themeSelectors).toContain('#app .nav-rail .nav-icon')
+    expect(selectors(settingsCss)).toContain('#app .settings-page .nav-item')
+  })
+})
+
 describe('design system button variants', () => {
   it('defines every btn-* variant the app uses', () => {
     const defined = definedVariants()

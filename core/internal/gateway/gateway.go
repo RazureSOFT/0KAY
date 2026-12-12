@@ -455,6 +455,10 @@ func (g *Gateway) handleHealth(w http.ResponseWriter, r *http.Request) {
 		// restart onto a new build without a second request.
 		"version":        version.String(),
 		"version_source": version.Source(),
+		// The number the code declares, which is not the same thing as
+		// String() on a local build: that one is a commit, so a client that
+		// wants to say "0.1.4" had no way to ask for it.
+		"version_number": version.Semver(),
 		"name":           "0KAY",
 	})
 }
