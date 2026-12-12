@@ -405,34 +405,37 @@ onMounted(() => load(1))
   width: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: clamp(20px, 2.6vw, 36px) max(clamp(20px, 2.6vw, 36px), calc((100% - 1100px) / 2));
+  padding: 18px 20px 24px;
+  background: var(--md-surface-container-lowest);
 }
 
 .mp-hero {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   flex-wrap: wrap;
-  margin-bottom: var(--space-lg);
+  margin-bottom: 12px;
 }
-.mp-intro { flex: 1 1 300px; min-width: 0; }
+.mp-intro { flex: 1 1 260px; min-width: 0; }
 .mp-eyebrow {
-  margin: 0 0 6px;
-  font: var(--md-type-label-small-emphasized-font);
-  letter-spacing: 0.18em;
+  margin: 0 0 3px;
+  font: var(--md-type-weight-medium) 11px/1.2 ui-monospace, monospace;
+  letter-spacing: 0.08em;
   color: var(--md-primary);
 }
 .mp-title {
   margin: 0;
-  font: var(--md-type-headline-medium-emphasized-font);
-  letter-spacing: var(--md-type-headline-medium-emphasized-tracking);
+  font-size: 14px;
+  font-weight: var(--md-type-weight-bold);
+  letter-spacing: -0.1px;
+  line-height: 1.4;
 }
 .mp-sub {
-  margin: 8px 0 0;
+  margin: 2px 0 0;
   color: var(--md-on-surface-variant);
-  font: var(--md-type-body-large-font);
-  letter-spacing: var(--md-type-body-large-tracking);
+  font-size: 12px;
+  line-height: 1.5;
 }
 .mp-sub code, .mp-note code {
   font-family: var(--code-font);
@@ -443,8 +446,8 @@ onMounted(() => load(1))
 
 .mp-actions {
   display: flex;
-  flex: 1 1 360px;
-  gap: var(--space-sm);
+  flex: 0 1 auto;
+  gap: 6px;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
@@ -452,13 +455,13 @@ onMounted(() => load(1))
 .mp-search-wrap {
   position: relative;
   display: flex;
-  flex: 1 1 220px;
+  flex: 1 1 200px;
   align-items: center;
-  min-width: 200px;
+  min-width: 160px;
 }
 .mp-search-icon {
   position: absolute;
-  left: 16px;
+  left: 10px;
   display: grid;
   place-items: center;
   color: var(--md-on-surface-variant);
@@ -466,14 +469,13 @@ onMounted(() => load(1))
 }
 .mp-search {
   width: 100%;
-  min-height: 48px;
-  padding: 0 44px 0 44px;
-  border: 1px solid transparent;
-  border-radius: var(--md-shape-full);
-  background: var(--md-surface-container-high);
+  min-height: 30px;
+  padding: 0 32px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-small);
+  background: var(--md-surface-container-lowest);
   color: var(--md-on-surface);
-  font: var(--md-type-body-medium-font);
-  letter-spacing: var(--md-type-body-medium-tracking);
+  font-size: 12px;
   outline: none;
   transition: border-color var(--duration-short) var(--ease-out), box-shadow var(--duration-short) var(--ease-out);
 }
@@ -484,9 +486,9 @@ onMounted(() => load(1))
 }
 .mp-clear {
   position: absolute;
-  right: 8px;
-  width: 32px;
-  height: 32px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border: 0;
@@ -499,111 +501,118 @@ onMounted(() => load(1))
 
 .mp-btn {
   position: relative;
-  min-height: 48px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--md-shape-full);
-  background: var(--md-primary);
-  color: var(--md-on-primary);
-  font: var(--md-type-label-large-emphasized-font);
-  letter-spacing: var(--md-type-label-large-emphasized-tracking);
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-small);
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface);
+  font-size: 12px;
+  font-weight: var(--md-type-weight-medium);
   cursor: pointer;
-  transition: filter var(--duration-short) var(--ease-out), transform var(--md-spring-expressive-fast-spatial-dur) var(--md-spring-soft);
+  transition: background-color var(--duration-short) var(--ease-out), border-color var(--duration-short) var(--ease-out);
 }
-.mp-btn:hover:not(:disabled) { filter: brightness(1.05); }
-.mp-btn:active:not(:disabled) { transform: scale(.97); }
+.mp-btn:hover:not(:disabled) { background: var(--md-surface-container-low); }
+.mp-btn:active:not(:disabled) { transform: none; }
 .mp-btn:disabled { opacity: .55; cursor: default; }
-.mp-btn.tonal { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+.mp-btn.tonal { background: var(--md-surface-container-low); color: var(--md-on-surface); }
 .mp-btn.small {
-  min-height: 40px;
-  padding: 0 14px;
-  font: var(--md-type-label-medium-font);
-  letter-spacing: var(--md-type-label-medium-tracking);
+  min-height: 26px;
+  padding: 0 9px;
+  font-size: 11px;
 }
 .mp-btn.small::after {
   content: '';
   position: absolute;
-  inset-block: -4px;
+  inset-block: -6px;
   inset-inline: 0;
 }
-.mp-btn.small.install { background: var(--md-primary); color: var(--md-on-primary); }
-.mp-btn.small.danger { background: var(--md-error-container); color: var(--md-on-error-container); }
+/* Install is the one action worth filling in, and it is filled with the text
+   colour rather than the brand colour: the same black the console's active
+   filter uses, so "primary" means one thing across the app. */
+.mp-btn.small.install { background: var(--md-on-surface); border-color: transparent; color: var(--md-surface-container-lowest); }
+.mp-btn.small.install:hover:not(:disabled) { background: color-mix(in srgb, var(--md-on-surface) 85%, transparent); }
+.mp-btn.small.danger { background: transparent; border-color: color-mix(in srgb, var(--md-error) 45%, transparent); color: var(--md-error); }
 
 .mp-meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-sm);
+  gap: 8px;
   flex-wrap: wrap;
-  margin: 0 2px var(--space-sm);
+  margin: 0 0 8px;
 }
-.mp-hint { margin: 0; color: var(--md-on-surface-variant); font: var(--md-type-label-small-font); }
-.mp-count { margin: 0; color: var(--md-on-surface-variant); font: var(--md-type-label-medium-font); font-variant-numeric: tabular-nums; }
+.mp-hint { margin: 0; color: var(--md-on-surface-variant); font-size: 11px; }
+.mp-count { margin: 0; color: var(--md-on-surface-variant); font-size: 11px; font-variant-numeric: tabular-nums; }
 
-.mp-installed { font: var(--md-type-label-large-font); color: var(--md-primary); }
+.mp-installed { font-size: 11px; font-weight: var(--md-type-weight-medium); color: var(--md-primary); }
 .mp-alert {
-  margin: 0 0 var(--space-md);
-  padding: 12px 16px;
-  border-radius: var(--md-shape-large);
-  background: var(--md-error-container);
-  color: var(--md-on-error-container);
-  font: var(--md-type-body-small-font);
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-radius: var(--md-shape-small);
+  border: 1px solid color-mix(in srgb, var(--md-error) 40%, transparent);
+  background: color-mix(in srgb, var(--md-error) 7%, transparent);
+  color: var(--md-error);
+  font-size: 11px;
 }
 .mp-notice {
-  margin: 0 0 var(--space-md);
-  padding: 12px 16px;
-  border-radius: var(--md-shape-large);
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
-  font: var(--md-type-body-small-font);
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-radius: var(--md-shape-small);
+  border: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  font-size: 11px;
 }
 .mp-err { margin: 0; color: var(--md-error); font: var(--md-type-body-small-font); }
+/* A loading or empty state is a line of text in the same sheet the results
+   would occupy, not a 100px tinted panel. */
 .mp-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-sm);
-  padding: 44px 24px;
+  gap: 8px;
+  padding: 28px 16px;
   text-align: center;
   color: var(--md-on-surface-variant);
-  background: var(--md-surface-container-low);
+  background: var(--md-surface-container-lowest);
   border: 1px dashed var(--md-outline-variant);
-  border-radius: var(--md-shape-xl);
-  font: var(--md-type-body-medium-font);
+  border-radius: var(--md-shape-small);
+  font-size: 12px;
 }
 .mp-empty p { margin: 0; }
-.mp-empty-hint { font: var(--md-type-body-small-font); opacity: .85; }
+.mp-empty-hint { font-size: 11px; opacity: .85; }
 
 .mp-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
-  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 10px;
 }
 .mp-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
-  border-radius: var(--md-shape-xl-increased) var(--md-shape-xl-increased) var(--md-shape-xl-increased) var(--md-shape-medium);
-  background: var(--md-surface-container-low);
-  transition: transform var(--md-spring-expressive-default-spatial-dur) var(--md-spring-soft), box-shadow var(--duration-medium) var(--ease-out), border-color var(--duration-medium) var(--ease-out);
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-small);
+  background: var(--md-surface-container-lowest);
+  transition: border-color var(--duration-short) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   .mp-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--md-elevation-2);
-    border-color: color-mix(in srgb, var(--md-primary) 35%, var(--md-outline-variant));
+    transform: none;
+    box-shadow: none;
+    border-color: color-mix(in srgb, var(--md-on-surface) 28%, transparent);
   }
 }
-.mp-head { display: flex; align-items: center; gap: 12px; }
+.mp-head { display: flex; align-items: center; gap: 9px; }
 .mp-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--md-shape-large);
+  width: 26px;
+  height: 26px;
+  border-radius: var(--md-shape-xs);
   flex: none;
 }
 .mp-avatar-fallback {
@@ -617,8 +626,9 @@ onMounted(() => load(1))
 .mp-card-title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .mp-card-title a {
   color: var(--md-on-surface);
-  font: var(--md-type-title-small-emphasized-font);
-  letter-spacing: var(--md-type-title-small-emphasized-tracking);
+  font-size: 12px;
+  font-weight: var(--md-type-weight-bold);
+  letter-spacing: -0.1px;
   text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -627,37 +637,48 @@ onMounted(() => load(1))
 .mp-card-title a:hover { color: var(--md-primary); text-decoration: underline; }
 .mp-owner {
   color: var(--md-on-surface-variant);
-  font: var(--md-type-label-small-font);
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .mp-stars {
   flex: none;
-  font: var(--md-type-label-medium-emphasized-font);
-  color: var(--md-primary);
-  background: color-mix(in srgb, var(--md-primary) 12%, transparent);
-  border-radius: var(--md-shape-full);
-  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: var(--md-type-weight-medium);
+  color: var(--md-on-surface-variant);
+  background: var(--md-surface-container-low);
+  border-radius: var(--md-shape-xs);
+  padding: 1px 5px;
+  font-variant-numeric: tabular-nums;
 }
+/* Three lines and out. A description that runs to eight lines made every card in
+   a row as tall as the longest one, which is how a grid of equal cards ends up
+   with 200px of white space in half of them. */
 .mp-desc {
   margin: 0;
   color: var(--md-on-surface-variant);
-  font: var(--md-type-body-medium-font);
-  letter-spacing: var(--md-type-body-medium-tracking);
-  line-height: 1.6;
+  font-size: 11px;
+  line-height: 1.55;
   flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.mp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mp-chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 44px; overflow: hidden; }
 .mp-chip {
-  font: var(--md-type-label-small-font);
-  padding: 3px 10px;
-  border-radius: var(--md-shape-full);
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+  padding: 1px 6px;
+  border-radius: var(--md-shape-xs);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface-variant);
 }
-.mp-chip.muted { background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
-.mp-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mp-chip.muted { background: transparent; border: 1px dashed var(--md-outline-variant); }
+.mp-foot { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .mp-pager {
   display: flex;
   align-items: center;

@@ -178,6 +178,7 @@
     "clearConfirm": "清空全部日誌與追蹤？",
     "connecting": "連線中",
     "disconnected": "已中斷",
+    "errorCount": "{count} 錯誤",
     "follow": "跟隨",
     "level": "層級",
     "live": "即時",

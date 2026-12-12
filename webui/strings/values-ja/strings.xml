@@ -156,6 +156,7 @@
   <string name="console.clearConfirm">ログとトレースをすべて消去しますか？</string>
   <string name="console.connecting">接続中</string>
   <string name="console.disconnected">切断</string>
+  <string name="console.errorCount">{count} エラー</string>
   <string name="console.follow">追従</string>
   <string name="console.level">レベル</string>
   <string name="console.live">ライブ</string>

@@ -178,6 +178,7 @@
     "clearConfirm": "Clear all logs and traces?",
     "connecting": "Connecting",
     "disconnected": "Disconnected",
+    "errorCount": "{count} errors",
     "follow": "Follow",
     "level": "Level",
     "live": "Live",

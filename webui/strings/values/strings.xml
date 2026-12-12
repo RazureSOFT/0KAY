@@ -156,6 +156,7 @@
   <string name="console.clearConfirm">Clear all logs and traces?</string>
   <string name="console.connecting">Connecting</string>
   <string name="console.disconnected">Disconnected</string>
+  <string name="console.errorCount">{count} errors</string>
   <string name="console.follow">Follow</string>
   <string name="console.level">Level</string>
   <string name="console.live">Live</string>

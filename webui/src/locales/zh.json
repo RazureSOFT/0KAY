@@ -178,6 +178,7 @@
     "clearConfirm": "清空全部日志和追踪？",
     "connecting": "连接中",
     "disconnected": "已断开",
+    "errorCount": "{count} 错误",
     "follow": "跟随",
     "level": "级别",
     "live": "实时",

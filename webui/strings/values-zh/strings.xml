@@ -156,6 +156,7 @@
   <string name="console.clearConfirm">清空全部日志和追踪？</string>
   <string name="console.connecting">连接中</string>
   <string name="console.disconnected">已断开</string>
+  <string name="console.errorCount">{count} 错误</string>
   <string name="console.follow">跟随</string>
   <string name="console.level">级别</string>
   <string name="console.live">实时</string>

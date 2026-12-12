@@ -518,7 +518,7 @@ body { background: var(--md-surface-container); }
    variant lives in the design system now rather than in each page.
    Note .btn sets `border: none`, so a danger treatment must change the
    background — setting only `border-color` paints a border that has no width. */
-.btn-danger-tonal { background: var(--md-error-container); color: var(--md-on-error-container); }
+.btn-danger-tonal { background: transparent; color: var(--md-error); border: 1px solid color-mix(in srgb, var(--md-error) 45%, transparent); }
 .btn-danger-tonal:hover:not(:disabled) { box-shadow: var(--shadow-1); }
 
 /* ============ MD3 Inputs ============ */
@@ -877,10 +877,15 @@ body > :not(#app):not(script):not(style):not(link)
  * Icon buttons, circular fly buttons and the other compact affordances have
  * their own boxes and are left alone, so none of them needs `min-height: 0`.
  *
- * 40px matches this app's own button metrics (Material's minimum is 40dp for a
- * non-dense control; 48 is the comfortable variant used for the primary CTA). */
+ * 30px, because a console's controls are the size of its rows. At 40px every
+ * toolbar button was taller than the list it filtered, and at 44px the primary
+ * ones were taller than the input next to them. */
 #app :is(.btn, .btn-primary, .btn-tonal, .btn-secondary, .btn-ghost, .btn-danger, .btn-danger-tonal) {
-  min-height: 40px;
+  min-height: 30px;
+  padding-inline: 11px;
+  border-radius: var(--md-shape-small);
+  font-size: 12px;
+  font-weight: var(--md-type-weight-medium);
 }
 
 /* A submit button is not automatically a "text button".
@@ -898,12 +903,12 @@ body > :not(#app):not(script):not(style):not(link)
  * round.
  */
 #app :is(.btn-primary, button[type="submit"]):not(.icon-only):not(.fly) {
-  background: var(--md-primary);
-  color: var(--md-on-primary);
+  background: var(--md-on-surface);
+  color: var(--md-surface-container-lowest);
   border-color: transparent;
-  padding-inline: 24px;
-  border-radius: var(--md-shape-xl);
-  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: var(--md-shape-small);
+  min-height: 30px;
 }
 
 /* Icon-only buttons keep the filled role but none of the text affordance. */
@@ -931,10 +936,13 @@ body > :not(#app):not(script):not(style):not(link)
 }
 #app input[type="checkbox"] { accent-color: var(--md-primary); }
 
-#app h1 { letter-spacing: -0.8px; font-weight: var(--md-type-weight-bold); line-height: 1.15; }
-#app :is(.page-header h1, .page > header h1) { font-size: clamp(26px, 2.7vw, 38px); }
+#app h1 { letter-spacing: -0.2px; font-weight: var(--md-type-weight-bold); line-height: 1.3; }
+/* 15px, not a 38px hero. A page title is a label on a sheet of work, not a
+   landing page: at 38px it took a third of the first screen to say the word
+   already written in the rail, and every page below it started lower. */
+#app :is(.page-header h1, .page > header h1) { font-size: 14px; font-weight: var(--md-type-weight-bold); letter-spacing: -0.1px; line-height: 1.4; }
 #app h2 { letter-spacing: -0.35px; font-weight: var(--md-type-weight-medium); }
-#app :is(.subtitle, .page > header > div > span) { line-height: 1.6; }
+#app :is(.subtitle, .page > header > div > span) { font-size: 12px; line-height: 1.5; color: var(--md-on-surface-variant); }
 
 /* Floating app frame and expressive navigation rail.
  *
@@ -959,65 +967,69 @@ body > :not(#app):not(script):not(style):not(link)
  * classes instead, so a component that sets its own box wins on its own merits.
  *
  */
-#app .app-shell { background: var(--md-surface-container); }
-#app .app-header { height: 76px; flex-shrink: 0; background: transparent; border: 0; padding: 0 28px; }
-#app .brand { align-items: center; gap: 18px; }
+#app .app-shell { background: var(--md-surface); }
+/* App chrome is 52px, not 76. The old height existed to hold a 44px icon button
+   and a 48px language picker; with those at 32px the bar can be the thin strip
+   it is, and every page starts 24px higher. */
+#app .app-header { height: 52px; flex-shrink: 0; background: transparent; border: 0; padding: 0 16px; }
+#app .brand { align-items: center; gap: 10px; }
 #app .brand-mark {
   /* The handwritten Okay mark (transparent mono SVG) as a CSS mask, so the
      strokes follow the theme's on-surface color. Replaces the wordmark. */
   display: inline-block;
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
   background-color: var(--md-on-surface);
   -webkit-mask: url('/okay-logo-mono.svg') no-repeat center / contain;
   mask: url('/okay-logo-mono.svg') no-repeat center / contain;
 }
-#app .page-title { font-size: 16px; font-weight: var(--md-type-weight-medium); color: var(--md-on-surface); }
-#app .header-actions { gap: 10px; }
-#app .icon-btn { position: relative; background: var(--md-surface-container-lowest); width: 44px; height: 44px; border-radius: var(--md-shape-large-increased); }
-/* 44dp visual, 48dp target: widening the box to 48 changed the header's width
-   budget at 360px, which is exactly the kind of regression a touch-target fix
-   should not buy. The pseudo-element extends the hit area instead. */
-#app .icon-btn::after { content: ''; position: absolute; inset-block: -2px; inset-inline: -2px; }
+/* The page names itself inside its own pane. Repeating it here in 16px only
+   duplicated the heading a few pixels lower, so this is a label now. */
+#app .page-title { font-size: 12px; font-weight: var(--md-type-weight-medium); color: var(--md-on-surface-variant); }
+#app .header-actions { gap: 6px; }
+#app .icon-btn { position: relative; background: transparent; width: 30px; height: 30px; border-radius: var(--md-shape-medium); }
+/* 30dp visual, 40dp target: the pseudo-element carries the difference. */
+#app .icon-btn::after { content: ''; position: absolute; inset-block: -5px; inset-inline: -5px; }
 /* The active state has to live here, not in App.vue: the `background` above is
    (1,1,0) and beat App.vue's scoped `.icon-btn.active` (0,3,0), so the settings
    button never painted its selected surface. */
+#app .icon-btn:hover { background: color-mix(in srgb, var(--md-on-surface) 7%, transparent); }
 #app .icon-btn.active { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-#app .app-body { gap: 12px; padding: 0 16px 16px 8px; }
-#app .nav-rail { background: transparent; border: 0; width: 100px; padding: 8px 4px; gap: 6px; overflow-y: auto; }
+#app .app-body { gap: 0; padding: 0 12px 12px 0; }
+/* A 176px rail with a label beside each glyph, the way a console lists its
+   destinations. Icon-over-label at 100px turned ten pages into ten unlabelled
+   squares on a wide screen, which is the least scannable shape available. */
+#app .nav-rail { background: transparent; border: 0; width: 176px; padding: 4px 10px 8px 12px; gap: 1px; overflow-y: auto; }
 #app .nav-item {
   isolation: isolate;
   flex-shrink: 0;
-  min-height: 68px;
-  padding: 9px 6px;
-  gap: 5px;
-  border-radius: var(--md-shape-xl);
+  flex-direction: row;
+  justify-content: flex-start;
+  min-height: 30px;
+  padding: 0 8px;
+  gap: 9px;
+  border-radius: var(--md-shape-medium);
   font-size: 12px;
-  transition: color var(--duration-medium) var(--ease-out), background-color var(--duration-medium) var(--ease-out);
+  line-height: 1;
+  transition: color var(--duration-short) var(--ease-out), background-color var(--duration-short) var(--ease-out);
 }
-#app .nav-item::before {
-  content: '';
-  position: absolute;
-  width: 62px;
-  height: 36px;
-  top: 4px;
-  left: 50%;
-  transform: translateX(-50%) scale(0.75);
-  border-radius: var(--md-shape-large-increased);
-  background: var(--md-secondary-container);
-  opacity: 0;
-  z-index: 0;
-  /* Nav is a 100+/day control: keep the spring but tighten the duration. */
-  transition: transform var(--duration-medium) var(--ease-spring), opacity var(--duration-short) var(--ease-out), border-radius var(--duration-medium) var(--ease-out);
+#app .nav-item::before { content: none; }
+#app .nav-item:hover { background: color-mix(in srgb, var(--md-on-surface) 6%, transparent); }
+#app .nav-item.active { background: color-mix(in srgb, var(--md-on-surface) 9%, transparent); color: var(--md-on-surface); font-weight: var(--md-type-weight-medium); }
+#app .nav-icon { height: 16px; width: 16px; flex: 0 0 16px; align-items: center; justify-content: center; transition: none; }
+#app .nav-item.active .nav-icon { transform: none; }
+#app .nav-label { position: relative; z-index: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The content pane is a bordered sheet, not a floating card: 10px radius, a
+   hairline and no shadow. The 28px radius plus `--shadow-1` on a lavender
+   canvas is what made every page look like a modal dialog. */
+#app .app-main {
+  border-radius: var(--md-shape-medium);
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: none;
+  position: relative;
+  overflow: hidden;
 }
-/* border-radius pill per the expressive pass; background comes from the
-   base ::before rule above (secondary-container). */
-#app .nav-item.active::before { opacity: 1; transform: translateX(-50%) scale(1); border-radius: var(--md-shape-full); }
-#app .nav-item.active { background: transparent; color: var(--md-on-secondary-container); font-weight: var(--md-type-weight-bold); }
-#app .nav-icon { height: 26px; align-items: center; transition: transform var(--duration-medium) var(--ease-spring); }
-#app .nav-item.active .nav-icon { transform: scale(1.12); }
-#app .nav-label { position: relative; z-index: 1; }
-#app .app-main { border-radius: var(--md-shape-xl-increased); background: var(--md-surface); box-shadow: var(--shadow-1); position: relative; }
 
 /* Route transitions: enter decelerates, leave accelerates.
  *
@@ -1059,21 +1071,31 @@ body > :not(#app):not(script):not(style):not(link)
 .route-enter-from { opacity: 0; transform: translateY(12px) scale(0.992); }
 .route-leave-to { opacity: 0; transform: translateY(-4px); }
 
-/* Overview pages share tonal surfaces rather than dense outlined boxes. */
+/* Cards are outlined sheets, not tonal blobs.
+ *
+ * Every one of them used to be `--md-surface-container-low` with a 28px radius
+ * and `--shadow-1` on a lavender canvas, which is the "floating modal" look: two
+ * levels of surface, a shadow, and a radius wide enough to read as a dialog. A
+ * hairline border on white separates a card from its page without any of that,
+ * and it lets a card sit inside a card (which the plugin list does) without the
+ * inner one disappearing.
+ *
+ * The pastel rotation below is gone with it. `:nth-child(3n+1)` painted the
+ * first stat tile primary-container, the second secondary, the third tertiary -
+ * so the four numbers on the plugin page arrived in four different colours that
+ * meant nothing. Colour is for state, and a count is not a state. */
 #app :is(.card, .plugin-card, .stat-card, .memory-card, .provider-card, .settings-card, .tasks-card, .stats > article) {
-  border-radius: var(--md-shape-xl);
-  border-color: color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
-  box-shadow: var(--shadow-1);
-  background: var(--md-surface-container-low);
-  transition: box-shadow var(--duration-medium) var(--ease-out), border-color var(--duration-medium) var(--ease-out), background-color var(--duration-medium) var(--ease-out);
+  border-radius: var(--md-shape-small);
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: none;
+  background: var(--md-surface-container-lowest);
+  transition: border-color var(--duration-medium) var(--ease-out), background-color var(--duration-medium) var(--ease-out);
   /* Staggered by --i when the list sets it; falls back to a single arrival. */
   animation: surface-arrive var(--duration-long) var(--ease-emphasized) both;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
-#app :is(.stat-card, .stats > article):nth-child(3n+1) { background: var(--md-primary-container); color: var(--md-on-primary-container); }
-#app :is(.stat-card, .stats > article):nth-child(3n+2) { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-#app :is(.stat-card, .stats > article):nth-child(3n) { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
-#app :is(.chip, .status-chip, .stat-pill) { border-radius: var(--md-shape-medium); font-weight: var(--md-type-weight-medium); }
+#app :is(.stat-card, .stats > article):nth-child(n) { background: var(--md-surface-container-lowest); color: var(--md-on-surface); }
+#app :is(.chip, .status-chip, .stat-pill) { border-radius: var(--md-shape-xs); font-weight: var(--md-type-weight-medium); }
 #app :is(.empty-state, .empty-tasks, .welcome) { border-radius: var(--md-shape-xl-increased); }
 #app .empty-icon {
   border-radius: var(--md-shape-xl) var(--md-shape-large) var(--md-shape-xl) var(--md-shape-large);
@@ -1215,14 +1237,25 @@ body > :not(#app):not(script):not(style):not(link)
 
 @media (max-width: 720px) {
   #app .app-body { padding: 0; gap: 0; }
-  #app .app-main { border-radius: var(--md-shape-xl) var(--md-shape-xl) var(--md-shape-none) var(--md-shape-none); }
-  #app .nav-rail { width: 100%; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 2px; overflow: hidden; background: var(--md-surface-container); }
+  #app .app-main { border-radius: var(--md-shape-medium) var(--md-shape-medium) var(--md-shape-none) var(--md-shape-none); border-bottom: 0; }
+  #app .nav-rail { width: 100%; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 2px; overflow: hidden; background: var(--md-surface); border-top: 1px solid var(--md-outline-variant); }
   /* Ten destinations in a phone-width bar. Fixed 60px each pushed the last
      four (插件市场 / 用量 / 控制台 / 设置) off-screen behind a horizontal
      scroll nobody discovers, so the settings page was unreachable on a phone.
-     Let them share the width instead. */
-  #app .nav-item { min-height: 58px; min-width: 0; flex: 1 1 0; padding: 7px 2px; font-size: 12px; }
-  #app .nav-item::before { top: 2px; width: 52px; height: 32px; }
+     Let them share the width instead.
+     The rail is a row of labelled tiles here, not the desktop's row of
+     glyph-then-label lines: a 39px slot cannot hold both side by side. */
+  #app .nav-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-height: 54px;
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+  #app .nav-item.active { background: transparent; color: var(--md-on-secondary-container); }
   #app .brand-mark { width: 26px; height: 26px; }
   #app .conversation-header { padding: 16px; flex-wrap: wrap; }
   #app .conversation-header h2 { font-size: 16px; }
@@ -1241,7 +1274,6 @@ body > :not(#app):not(script):not(style):not(link)
      distinct; a readable label at 38px per item is not possible. */
   #app .nav-label { display: none; }
   #app .nav-item { min-height: 48px; padding: 6px 2px; }
-  #app .nav-item::before { top: 1px; width: 38px; height: 34px; }
 }
 
 /* ============ Reduced motion ============
@@ -1292,24 +1324,28 @@ body > :not(#app):not(script):not(style):not(link)
    One definition here; page headers that need it keep their layout rules
    locally and reuse these text styles. */
 .page-header h1,
-.page-hero h1 { font-size: clamp(26px, 3vw, 38px); font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; margin: 0; }
+.page-hero h1 { font-size: 14px; font-weight: var(--md-type-weight-bold); letter-spacing: -.1px; line-height: 1.4; margin: 0; }
 .page-header .subtitle,
-.page-hero .subtitle { color: var(--md-on-surface-variant); font-size: 16px; margin-top: 8px; line-height: 1.6; max-width: 70ch; }
-.page-eyebrow { margin: 0 0 8px; color: var(--md-primary); font: var(--md-type-weight-bold)  12px/1 ui-monospace, monospace; letter-spacing: .18em; }
-:lang(zh) .page-eyebrow, :lang(ja) .page-eyebrow { letter-spacing: .12em; }
+.page-hero .subtitle { color: var(--md-on-surface-variant); font-size: 12px; margin-top: 2px; line-height: 1.5; max-width: 70ch; }
+/* The eyebrow stays for pages that want a section label, but it is a label:
+   11px, the accent colour, no 0.18em of tracking. At 12px monospace with wide
+   tracking it read as a breadcrumb from another design. */
+.page-eyebrow { margin: 0 0 3px; color: var(--md-primary); font: var(--md-type-weight-medium) 11px/1.2 ui-monospace, monospace; letter-spacing: .08em; }
+:lang(zh) .page-eyebrow, :lang(ja) .page-eyebrow { letter-spacing: .06em; }
 
 /* Page-level call-to-action buttons (hero refresh/clear actions). The two
    pages carried byte-identical #app overrides; one rule now serves both. */
 #app .plugins-page .btn,
 #app .usage-page .btn {
-  height: 46px; padding: 0 22px; border: 1px solid transparent; border-radius: var(--md-shape-full);
-  font-weight: var(--md-type-weight-bold); font-size: 14px;
+  height: 30px; padding: 0 11px; border: 1px solid var(--md-outline-variant); border-radius: var(--md-shape-small);
+  background: var(--md-surface-container-lowest); color: var(--md-on-surface);
+  font-weight: var(--md-type-weight-medium); font-size: 12px;
   display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer;
-  transition: transform var(--duration-medium) var(--ease-spring), background-color var(--duration-short) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out);
+  transition: background-color var(--duration-short) var(--ease-out), border-color var(--duration-short) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   #app .plugins-page .btn:hover:not(:disabled),
-  #app .usage-page .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-1); }
+  #app .usage-page .btn:hover:not(:disabled) { transform: none; box-shadow: none; background: var(--md-surface-container-low); }
 }
 #app .plugins-page .btn:disabled,
 #app .usage-page .btn:disabled { opacity: .6; cursor: not-allowed; }

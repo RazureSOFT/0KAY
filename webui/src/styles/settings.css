@@ -11,200 +11,177 @@
   --set-decel: var(--ease-emphasized-decel);
   height: 100%;
   overflow-y: auto;
-  padding: clamp(22px, 3vw, 44px);
-  background:
-    radial-gradient(1100px 560px at 105% -12%, color-mix(in srgb, var(--md-primary) 12%, transparent), transparent 62%),
-    radial-gradient(760px 420px at -8% 108%, color-mix(in srgb, var(--md-tertiary) 10%, transparent), transparent 60%),
-    var(--md-surface);
+  /* The two radial washes that used to sit behind this page are gone: a
+     settings screen is a form, and a coloured glow behind a form reads as a
+     landing page. */
+  padding: 18px 20px 24px;
+  background: var(--md-surface-container-lowest);
   color: var(--md-on-surface);
 }
 
-/* ---------- Expressive page header ---------- */
+/* ---------- Page header ---------- */
 .settings-page .page-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-lg);
-  margin-bottom: clamp(20px, 3vw, 38px);
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: 14px;
   flex-wrap: wrap;
-  animation: set-rise 480ms var(--set-decel) both;
 }
 .settings-page .page-header h1 {
-  font-size: clamp(26px, 3vw, 38px);
+  font-size: 14px;
   font-weight: var(--md-type-weight-bold);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  letter-spacing: -0.1px;
+  line-height: 1.4;
 }
 .settings-page .subtitle {
   color: var(--md-on-surface-variant);
-  font-size: 16px;
-  margin-top: 8px;
-  line-height: 1.6;
+  font-size: 12px;
+  margin-top: 2px;
+  line-height: 1.5;
   max-width: 70ch;
 }
 
-/* Primary action: expressive filled pill with a lifted tonal shadow. */
+/* Primary action: a 30px filled button. It was a 52px pill with a coloured
+   drop shadow, which is the shape of a marketing call to action, not of "save
+   these fields". */
 #app .settings-page :is(.btn-primary, button[type="submit"]) {
-  min-height: 52px;
-  padding-inline: 30px;
-  border-radius: var(--md-shape-full);
-  font-weight: var(--md-type-weight-bold);
-  font-size: 16px;
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--md-primary) 30%, transparent);
-}
-@keyframes set-rise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
+  min-height: 30px;
+  padding-inline: 12px;
+  border-radius: var(--md-shape-small);
+  font-weight: var(--md-type-weight-medium);
+  font-size: 12px;
+  box-shadow: none;
 }
 
 /* ---------- Layout: expressive navigation rail + content ---------- */
 .settings-page .settings-layout {
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
-  gap: clamp(18px, 2.4vw, 34px);
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 20px;
   align-items: start;
 }
 
-/* MD3 navigation drawer: tonal container, icon-pill active indicator. */
+/* A list of destinations, not a drawer. 30px rows, a hairline box, and a grey
+   fill for the current one — the same shape the app rail uses, one level in. */
 #app .settings-page .settings-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 1px;
   position: sticky;
-  top: 8px;
+  top: 0;
   /* The rail scrolls on its own: without a bound it grew past the viewport and,
      being sticky, kept repositioning while the right-hand column scrolled, which
      read as "the settings items drag the left list around". */
-  max-height: calc(100dvh - 132px);
+  max-height: calc(100dvh - 96px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: 12px;
-  background: var(--md-surface-container-low);
-  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 55%, transparent);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-1);
+  padding: 5px;
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-small);
+  box-shadow: none;
 }
 #app .settings-page .nav-group {
-  margin: 8px 0 2px;
-  padding: 0 18px;
+  margin: 10px 0 4px;
+  padding: 0 8px;
   font: var(--md-type-weight-bold)  11px/1 var(--font-family);
-  letter-spacing: .06em;
+  letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--md-on-surface-variant);
-  opacity: .72;
+  opacity: .7;
 }
-#app .settings-page .nav-group:first-child { margin-top: 0; }
+#app .settings-page .nav-group:first-child { margin-top: 2px; }
 #app .settings-page .nav-item {
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 56px;
-  padding: 0 18px;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 8px;
   border: none;
-  border-radius: var(--md-shape-full);
+  border-radius: var(--md-shape-small);
   background: transparent;
   color: var(--md-on-surface-variant);
-  font: var(--md-type-weight-medium)  15px/1 var(--font-family);
+  font: var(--md-type-weight-medium)  12px/1 var(--font-family);
   cursor: pointer;
   text-align: left;
-  transition: background-color var(--duration-medium) var(--ease-out), color var(--duration-short) var(--ease-out), border-radius var(--duration-medium) var(--ease-spring);
+  transition: background-color var(--duration-short) var(--ease-out), color var(--duration-short) var(--ease-out);
 }
 #app .settings-page .nav-indicator {
   position: absolute;
   inset: 0;
-  border-radius: var(--md-shape-full);
+  border-radius: var(--md-shape-small);
   background: transparent;
-  transform: scale(0.96);
   opacity: 0;
   pointer-events: none;
-  transition: transform var(--duration-long) var(--ease-spring), opacity var(--duration-medium) var(--ease-out), background-color var(--duration-medium) var(--ease-out), border-radius var(--duration-long) var(--ease-spring);
+  transition: opacity var(--duration-short) var(--ease-out), background-color var(--duration-short) var(--ease-out);
 }
 #app .settings-page .nav-icon {
   position: relative;
   z-index: 1;
-  width: 24px;
-  min-width: 24px;
+  width: 16px;
+  min-width: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: inherit;
-  transition: transform var(--duration-medium) var(--ease-spring), color var(--duration-medium) var(--ease-out);
 }
 #app .settings-page .nav-label { position: relative; z-index: 1; }
 
 #app .settings-page .nav-item:hover:not(.active) {
-  background: color-mix(in srgb, var(--md-primary) 8%, transparent);
+  background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
   color: var(--md-on-surface);
 }
-#app .settings-page .nav-item:hover:not(.active) .nav-indicator {
-  opacity: 1;
-  transform: scale(1);
-  background: color-mix(in srgb, var(--md-primary) 12%, transparent);
-}
 #app .settings-page .nav-item.active {
-  color: var(--md-on-primary-container);
-  font-weight: var(--md-type-weight-bold);
+  color: var(--md-on-surface);
+  font-weight: var(--md-type-weight-medium);
 }
 #app .settings-page .nav-item.active .nav-indicator {
   opacity: 1;
-  transform: scale(1);
-  background: var(--md-primary-container);
-  border-radius: var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-small);
+  background: color-mix(in srgb, var(--md-on-surface) 9%, transparent);
 }
-#app .settings-page .nav-item.active .nav-icon {
-  transform: scale(1.1);
-  color: var(--md-on-primary-container);
-}
+#app .settings-page .nav-item.active .nav-icon { color: var(--md-on-surface); }
 
 .settings-page .settings-content { min-width: 0; }
 /* The provider tab wraps its panel and the plugin fields in one element so
    <Transition> gets a single child; keep the stacked-card rhythm inside it. */
 .settings-page .tab-stack { display: flex; flex-direction: column; gap: 16px; }
 
-/* ---------- Expressive content card ---------- */
+/* ---------- Content card ---------- */
 #app .settings-page .content-card {
   position: relative;
-  background:
-    radial-gradient(460px 240px at 100% 0%, color-mix(in srgb, var(--md-primary) 8%, transparent), transparent 70%),
-    var(--md-surface-container-low);
-  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 52%, transparent);
-  border-radius: var(--radius-xl);
-  padding: clamp(22px, 2.6vw, 36px);
-  box-shadow: var(--shadow-1);
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-small);
+  padding: 16px;
+  box-shadow: none;
   overflow: hidden;
-  animation: set-card-in var(--duration-long) var(--ease-spring) both;
-}
-@keyframes set-card-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
-  to { opacity: 1; transform: none; }
 }
 .content-card h2 {
-  font-size: clamp(24px, 2.1vw, 28px);
+  font-size: 12px;
   font-weight: var(--md-type-weight-bold);
-  letter-spacing: -0.015em;
-  margin-bottom: 8px;
+  letter-spacing: -0.1px;
+  margin-bottom: 3px;
 }
 .card-desc {
   color: var(--md-on-surface-variant);
-  font-size: 16px;
-  line-height: 1.6;
-  margin-bottom: clamp(18px, 2vw, 28px);
+  font-size: 12px;
+  line-height: 1.55;
+  margin-bottom: 14px;
   max-width: 70ch;
 }
 
-/* ---------- Filled MD3 fields ---------- */
-.field { margin-bottom: 18px; }
+/* ---------- Outlined fields ---------- */
+.field { margin-bottom: 13px; }
 .field label {
   display: block;
-  font-size: 12px;
-  font-weight: var(--md-type-weight-bold);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: var(--md-type-weight-medium);
   color: var(--md-on-surface-variant);
-  margin-bottom: 8px;
+  margin-bottom: 5px;
 }
 /* Uppercase does nothing for zh/ja and 0.09em tracking just spreads CJK
    glyphs apart; drop both (same exemption as .helper-text below). */
@@ -212,23 +189,23 @@
 :lang(ja) .field label { letter-spacing: 0.02em; text-transform: none; }
 #app .settings-page :is(.input, input:not([type="checkbox"]):not([type="range"]):not([type="file"]):not([type="color"]), select, textarea) {
   width: 100%;
-  min-height: 54px;
-  padding: 0 18px;
-  border: 1px solid transparent;
-  border-radius: var(--md-shape-large);
-  background-color: var(--md-surface-container-high);
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-small);
+  background-color: var(--md-surface-container-lowest);
   color: var(--md-on-surface);
-  font: var(--md-type-weight-regular)  15px/1.4 var(--font-family);
+  font: var(--md-type-weight-regular)  12px/1.4 var(--font-family);
   outline: none;
-  transition: background-color var(--duration-short) var(--ease-out), border-color var(--duration-short) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out);
+  transition: border-color var(--duration-short) var(--ease-out), box-shadow var(--duration-short) var(--ease-out);
 }
 #app .settings-page :is(.input, input:not([type="checkbox"]):not([type="range"]):not([type="file"]):not([type="color"]), select, textarea):hover {
-  background-color: var(--md-surface-container-highest);
+  border-color: color-mix(in srgb, var(--md-on-surface) 28%, transparent);
 }
 #app .settings-page :is(.input, input:not([type="checkbox"]):not([type="range"]):not([type="file"]):not([type="color"]), select, textarea):focus {
   border-color: var(--md-primary);
   background-color: var(--md-surface-container-lowest);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 16%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 14%, transparent);
 }
 #app .settings-page textarea { padding-block: 14px; }
 
@@ -520,32 +497,30 @@
 .custom-models .input { flex: 1; }
 
 .segmented {
-  display: inline-flex; padding: 5px; gap: 5px;
-  background: var(--md-surface-container-high);
-  border-radius: var(--md-shape-full);
+  display: inline-flex; padding: 2px; gap: 2px;
+  background: var(--md-surface-container-low);
+  border: 1px solid var(--md-outline-variant);
+  border-radius: var(--md-shape-small);
 }
 .seg {
-  min-height: 42px; padding: 0 24px; border: none; border-radius: var(--md-shape-full);
+  min-height: 24px; padding: 0 10px; border: none; border-radius: var(--md-shape-xs);
   background: transparent; color: var(--md-on-surface-variant);
-  font-weight: var(--md-type-weight-bold); cursor: pointer;
+  font-size: 12px; font-weight: var(--md-type-weight-medium); cursor: pointer;
   position: relative;
-  transition: background-color var(--duration-medium) var(--ease-out), color var(--duration-medium) var(--ease-out), border-radius var(--duration-medium) var(--ease-out);
+  transition: background-color var(--duration-short) var(--ease-out), color var(--duration-short) var(--ease-out);
 }
-/*
- * Material asks for a 48dp touch target, and these segments are 42dp tall. The visual box stays
- * 42dp: a pseudo-element extends the hit area to 48 without changing what is drawn, which is the
- * approach the spec describes (`Modifier.minimumInteractiveComponentSize` reserves space for the
- * target without resizing the component). Padding the button to 48dp instead would make the
- * segmented control look loose for no visual gain.
- */
+/* The visual box is 24px; the pseudo-element keeps a 40px hit area, which is
+   what the mouse needs on a row this dense. */
 .seg::after {
   content: '';
   position: absolute;
-  inset: -3px 0;
-  min-height: 48px;
+  inset: -8px 0;
 }
-.seg:hover:not(.active) { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
-.seg.active { background: var(--md-primary); color: var(--md-on-primary); box-shadow: var(--shadow-1); }
+.seg:hover:not(.active) { background: color-mix(in srgb, var(--md-on-surface) 7%, transparent); color: var(--md-on-surface); }
+/* The selected segment is filled with the text colour, not the brand colour:
+   the same treatment the console's level filter uses, and it reads as "this
+   filter is on" rather than as a second primary action. */
+.seg.active { background: var(--md-on-surface); color: var(--md-surface-container-lowest); box-shadow: none; }
 
 .lang-swap { margin-top: 12px; }
 
@@ -850,3 +825,27 @@
 .dialog-card h2{margin:0 0 10px;font-size:16px;font-weight:var(--md-type-weight-bold)}
 .dialog-card ul{margin:8px 0 14px;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .dialog-card .actions-row{margin-top:14px;justify-content:flex-end}
+
+/* ---------- Phone ----------
+   The two-column layout cannot hold at 390px, and it was not degrading: the
+   category list kept its 196px column and the sticky box clipped the first item
+   ("通用" rendered as a cut-off "用"). One column, and the categories become a
+   horizontal strip that scrolls. */
+@media (max-width: 720px) {
+  .settings-page { padding: 14px 14px 20px; }
+  .settings-page .settings-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #app .settings-page .settings-nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 2px;
+    max-height: none;
+    padding: 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  #app .settings-page .settings-nav::-webkit-scrollbar { display: none; }
+  #app .settings-page .nav-group { display: none; }
+  #app .settings-page .nav-item { flex: 0 0 auto; }
+}
