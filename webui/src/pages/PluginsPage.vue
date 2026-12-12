@@ -464,7 +464,7 @@ onUnmounted(() => {
         </dl>
 
         <div class="caps">
-          <span v-for="c in p.capabilities" :key="c" class="cap-chip">{{ c }}</span>
+          <span v-for="c in p.capabilities" :key="c" class="cap-chip" :title="c">{{ c }}</span>
           <span v-if="!p.capabilities?.length" class="cap-chip muted">—</span>
         </div>
 
@@ -628,20 +628,25 @@ onUnmounted(() => {
 .plugins-page {
   height: 100%;
   overflow-y: auto;
-  padding: 18px 20px 24px;
-  background: var(--md-surface-container-lowest);
+  padding: clamp(22px, 3vw, 44px);
+  background:
+    radial-gradient(1100px 560px at 105% -12%, color-mix(in srgb, var(--md-primary) 10%, transparent), transparent 62%),
+    var(--md-surface);
   color: var(--md-on-surface);
 }
 
 .pp-hero {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: var(--space-md);
-  margin-bottom: 14px;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  margin-bottom: clamp(18px, 2.4vw, 28px);
   flex-wrap: wrap;
 }
-/* eyebrow/h1/subtitle text styles come from theme.css (.page-eyebrow / .page-hero). */
+/* The shell's .page-hero h1 is now 14px. This page keeps the expressive
+   display title, so the override has to carry #app to outrank the shell. */
+#app .plugins-page .pp-hero h1 { font-size: 32px; font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; line-height: 1.1; }
+#app .plugins-page .pp-hero .subtitle { font-size: 16px; line-height: 1.6; margin-top: 8px; }
 
 .error-banner { padding: 14px 18px; border-radius: var(--md-shape-large-increased); background: var(--md-error-container); color: var(--md-on-error-container); margin-bottom: var(--space-lg); }
 .notice-banner { padding: 14px 18px; border-radius: var(--md-shape-large-increased); background: var(--md-secondary-container); color: var(--md-on-secondary-container); margin-bottom: var(--space-lg); }
@@ -649,26 +654,13 @@ onUnmounted(() => {
 .banner-leave-active { transition: opacity var(--duration-short) var(--ease-emphasized-accel); }
 .banner-enter-from, .banner-leave-to { opacity: 0; transform: translateY(-6px); }
 
-/* Four counts in one strip of outlined tiles. They were four solid pastel
-   blocks (purple, green, grey, grey) that made a plugin list look like a
-   dashboard with opinions; a count is not a state, so it gets no colour. */
-.pp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 14px; }
-.pp-stat {
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-shape-small);
-  padding: 9px 12px;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  background: var(--md-surface-container-lowest);
-  box-shadow: none;
-}
-.pp-stat b { font-size: 16px; font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.pp-stat span { font-size: 11px; font-weight: var(--md-type-weight-regular); letter-spacing: 0; opacity: 1; color: var(--md-on-surface-variant); }
-/* Healthy is the one number worth colouring: it is the only one that can be
-   wrong. */
-.tone-success b { color: var(--md-success); }
-.tone-primary, .tone-success, .tone-muted { background: var(--md-surface-container-lowest); color: var(--md-on-surface); }
+.pp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-lg); }
+.pp-stat { border-radius: var(--md-shape-xl); padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-1); }
+.pp-stat b { font-size: 32px; font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; line-height: 1.1; }
+.pp-stat span { font-size: 12px; font-weight: var(--md-type-weight-medium); letter-spacing: .04em; opacity: .8; }
+.tone-primary { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.tone-success { background: var(--md-success-container); color: var(--md-on-success-container); }
+.tone-muted { background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
 
 /* min() keeps the track from exceeding the viewport on narrow screens — a
    bare 312px minimum overflows below ~356px viewports. */
@@ -680,39 +672,38 @@ onUnmounted(() => {
 
 #app .plugins-page .plugin-card {
   position: relative;
-  border-radius: var(--md-shape-small);
-  border: 1px solid var(--md-outline-variant);
-  background: var(--md-surface-container-lowest);
-  padding: 12px;
-  box-shadow: none;
+  border-radius: var(--md-shape-xl);
+  border: 1px solid color-mix(in srgb, var(--md-outline-variant) 50%, transparent);
+  background: var(--md-surface-container-low);
+  padding: 22px;
+  box-shadow: var(--shadow-1);
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  animation: pp-card-in var(--duration-long) var(--ease-emphasized) both;
+  gap: 16px;
+  animation: pp-card-in var(--duration-long) var(--ease-spring) both;
   cursor: pointer;
-  transition: border-color var(--duration-short) var(--ease-out), background-color var(--duration-short) var(--ease-out);
+  transition: transform var(--duration-medium) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out), border-color var(--duration-medium) var(--ease-out);
 }
-@keyframes pp-card-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pp-card-in { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
 @media (hover: hover) and (pointer: fine) {
-  #app .plugins-page .plugin-card:hover { border-color: color-mix(in srgb, var(--md-on-surface) 28%, transparent); }
+  #app .plugins-page .plugin-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--md-primary) 30%, var(--md-outline-variant)); }
 }
-/* The 4px green spine down the left edge is gone: the status chip in the corner
-   already says 健康, and a second copy of the same fact in a different shape made
-   the list read as a row of vertical bars. */
+#app .plugins-page .plugin-card.healthy::before {
+  content: ''; position: absolute; left: 0; top: 22px; bottom: 22px; width: 4px; border-radius: var(--md-shape-full); background: var(--md-success);
+}
 #app .plugins-page .plugin-card.disabled { opacity: .62; }
 
-.plugin-top { display: flex; align-items: center; gap: 9px; }
+.plugin-top { display: flex; align-items: center; gap: 14px; }
 .plugin-icon {
-  width: 28px; height: 28px; flex-shrink: 0;
-  border-radius: var(--md-shape-xs);
-  background: var(--md-surface-container-low); color: var(--md-on-surface-variant);
+  width: 52px; height: 52px; flex-shrink: 0;
+  border-radius: var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-small);
+  background: var(--md-primary-container); color: var(--md-on-primary-container);
   display: flex; align-items: center; justify-content: center;
 }
-.plugin-icon svg { width: 15px; height: 15px; }
 .plugin-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.plugin-titles h2 { font-size: 12px; font-weight: var(--md-type-weight-bold); letter-spacing: -.01em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0; }
-.plugin-id { font-size: 11px; color: var(--md-on-surface-variant); font-family: ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.source-badge { font-size: 11px; font-weight: var(--md-type-weight-medium); padding: 1px 5px; border-radius: var(--md-shape-xs); background: var(--md-surface-container-low); color: var(--md-on-surface-variant); }
+.plugin-titles h2 { font-size: var(--font-size-md); font-weight: var(--md-type-weight-bold); letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.plugin-id { font-size: 12px; color: var(--md-on-surface-variant); font-family: ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.source-badge { font-size: 11px; font-weight: var(--md-type-weight-bold); padding: 2px 8px; border-radius: var(--md-shape-full); background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); }
 .source-badge.rt { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .source-badge.pm { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 
@@ -726,32 +717,23 @@ onUnmounted(() => {
 .status-chip.ok { background: var(--md-success-container); color: var(--md-on-success-container); }
 .status-chip.off { background: var(--md-surface-container-highest); color: var(--md-on-surface-variant); }
 
-.plugin-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
-.plugin-meta div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.plugin-meta dt { font-size: 11px; font-weight: var(--md-type-weight-medium); letter-spacing: .04em; color: var(--md-on-surface-variant); }
-/* A plugin type is one unbreakable token (`PLUGIN_TYPE_SERVICE`). Wrapping it
-   anywhere put "PLUGIN_TYPE_SER" above "VICE"; it is truncated with the full
-   value in the title instead. */
-.plugin-meta dd {
-  font-size: 11px;
-  font-weight: var(--md-type-weight-regular);
-  color: var(--md-on-surface);
-  font-family: ui-monospace, monospace;
-  margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.plugin-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.plugin-meta div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.plugin-meta dt { font-size: 12px; font-weight: var(--md-type-weight-bold); letter-spacing: .06em; text-transform: uppercase; color: var(--md-on-surface-variant); }
+/* A plugin type is one token: `PLUGIN_TYPE_SERVICE` was broken into
+   "PLUGIN_TYPE_SERVI" / "CE" by overflow-wrap: anywhere. Truncate with the
+   full value in the title instead. */
+.plugin-meta dd { font-size: 14px; font-weight: var(--md-type-weight-medium); color: var(--md-on-surface); font-family: ui-monospace, monospace; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* One capability is a 48-character executor id; a chip with no ceiling grows
-   past the card edge. */
-.caps { display: flex; flex-wrap: wrap; gap: 4px; }
-.cap-chip { max-width: 100%; height: 20px; padding: 0 7px; border-radius: var(--md-shape-xs); background: var(--md-surface-container-low); color: var(--md-on-surface-variant); font-size: 11px; font-weight: var(--md-type-weight-medium); font-family: ui-monospace, monospace; display: inline-flex; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cap-chip.muted { background: transparent; border: 1px dashed var(--md-outline-variant); }
+.caps { display: flex; flex-wrap: wrap; gap: 6px; }
+/* One capability is a 48-character executor id: without a ceiling the chip
+   grew past the card edge. Keep the expressive pill, cap its width. */
+.cap-chip { max-width: 100%; height: 26px; padding: 0 12px; border-radius: var(--md-shape-full); background: var(--md-secondary-container); color: var(--md-on-secondary-container); font-size: 12px; font-weight: var(--md-type-weight-medium); display: inline-flex; align-items: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cap-chip.muted { background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
 
-.card-actions { display: flex; gap: 6px; margin-top: auto; align-items: center; flex-wrap: wrap; }
+.card-actions { display: flex; gap: var(--space-sm); margin-top: auto; align-items: center; flex-wrap: wrap; }
 
-.plugin-switch { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; cursor: pointer; user-select: none; font-size: 12px; font-weight: var(--md-type-weight-medium); color: var(--md-on-surface-variant); }
+.plugin-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; user-select: none; font-size: var(--font-size-base); font-weight: var(--md-type-weight-medium); color: var(--md-on-surface-variant); }
 .plugin-switch input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
 .plugin-switch-slider {
   width: 50px; height: 30px; flex-shrink: 0;
@@ -817,8 +799,17 @@ onUnmounted(() => {
 .pd-hint { margin: 0; padding: 24px; text-align: center; color: var(--md-on-surface-variant); font-size: 14px; }
 .pd-hint.err { color: var(--md-error); }
 .pd-foot { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
-  .pd-foot .btn { height: 46px; padding: 0 22px; border: 1px solid transparent; border-radius: var(--md-shape-full); font-weight: var(--md-type-weight-bold); font-size: 14px; display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
-  .pd-foot .btn:disabled { opacity: .6; cursor: not-allowed; }
+/* The shell now scales every .btn to the console's 30px (1,1,0). This page is
+   expressive: its controls stay pill-sized, and the dialog can be teleported
+   outside .plugins-page, so that one is prefixed with #app alone. */
+#app .plugins-page :is(.btn, .btn-tonal, .btn-danger-tonal) {
+  min-height: 40px;
+  padding-inline: 16px;
+  border-radius: var(--md-shape-full);
+  font-size: 14px;
+}
+#app .pd-foot .btn { min-height: 46px; padding-inline: 22px; border: 1px solid transparent; border-radius: var(--md-shape-full); font-weight: var(--md-type-weight-bold); font-size: 14px; display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
+#app .pd-foot .btn:disabled { opacity: .6; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   .pd-enter-active, .pd-leave-active,
   .pd-enter-active .pd-dialog, .pd-leave-active .pd-dialog { transition: none; }

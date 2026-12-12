@@ -6,6 +6,7 @@ import chatPanel from './components/ChatPanel.vue?raw'
 import confirmDialog from './components/ConfirmDialog.vue?raw'
 import dangerPanel from './components/DangerPanel.vue?raw'
 import pluginsPage from './pages/PluginsPage.vue?raw'
+import consolePage from './pages/ConsolePage.vue?raw'
 import settingsPage from './pages/SettingsPage.vue?raw'
 import usagePage from './pages/UsagePage.vue?raw'
 // Plugin UI sources. They are imported by name because `import.meta.glob` cannot reach
@@ -112,6 +113,24 @@ const BUTTON_BEARING_SOURCES: Record<string, string> = {
   'SettingsPage.vue': settingsPage,
   'UsagePage.vue': usagePage,
 }
+
+describe('expressive pages keep their display title', () => {
+  // The shell sets .page-hero h1 to 14px. A scoped page rule (0,2,1) loses to
+  // an #app rule (1,1,0), so each page that stays expressive has to restate its
+  // display size with the same prefix. Without this the page silently turns
+  // into a section of the console and nothing in the shell looks broken.
+  const pages: Record<string, string> = {
+    'PluginsPage.vue': pluginsPage,
+    'ConsolePage.vue': consolePage,
+    'settings.css': settingsCss,
+  }
+  const loudTitle = /#app[^{}]*\bh1\s*\{[^}]*font-size:\s*(?:3[268]px|clamp\(26px,\s*3vw,\s*38px\))/
+
+  it('outlines the shell rule on every expressive page', () => {
+    const missing = Object.entries(pages).filter(([, source]) => !loudTitle.test(source)).map(([name]) => name)
+    expect(missing).toEqual([])
+  })
+})
 
 describe('the rail keeps its own class names to itself', () => {
   // `nav-item`, `nav-icon` and `nav-label` are the rail's class names, but the

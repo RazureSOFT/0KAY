@@ -324,9 +324,11 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="console">
-    <header class="console-hero">
-      <h1>{{ t('console.title') }}</h1>
-      <span v-if="errorCount" class="hero-count">{{ t('console.errorCount', { count: errorCount }) }}</span>
+    <header class="page-hero console-hero">
+      <div>
+        <p class="page-eyebrow">0KAY · CONSOLE</p>
+        <h1>{{ t('console.title') }}</h1>
+      </div>
     </header>
     <header class="console-bar">
       <div class="tabs" role="tablist" :aria-label="t('console.tabsLabel')">
@@ -346,29 +348,31 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="controls">
-        <!-- Levels as a segmented row, not a select. Four fixed options are the
-             whole vocabulary of a log filter, and a dropdown hid three of them
-             behind a click while the field above it labelled a control that
-             already says "INFO". -->
-        <div class="level-group" role="group" :aria-label="t('console.level')">
-          <button
-            v-for="name in LEVELS"
-            :key="name"
-            type="button"
-            class="level-btn"
-            :class="{ active: level === name }"
-            :aria-pressed="level === name"
-            @click="setLevel(name)"
-          >{{ name }}</button>
+        <div class="field">
+          <span class="field-label">{{ t('console.level') }}</span>
+          <div class="levels" role="group" :aria-label="t('console.level')">
+            <button
+              v-for="name in LEVELS"
+              :key="name"
+              type="button"
+              class="level"
+              :class="{ active: level === name }"
+              :aria-pressed="level === name"
+              @click="setLevel(name)"
+            >{{ name }}</button>
+          </div>
         </div>
 
-        <input
-          v-model="query"
-          class="search"
-          type="search"
-          :placeholder="t('console.searchPlaceholder')"
-          :aria-label="t('console.search')"
-        />
+        <label class="field grow">
+          <span class="field-label">{{ t('console.search') }}</span>
+          <input
+            v-model="query"
+            class="input"
+            type="search"
+            :placeholder="t('console.searchPlaceholder')"
+            :aria-label="t('console.search')"
+          />
+        </label>
 
         <label class="check">
           <input v-model="follow" type="checkbox" />
@@ -460,15 +464,15 @@ onBeforeUnmount(() => {
 .console {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 18px 20px 16px;
+  gap: 14px;
+  padding: 20px 24px;
   min-height: 0;
   height: 100%;
   /* Children of a flex column shrink by default: the toolbar and the hero were
      being squashed until their labels overlapped. */
   & > * { flex: 0 0 auto; }
   & > .console-log, & > .log-view { flex: 1 1 auto; min-height: 0; }
-  background: var(--md-surface-container-lowest);
+  background: var(--md-surface);
   color: var(--md-on-surface);
 }
 
@@ -479,68 +483,50 @@ onBeforeUnmount(() => {
   .pane-enter-active, .pane-leave-active { transition-duration: 1ms; }
 }
 
-.console-hero {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.console-hero h1 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: var(--md-type-weight-bold);
-  letter-spacing: -0.1px;
-  line-height: 1.4;
-}
-.hero-count {
-  font-size: 11px;
-  color: var(--md-error);
-  font-variant-numeric: tabular-nums;
-}
+.console-hero { margin-bottom: 4px; }
+/* The shell's page-title rule carries #app (1,1,0) and beats an unprefixed
+   page rule, so the expressive hero silently fell back to 14px. */
+#app .console .console-hero h1 { font-size: 36px; letter-spacing: -.02em; line-height: 1.1; }
 
-/* One 30px row of controls on a hairline, the way a console puts its filter bar
-   above the output. It used to be a filled band with labels stacked over each
-   field, which made a 48px-tall strip whose controls did not line up with the
-   buttons beside them. */
 .console-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 0 0 8px;
+  align-items: flex-end;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
   border-bottom: 1px solid var(--md-outline-variant);
-  background: transparent;
+  background: var(--md-surface-container-low);
 }
 
 .tabs {
   display: flex;
-  gap: 1px;
+  gap: var(--space-xs);
 }
 
 .tab {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 26px;
-  padding: 0 9px;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 14px;
   border: 0;
-  border-radius: var(--md-shape-small);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--md-on-surface-variant);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-weight: var(--md-type-weight-medium);
   cursor: pointer;
-  transition: background var(--duration-short) var(--ease-out), color var(--duration-short) var(--ease-out);
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .tab:hover {
-  background: color-mix(in srgb, var(--md-on-surface) 6%, transparent);
-  color: var(--md-on-surface);
+  background: color-mix(in srgb, var(--md-on-surface) 7%, transparent);
 }
 
 .tab.active {
-  background: color-mix(in srgb, var(--md-on-surface) 9%, transparent);
-  color: var(--md-on-surface);
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
 }
 
 .tab:focus-visible {
@@ -563,83 +549,96 @@ onBeforeUnmount(() => {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
+  align-items: flex-end;
+  gap: var(--space-sm);
 }
 
-.level-group {
-  display: inline-flex;
-  gap: 1px;
-  padding: 2px;
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-shape-small);
-  background: var(--md-surface-container-low);
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
-.level-btn {
-  min-height: 22px;
-  padding: 0 8px;
+
+.field.grow {
+  flex: 1;
+  min-width: 180px;
+}
+
+/* All four levels are visible at once. A <select> hid three of them behind a
+   click while the label right above still said "级别" — a filter you cannot
+   read is not a filter. Segmented buttons keep the pill language of the tabs. */
+.levels {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--md-shape-full);
+  background: var(--md-surface-container-high);
+}
+.level {
+  min-height: 32px;
+  padding: 0 12px;
   border: 0;
-  border-radius: var(--md-shape-xs);
+  border-radius: var(--md-shape-full);
   background: transparent;
   color: var(--md-on-surface-variant);
-  font: inherit;
+  font-size: 12px;
+  font-weight: var(--md-type-weight-medium);
+  cursor: pointer;
+  transition: background-color var(--duration-short) var(--ease-out), color var(--duration-short) var(--ease-out);
+}
+.level:hover:not(.active) { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+.level.active { background: var(--md-primary); color: var(--md-on-primary); }
+
+.field-label {
   font-size: 11px;
   font-weight: var(--md-type-weight-medium);
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: background var(--duration-short) var(--ease-out), color var(--duration-short) var(--ease-out);
-}
-.level-btn:hover:not(.active) { color: var(--md-on-surface); }
-.level-btn.active {
-  background: var(--md-on-surface);
-  color: var(--md-surface-container-lowest);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--md-on-surface-variant);
 }
 
-.search {
-  flex: 1;
-  min-width: 160px;
-  min-height: 30px;
-  padding: 0 9px;
+.input {
+  min-height: 48px;
+  padding: 0 10px;
   border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-shape-small);
+  border-radius: var(--radius-sm);
   background: var(--md-surface-container-lowest);
   color: inherit;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--font-size-base);
 }
 
-.search:focus-visible {
-  outline: none;
-  border-color: var(--md-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-primary) 14%, transparent);
+.input:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 1px;
 }
 
 .check {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 30px;
+  gap: 6px;
+  min-height: 48px;
   font-size: 12px;
   color: var(--md-on-surface-variant);
   white-space: nowrap;
 }
 
 .btn {
-  min-height: 30px;
-  padding: 0 11px;
+  min-height: 48px;
+  padding: 0 14px;
   border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-shape-small);
+  border-radius: var(--radius-full);
   background: var(--md-surface-container-lowest);
   color: var(--md-on-surface);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--font-size-base);
   font-weight: var(--md-type-weight-medium);
   cursor: pointer;
-  transition: background var(--duration-short) var(--ease-out);
+  transition: background var(--transition-fast);
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--md-surface-container-low);
+  background: var(--md-surface-container-high);
 }
 
 .btn:disabled {
@@ -655,8 +654,8 @@ onBeforeUnmount(() => {
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 30px;
+  gap: 6px;
+  min-height: 34px;
   font-size: 12px;
   font-weight: var(--md-type-weight-medium);
   color: var(--md-on-surface-variant);
@@ -700,23 +699,16 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
-/* The output is a bordered sheet, so the log has an edge to end at. Without it
-   the rows and the page background were the same colour and the empty state was
-   a sentence floating in the middle of nothing. */
 .pane {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  border: 1px solid var(--md-outline-variant);
-  border-radius: var(--md-shape-small);
-  background: var(--md-surface-container-lowest);
 }
 
 .empty {
-  margin: 0;
-  padding: 14px 12px;
+  padding: var(--space-xl);
   color: var(--md-on-surface-variant);
-  font-size: 12px;
+  font-size: var(--font-size-base);
 }
 
 .rows {
@@ -724,19 +716,18 @@ onBeforeUnmount(() => {
   padding: 0;
   list-style: none;
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .row {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 7px;
-  padding: 3px 10px;
-  border-bottom: 1px solid color-mix(in srgb, var(--md-outline-variant) 40%, transparent);
+  gap: 8px;
+  padding: 3px var(--space-lg);
+  border-bottom: 1px solid color-mix(in srgb, var(--md-outline-variant) 45%, transparent);
 }
-.row:last-child { border-bottom: 0; }
 
 .row:hover {
   background: color-mix(in srgb, var(--md-on-surface) 4%, transparent);
@@ -774,7 +765,10 @@ onBeforeUnmount(() => {
 .row.error .lvl { color: var(--md-error); }
 
 .component {
-  min-width: 80px;
+  min-width: 96px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--md-surface-container-high);
   color: var(--md-on-surface-variant);
   font-size: 11px;
   white-space: nowrap;
@@ -823,7 +817,6 @@ onBeforeUnmount(() => {
   flex: none;
 }
 
-
 .link {
   padding: 0;
   border: 0;
@@ -841,27 +834,19 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 720px) {
-  .console { padding: 14px 14px 12px; }
-  .console-bar { align-items: center; }
-  .controls {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
+  .console-bar {
+    align-items: stretch;
   }
-  /* Full-width rows, but only along the row axis: as column items these grew to
-     fill the column's height and the level filter became a 240px black bar. */
-  .level-group { flex: 1 1 100%; justify-content: space-between; }
-  .level-btn { flex: 1 1 auto; }
-  .search { flex: 1 1 100%; }
-  .btn { flex: 1 1 0; }
-  .status { flex: 1 1 100%; justify-content: flex-end; }
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
   .component,
   .lvl {
     min-width: 0;
   }
 }
 
-/* The 48px pill overrides that used to live here are gone: they were written to
-   beat the old 40px global, and once the global came down to 30px they were the
-   only thing still drawing a 48px rounded button on this page. */
+#app .console :is(.tab, .btn) { min-height: 48px; border-radius: var(--radius-full); }
+#app .console .input { min-height: 48px; border-radius: var(--radius-sm); }
 </style>
