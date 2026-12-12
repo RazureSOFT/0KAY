@@ -114,6 +114,16 @@
    *   LabelMedium    12 / 16     500      0.5
    *   LabelSmall     11 / 16     500      0.5
    */
+  /* M3 Expressive display roles. The default scale is Major Second anchored at
+   * 14sp: Display Large 57/64, Medium 45/52, Small 36/44. Display is the
+   * editorial end of the scale — one hero per screen, not a bigger headline. */
+  --md-type-display-large-font: 400 57px/64px var(--font-family);
+  --md-type-display-medium-font: 400 45px/52px var(--font-family);
+  --md-type-display-small-font: 400 36px/44px var(--font-family);
+  --md-type-display-large-emphasized-font: 500 57px/64px var(--font-family);
+  --md-type-display-medium-emphasized-font: 500 45px/52px var(--font-family);
+  --md-type-display-small-emphasized-font: 500 36px/44px var(--font-family);
+
   /* Headline roles. Expressive's large buttons (96/136dp) and the page hero use these;
    * everything below 22px is a Title/Body/Label role. Baseline weight is 400 and
    * tracking is 0, as in `TypeScaleTokens`. */
@@ -144,8 +154,7 @@
    * unread item — which is what makes it read as emphasis. The roles below exist so that
    * emphasis can be spent deliberately instead of every heading being made heavier by hand.
    *
-   * Only the roles this interface uses are declared. Display and Headline are 32-57px editorial
-   * sizes and nothing here renders at those sizes; adding them would be tokens with no consumer.
+   * Emphasis is spent on one editorial moment per screen, not on every heading.
    */
   --md-type-headline-large-emphasized-font: 500 32px/40px var(--font-family);
   --md-type-headline-medium-emphasized-font: 500 28px/36px var(--font-family);
@@ -162,6 +171,12 @@
 
   /* Tracking is a separate token in M3 and lives outside the `font` shorthand, so each
      emphasized role needs its own. Same value as the baseline: emphasis changes weight only. */
+  --md-type-display-large-tracking: -0.25px;
+  --md-type-display-medium-tracking: 0px;
+  --md-type-display-small-tracking: 0px;
+  --md-type-display-large-emphasized-tracking: -0.25px;
+  --md-type-display-medium-emphasized-tracking: 0px;
+  --md-type-display-small-emphasized-tracking: 0px;
   --md-type-headline-large-emphasized-tracking: 0px;
   --md-type-headline-medium-emphasized-tracking: 0px;
   --md-type-headline-small-emphasized-tracking: 0px;
@@ -289,6 +304,11 @@
   --md-shape-xl-increased: 32px;
   --md-shape-xxl: 48px;
   --md-shape-full: 999px;
+  /* Expressive allows individual corners to differ. These are the differentiated
+     silhouettes used by the admin pages — a small corner is the tension point. */
+  --md-shape-expressive-card: 32px 32px 6px 32px;
+  --md-shape-expressive-tile: 28px 28px 6px 28px;
+  --md-shape-expressive-icon: 20px 20px 6px 20px;
 
   /* MD3 state layer opacities.
    *

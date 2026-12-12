@@ -416,7 +416,7 @@ onUnmounted(() => {
       <div class="pp-stat tone-primary"><b>{{ plugins.length }}</b><span>{{ t('plugins.total') }}</span></div>
       <div class="pp-stat tone-success"><b>{{ healthyCount }}</b><span>{{ t('plugins.healthy') }}</span></div>
       <div class="pp-stat tone-muted"><b>{{ disabledCount }}</b><span>{{ t('plugins.disabled') }}</span></div>
-      <div class="pp-stat tone-muted"><b>{{ removableCount }}</b><span>{{ t('plugins.removable') }}</span></div>
+      <div class="pp-stat tone-tertiary"><b>{{ removableCount }}</b><span>{{ t('plugins.removable') }}</span></div>
     </section>
 
     <div class="plugin-grid">
@@ -645,7 +645,8 @@ onUnmounted(() => {
 }
 /* The shell's .page-hero h1 is now 14px. This page keeps the expressive
    display title, so the override has to carry #app to outrank the shell. */
-#app .plugins-page .pp-hero h1 { font-size: 32px; font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; line-height: 1.1; }
+/* Display Medium emphasized: 45/52, weight 500. One editorial moment per screen. */
+#app .plugins-page .pp-hero h1 { font-size: 45px; line-height: 52px; font-weight: var(--md-type-weight-medium); letter-spacing: 0; }
 #app .plugins-page .pp-hero .subtitle { font-size: 16px; line-height: 1.6; margin-top: 8px; }
 
 .error-banner { padding: 14px 18px; border-radius: var(--md-shape-large-increased); background: var(--md-error-container); color: var(--md-on-error-container); margin-bottom: var(--space-lg); }
@@ -654,12 +655,32 @@ onUnmounted(() => {
 .banner-leave-active { transition: opacity var(--duration-short) var(--ease-emphasized-accel); }
 .banner-enter-from, .banner-leave-to { opacity: 0; transform: translateY(-6px); }
 
-.pp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-lg); }
-.pp-stat { border-radius: var(--md-shape-xl); padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-1); }
+.pp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 26px; }
+/* Differentiated corners — one square corner creates visual tension against
+   the otherwise round silhouette, the Expressive shape tactic. The entrance
+   runs on the spatial spring and morphs from a circle into the final shape. */
+.pp-stat {
+  border-radius: var(--md-shape-expressive-tile);
+  padding: 20px 22px;
+  display: flex; flex-direction: column; gap: 4px;
+  box-shadow: var(--shadow-1);
+  animation: pp-tile-in var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce) both;
+}
+.pp-stat:nth-child(2) { animation-delay: 60ms; }
+.pp-stat:nth-child(3) { animation-delay: 120ms; }
+.pp-stat:nth-child(4) { animation-delay: 180ms; }
+@keyframes pp-tile-in {
+  from { opacity: 0; transform: scale(.82) translateY(14px); border-radius: var(--md-shape-full); }
+  to { opacity: 1; transform: none; border-radius: var(--md-shape-expressive-tile); }
+}
 .pp-stat b { font-size: 32px; font-weight: var(--md-type-weight-bold); letter-spacing: -.02em; line-height: 1.1; }
-.pp-stat span { font-size: 12px; font-weight: var(--md-type-weight-medium); letter-spacing: .04em; opacity: .8; }
+.pp-stat span { font-size: 12px; font-weight: var(--md-type-weight-medium); letter-spacing: .04em; opacity: .85; }
+/* Four different tonal containers: primary / success / neutral / tertiary.
+   Colour is still doing a job here — it separates four unlike counts, not
+   four states of one count. */
 .tone-primary { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 .tone-success { background: var(--md-success-container); color: var(--md-on-success-container); }
+.tone-tertiary { background: var(--md-tertiary-container); color: var(--md-on-tertiary-container); }
 .tone-muted { background: var(--md-surface-container-high); color: var(--md-on-surface-variant); }
 
 /* min() keeps the track from exceeding the viewport on narrow screens — a
@@ -672,7 +693,7 @@ onUnmounted(() => {
 
 #app .plugins-page .plugin-card {
   position: relative;
-  border-radius: var(--md-shape-xl);
+  border-radius: var(--md-shape-expressive-card);
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 50%, transparent);
   background: var(--md-surface-container-low);
   padding: 22px;
@@ -680,13 +701,27 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  animation: pp-card-in var(--duration-long) var(--ease-spring) both;
+  animation: pp-card-in var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce) both;
   cursor: pointer;
-  transition: transform var(--duration-medium) var(--ease-out), box-shadow var(--duration-medium) var(--ease-out), border-color var(--duration-medium) var(--ease-out);
+  /* Spatial spring for position and corner radius; effects spring for colour. */
+  transition: transform var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce),
+    border-radius var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce),
+    box-shadow var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),
+    border-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat);
 }
-@keyframes pp-card-in { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes pp-card-in {
+  from { opacity: 0; transform: translateY(20px) scale(.92); border-radius: var(--md-shape-full); }
+  to { opacity: 1; transform: none; border-radius: var(--md-shape-expressive-card); }
+}
 @media (hover: hover) and (pointer: fine) {
-  #app .plugins-page .plugin-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--md-primary) 30%, var(--md-outline-variant)); }
+  /* The corner morphs from differentiated to fully round on hover: shape is
+     reacting to interaction, which is the Expressive use of shape. */
+  #app .plugins-page .plugin-card:hover {
+    transform: translateY(-5px) scale(1.01);
+    border-radius: var(--md-shape-xl);
+    box-shadow: var(--shadow-2);
+    border-color: color-mix(in srgb, var(--md-primary) 30%, var(--md-outline-variant));
+  }
 }
 #app .plugins-page .plugin-card.healthy::before {
   content: ''; position: absolute; left: 0; top: 22px; bottom: 22px; width: 4px; border-radius: var(--md-shape-full); background: var(--md-success);
@@ -695,11 +730,13 @@ onUnmounted(() => {
 
 .plugin-top { display: flex; align-items: center; gap: 14px; }
 .plugin-icon {
-  width: 52px; height: 52px; flex-shrink: 0;
-  border-radius: var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-large-increased) var(--md-shape-small);
+  width: 56px; height: 56px; flex-shrink: 0;
+  border-radius: var(--md-shape-expressive-icon);
   background: var(--md-primary-container); color: var(--md-on-primary-container);
   display: flex; align-items: center; justify-content: center;
+  transition: border-radius var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce), transform var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce);
 }
+#app .plugins-page .plugin-card:hover .plugin-icon { border-radius: var(--md-shape-full); transform: rotate(-8deg); }
 .plugin-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .plugin-titles h2 { font-size: var(--font-size-md); font-weight: var(--md-type-weight-bold); letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .plugin-id { font-size: 12px; color: var(--md-on-surface-variant); font-family: ui-monospace, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

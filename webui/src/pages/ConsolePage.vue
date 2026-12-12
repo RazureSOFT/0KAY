@@ -486,7 +486,8 @@ onBeforeUnmount(() => {
 .console-hero { margin-bottom: 4px; }
 /* The shell's page-title rule carries #app (1,1,0) and beats an unprefixed
    page rule, so the expressive hero silently fell back to 14px. */
-#app .console .console-hero h1 { font-size: 36px; letter-spacing: -.02em; line-height: 1.1; }
+/* Display Small emphasized — 36/44, weight 500. */
+#app .console .console-hero h1 { font-size: 36px; line-height: 44px; font-weight: var(--md-type-weight-medium); letter-spacing: 0; }
 
 .console-bar {
   display: flex;
@@ -496,6 +497,11 @@ onBeforeUnmount(() => {
   padding: var(--space-md) var(--space-lg);
   border-bottom: 1px solid var(--md-outline-variant);
   background: var(--md-surface-container-low);
+  animation: console-bar-in var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce) both;
+}
+@keyframes console-bar-in {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
 }
 
 .tabs {
@@ -517,7 +523,12 @@ onBeforeUnmount(() => {
   font-size: var(--font-size-base);
   font-weight: var(--md-type-weight-medium);
   cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
+  /* Expressive button group: the selected tab springs into a different
+     shape, not just a different colour. */
+  transition: transform var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce),
+    border-radius var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce),
+    background-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),
+    color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat);
 }
 
 .tab:hover {
@@ -527,6 +538,8 @@ onBeforeUnmount(() => {
 .tab.active {
   background: var(--md-secondary-container);
   color: var(--md-on-secondary-container);
+  border-radius: var(--md-shape-expressive-tile);
+  transform: scale(1.04);
 }
 
 .tab:focus-visible {
@@ -584,10 +597,20 @@ onBeforeUnmount(() => {
   font-size: 12px;
   font-weight: var(--md-type-weight-medium);
   cursor: pointer;
-  transition: background-color var(--duration-short) var(--ease-out), color var(--duration-short) var(--ease-out);
+  transition: border-radius var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce),
+    transform var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce),
+    background-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),
+    color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat);
 }
 .level:hover:not(.active) { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
-.level.active { background: var(--md-primary); color: var(--md-on-primary); }
+/* Selected levels borrow the emphasized label style and break the pill shape. */
+.level.active {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-weight: var(--md-type-weight-bold);
+  border-radius: var(--md-shape-large);
+  transform: scale(1.06);
+}
 
 .field-label {
   font-size: 11px;
@@ -703,6 +726,11 @@ onBeforeUnmount(() => {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* Contain the log in a tonal sheet with one contrasting corner. */
+  border-radius: var(--md-shape-expressive-card);
+  background: var(--md-surface-container-low);
+  box-shadow: var(--shadow-1);
+  padding: 10px 0 14px;
 }
 
 .empty {

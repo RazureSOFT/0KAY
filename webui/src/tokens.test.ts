@@ -48,8 +48,11 @@ function declared(prefix = ''): Map<string, Style> {
   return out
 }
 
-/** The twelve baseline roles this interface renders, and their M3 values. */
+/** The fifteen baseline roles this interface renders, and their M3 values. */
 const BASELINE: Record<string, Style> = {
+  'display-large': { weight: '400', size: '57', lineHeight: '64', tracking: '-0.25' },
+  'display-medium': { weight: '400', size: '45', lineHeight: '52', tracking: '0' },
+  'display-small': { weight: '400', size: '36', lineHeight: '44', tracking: '0' },
   'headline-large': { weight: '400', size: '32', lineHeight: '40', tracking: '0' },
   'headline-medium': { weight: '400', size: '28', lineHeight: '36', tracking: '0' },
   'headline-small': { weight: '400', size: '24', lineHeight: '32', tracking: '0' },
@@ -70,6 +73,9 @@ const BASELINE: Record<string, Style> = {
  * whose baseline is already Medium become Bold — which is why Bold is part of the system.
  */
 const EMPHASIZED: Record<string, Style> = {
+  'display-large-emphasized': { weight: '500', size: '57', lineHeight: '64', tracking: '-0.25' },
+  'display-medium-emphasized': { weight: '500', size: '45', lineHeight: '52', tracking: '0' },
+  'display-small-emphasized': { weight: '500', size: '36', lineHeight: '44', tracking: '0' },
   'headline-large-emphasized': { weight: '500', size: '32', lineHeight: '40', tracking: '0' },
   'headline-medium-emphasized': { weight: '500', size: '28', lineHeight: '36', tracking: '0' },
   'headline-small-emphasized': { weight: '500', size: '24', lineHeight: '32', tracking: '0' },
@@ -89,7 +95,7 @@ const EMPHASIZED: Record<string, Style> = {
  * were hero-only sizes until the Expressive button ramp gained 96/136dp tiers; they are
  * now the Headline roles as well.
  */
-const MAPPED_SIZES = ['11', '12', '14', '16', '22', '24', '28', '32', '36']
+const MAPPED_SIZES = ['11', '12', '14', '16', '22', '24', '28', '32', '36', '45', '57']
 
 /** The three weights, and the token that carries each. */
 const WEIGHT_TOKENS: Array<[string, string]> = [
@@ -119,7 +125,7 @@ function weightLiterals(source: string): string[] {
 }
 
 describe('M3 type scale', () => {
-  it('declares all twelve baseline roles with the specification four-tuple', () => {
+  it('declares all fifteen baseline roles with the specification four-tuple', () => {
     const declaredRoles = declared('')
     for (const [role, want] of Object.entries(BASELINE)) {
       const got = declaredRoles.get(role)
@@ -143,8 +149,7 @@ describe('M3 type scale', () => {
     const declaredRoles = declared('')
     for (const role of Object.keys(BASELINE)) {
       const base = declaredRoles.get(role)!
-      const emph = declaredRoles.get(`${role}-emphasized`)
-      if (!emph) continue // display is intentionally not declared
+      const emph = declaredRoles.get(`${role}-emphasized`)!
       expect(emph.size, `${role}: emphasized must keep the size`).toBe(base.size)
       expect(emph.lineHeight, `${role}: emphasized must keep the line height`).toBe(base.lineHeight)
       expect(emph.tracking, `${role}: emphasized must keep the tracking`).toBe(base.tracking)
@@ -152,8 +157,8 @@ describe('M3 type scale', () => {
     }
   })
 
-  it('declares exactly twenty-four emphasized declarations — twelve roles, font and tracking', () => {
-    // The emphasized family is finite and known: twelve roles this interface renders, each with
+  it('declares exactly thirty emphasized declarations — fifteen roles, font and tracking', () => {
+    // The emphasized family is finite and known: fifteen roles this interface renders, each with
     // a `-font` (which carries the weight) and a `-tracking` (M3 tracks outside the shorthand).
     // A missing one is a role silently falling back to Regular; a surplus one is an invented
     // style. The regexes deliberately capture the baseline name, so the role list is the
@@ -163,7 +168,7 @@ describe('M3 type scale', () => {
     const roles = Object.keys(BASELINE).sort()
     expect(fonts, 'emphasized font tokens, one per baseline role').toEqual(roles)
     expect(tracks, 'emphasized tracking tokens, one per baseline role').toEqual(roles)
-    expect(fonts.length + tracks.length, '24 emphasized declarations').toBe(24)
+    expect(fonts.length + tracks.length, '30 emphasized declarations').toBe(30)
   })
 
   it('uses only the three weights Material defines', () => {

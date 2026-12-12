@@ -124,7 +124,7 @@ describe('expressive pages keep their display title', () => {
     'ConsolePage.vue': consolePage,
     'settings.css': settingsCss,
   }
-  const loudTitle = /#app[^{}]*\bh1\s*\{[^}]*font-size:\s*(?:3[268]px|clamp\(26px,\s*3vw,\s*38px\))/
+  const loudTitle = /#app[^{}]*\bh1\s*\{[^}]*font-size:\s*(?:3[268]px|4[57]px|clamp\(26px,\s*3vw,\s*38px\))/
 
   it('outlines the shell rule on every expressive page', () => {
     const missing = Object.entries(pages).filter(([, source]) => !loudTitle.test(source)).map(([name]) => name)
@@ -229,7 +229,9 @@ describe('typography stays inside the type system', () => {
   const ALLOWED = new Set(['400', '500', '700'])
 
   /** Sizes a role may have. 24-36 exist only for a page hero heading (contract §2). */
-  const MAPPED_SIZES = ['11', '12', '14', '16', '22', '24', '28', '32', '36']
+  // M3's Major Second scale anchored at 14sp. Display Large/Medium (57/45) are
+  // editorial roles: one per screen, consumed through the font tokens below.
+  const MAPPED_SIZES = ['11', '12', '14', '16', '22', '24', '28', '32', '36', '45', '57']
 
   /**
    * The component sweep is finished: every weight in the app goes through
@@ -383,7 +385,7 @@ describe('typography stays inside the type system', () => {
   })
 
   it('never grows the number of font sizes that are not on the scale', () => {
-    // The scale is 11/12/14/16/22 plus 24/28/32/36 for a hero. Everything else (13px, 12.5px,
+    // The scale is 11/12/14/16/22 plus 24/28/32/36/45/57 for a hero. Everything else (13px, 12.5px,
     // 15px, 11.5px …) is a size that only exists because someone typed it. Sizes reach a
     // component through `font: var(--md-type-*-font)`, which carries weight and line height too.
     let total = 0

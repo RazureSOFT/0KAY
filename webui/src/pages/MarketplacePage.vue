@@ -337,7 +337,7 @@ onMounted(() => load(1))
     </div>
 
     <ul v-else class="mp-grid">
-      <li v-for="item in filteredPlugins" :key="item.full_name" class="mp-card">
+      <li v-for="(item, i) in filteredPlugins" :key="item.full_name" class="mp-card" :style="{ animationDelay: `${Math.min(i, 12) * 55}ms` }">
         <div class="mp-head">
           <img v-if="item.avatar" class="mp-avatar" :src="item.avatar" :alt="item.owner" loading="lazy" @error="item.avatar = ''" />
           <span v-else class="mp-avatar mp-avatar-fallback" aria-hidden="true">{{ (item.owner || item.name || '?').slice(0, 1).toUpperCase() }}</span>
@@ -425,8 +425,11 @@ onMounted(() => load(1))
 }
 .mp-title {
   margin: 0;
-  font: var(--md-type-headline-medium-emphasized-font);
-  letter-spacing: var(--md-type-headline-medium-emphasized-tracking);
+  /* Display Medium emphasized — the one editorial moment on this screen. */
+  font-size: 45px;
+  line-height: 52px;
+  font-weight: var(--md-type-weight-medium);
+  letter-spacing: 0;
 }
 .mp-sub {
   margin: 8px 0 0;
@@ -468,19 +471,22 @@ onMounted(() => load(1))
 }
 .mp-search {
   width: 100%;
-  min-height: 48px;
-  padding: 0 44px 0 44px;
+  min-height: 56px;
+  padding: 0 44px 0 48px;
   border: 1px solid transparent;
-  border-radius: var(--md-shape-full);
+  border-radius: var(--md-shape-expressive-tile);
   background: var(--md-surface-container-high);
   color: var(--md-on-surface);
-  font: var(--md-type-body-medium-font);
-  letter-spacing: var(--md-type-body-medium-tracking);
+  font: var(--md-type-body-large-font);
+  letter-spacing: var(--md-type-body-large-tracking);
   outline: none;
-  transition: border-color var(--duration-short) var(--ease-out), box-shadow var(--duration-short) var(--ease-out);
+  transition: border-radius var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce),
+    border-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),
+    box-shadow var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat);
 }
 .mp-search::placeholder { color: var(--md-on-surface-variant); }
 .mp-search:focus {
+  border-radius: var(--md-shape-full);
   border-color: var(--md-primary);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 14%, transparent);
 }
@@ -590,13 +596,22 @@ onMounted(() => load(1))
   gap: 12px;
   padding: 18px;
   border: 1px solid color-mix(in srgb, var(--md-outline-variant) 70%, transparent);
-  border-radius: var(--md-shape-xl-increased) var(--md-shape-xl-increased) var(--md-shape-xl-increased) var(--md-shape-medium);
+  border-radius: var(--md-shape-expressive-card);
   background: var(--md-surface-container-low);
-  transition: transform var(--md-spring-expressive-default-spatial-dur) var(--md-spring-soft), box-shadow var(--duration-medium) var(--ease-out), border-color var(--duration-medium) var(--ease-out);
+  animation: mp-card-in var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce) both;
+  transition: transform var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce),
+    border-radius var(--md-spring-expressive-default-spatial-dur) var(--md-spring-bounce),
+    box-shadow var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat),
+    border-color var(--md-spring-expressive-default-effects-dur) var(--md-spring-flat);
+}
+@keyframes mp-card-in {
+  from { opacity: 0; transform: translateY(24px) scale(.9); border-radius: var(--md-shape-full); }
+  to { opacity: 1; transform: none; border-radius: var(--md-shape-expressive-card); }
 }
 @media (hover: hover) and (pointer: fine) {
   .mp-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-5px) scale(1.01);
+    border-radius: var(--md-shape-xl);
     box-shadow: var(--md-elevation-2);
     border-color: color-mix(in srgb, var(--md-primary) 35%, var(--md-outline-variant));
   }
