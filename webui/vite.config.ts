@@ -129,6 +129,9 @@ export default defineConfig({
       // exactly that for the build-time locales, and `pluginStrings.ts` does the
       // same for the ones fetched from Core at runtime.
       'vue-i18n': 'vue-i18n/dist/vue-i18n.runtime.esm-bundler.js',
+      // One copy of the M3 Expressive primitives: the agent plugin owns them,
+      // host pages import them instead of re-implementing the same component.
+      '@md': path.resolve(repoRoot, 'plugin-web/agent/src/md'),
     },
   },
   test: {
@@ -161,6 +164,9 @@ export default defineConfig({
   server: {
     host: webuiHost,
     port: webuiPort,
+    // `@md` resolves outside this package. Vite's dev server otherwise refuses
+    // to serve the shared component from the plugin package.
+    fs: { allow: [repoRoot] },
     // Dev-only: some embedded WebViews cache every response — even ETag'd,
     // no-cache ones — so edited modules and strings never refresh on reload.
     // no-store makes every dev fetch authoritative. Production (nginx) is a

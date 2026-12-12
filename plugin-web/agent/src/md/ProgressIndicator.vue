@@ -94,13 +94,6 @@ const amplitudeFactor = computed(() => {
 /** Effective amplitude in px; 0 means the path is a straight line. */
 const effectiveAmplitude = computed(() => props.amplitude * amplitudeFactor.value)
 
-/** Animate the flatten at the end with the accelerate curve androidx uses. */
-const amplitudeTransition = computed(() =>
-  amplitudeFactor.value === 0 && (clamped.value ?? 0) >= 95
-    ? 'transform var(--md-spring-expressive-slow-spatial-dur) var(--ease-accelerate, ease-in)'
-    : 'transform var(--md-spring-standard-default-spatial-dur) var(--ease-standard, ease)',
-)
-
 /* --- circular geometry --- */
 const radius = computed(() => (props.size - props.thickness) / 2)
 const circumference = computed(() => 2 * Math.PI * radius.value)

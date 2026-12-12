@@ -7,7 +7,9 @@ import confirmDialog from './components/ConfirmDialog.vue?raw'
 import dangerPanel from './components/DangerPanel.vue?raw'
 import pluginsPage from './pages/PluginsPage.vue?raw'
 import consolePage from './pages/ConsolePage.vue?raw'
+import marketplacePage from './pages/MarketplacePage.vue?raw'
 import settingsPage from './pages/SettingsPage.vue?raw'
+import setupWizard from './components/SetupWizard.vue?raw'
 import usagePage from './pages/UsagePage.vue?raw'
 // Plugin UI sources. They are imported by name because `import.meta.glob` cannot reach
 // outside this package (Vite rejects a pattern that starts with `..`, and returns an empty
@@ -113,6 +115,19 @@ const BUTTON_BEARING_SOURCES: Record<string, string> = {
   'SettingsPage.vue': settingsPage,
   'UsagePage.vue': usagePage,
 }
+
+describe('expressive progress reaches real pages', () => {
+  // The wavy ProgressIndicator existed in the agent package but was only used
+  // by the dev demo. Host pages hand-rolled a track/fill and a text-only
+  // loading state instead; both read as ordinary M3, not Expressive.
+  it('uses the shared wavy indicator instead of hand-rolled tracks', () => {
+    expect(setupWizard).toContain("import ProgressIndicator from '@md/ProgressIndicator.vue'")
+    expect(setupWizard).toContain('shape="wavy"')
+    expect(setupWizard).not.toContain('rail-progress .track')
+    expect(marketplacePage).toContain("import ProgressIndicator from '@md/ProgressIndicator.vue'")
+    expect(marketplacePage).toContain('shape="wavy"')
+  })
+})
 
 describe('expressive pages keep their display title', () => {
   // The shell sets .page-hero h1 to 14px. A scoped page rule (0,2,1) loses to

@@ -17,6 +17,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { filterMarketPlugins, normalizeRepo, type MarketPluginLike } from '../marketplace'
+import ProgressIndicator from '@md/ProgressIndicator.vue'
 
 interface MarketPlugin extends MarketPluginLike {
   avatar: string
@@ -327,7 +328,10 @@ onMounted(() => load(1))
     <p v-if="notice" class="mp-notice">{{ notice }}</p>
 
     <div v-if="loading && !plugins.length" class="mp-empty" role="status">
-      {{ t('marketplace.loading') }}
+      <p>{{ t('marketplace.loading') }}</p>
+      <!-- No percentage is known while GitHub is answering; the Expressive
+           indicator still communicates that work is happening. -->
+      <ProgressIndicator shape="wavy" :thickness="4" :label="t('marketplace.loading')" />
     </div>
     <div v-else-if="!plugins.length" class="mp-empty">{{ t('marketplace.empty') }}</div>
     <div v-else-if="!filteredPlugins.length" class="mp-empty">
@@ -580,6 +584,7 @@ onMounted(() => load(1))
   font: var(--md-type-body-medium-font);
 }
 .mp-empty p { margin: 0; }
+.mp-empty .md-progress { width: min(220px, 100%); margin-top: 6px; }
 .mp-empty-hint { font: var(--md-type-body-small-font); opacity: .85; }
 
 .mp-grid {

@@ -6,6 +6,7 @@ import AppSelect from './AppSelect.vue'
 import { PROVIDERS, WIZARD_STEPS } from '../composables/wizard'
 import PinInput from './PinInput.vue'
 import { LOCALES, setLanguage, getLanguage } from '../i18n'
+import ProgressIndicator from '@md/ProgressIndicator.vue'
 
 const { t } = useI18n()
 const wizard = useWizardStore()
@@ -153,7 +154,7 @@ function useCustomModels() {
 
         <div class="rail-progress">
           <span>{{ wizard.currentStep }} / {{ wizard.totalSteps }}</span>
-          <div class="track"><div class="fill" :style="{ transform: `scaleX(${progress / 100})` }"></div></div>
+          <ProgressIndicator :value="progress" shape="wavy" :thickness="4" :label="t('wizard.title')" />
         </div>
       </aside>
 
@@ -418,8 +419,7 @@ function useCustomModels() {
 
 #app .rail-progress { padding: 0 6px; }
 #app .rail-progress > span { font-size: 12px; color: var(--md-on-surface-variant); }
-#app .rail-progress .track { height: 6px; margin-top: 6px; border-radius: var(--md-shape-full); background: var(--md-surface-container-highest); overflow: hidden; }
-#app .rail-progress .fill { height: 100%; width: 100%; transform-origin: left; border-radius: var(--md-shape-full); background: var(--md-primary); transition: transform var(--duration-long) var(--ease-spring); }
+#app .rail-progress .md-progress { margin-top: 6px; }
 
 #app .wizard-body { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--md-surface); }
 #app .body-head { padding: 28px 32px 16px; }
